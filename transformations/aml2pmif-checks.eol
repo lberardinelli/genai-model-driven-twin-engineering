@@ -9,8 +9,70 @@
 // runner itself when it loads the plant model (file name and parser message).
 operation checkPlant() {
   checkCaex30();
+  checkSupportedRoles();
   checkRolePresent("Server");
   checkRolePresent("OpenWorkload");
+  checkLinkSides();
+  checkUniqueNames();
+}
+
+// E5, A-7, A-1: the PMIF roles a plant element may carry are `Server`, `OpenWorkload`, `Process`
+// and `ServiceRequest`; any other role of PMIFRoleClassLib (Fig. 3) has no mapping rule. The
+// message names the element and the role, and for `ClosedWorkload` says that only open
+// workloads are supported (A-7).
+operation checkSupportedRoles() {
+  var unsupported = Sequence{"ClosedWorkload", "SourceNode", "SinkNode", "Arc", "QueuingNetworkModel",
+    "Workload", "Node", "NonServerNode"};
+  for (e in plantElements()) {
+    for (p in e.rolePaths()) {
+      var role = p.split("/").last();
+      if (p.startsWith("PMIFRoleClassLib/") and unsupported.includes(role)) {
+        var message = "element '" + e.name + "' has unsupported PMIF role '" + role + "'";
+        if (role == "ClosedWorkload") { message = message + ": only open workloads are supported"; }
+        throw message;
+      }
+    }
+  }
+}
+
+// E11, A-2, A-3 (research R-12): every side of every internal link of the plant references the
+// ID of an external interface of a plant element. The message names the link and the ID.
+operation checkLinkSides() {
+  for (l in CAEX!InternalLink.all.select(x | x.inInstanceHierarchy())) {
+    for (id in Sequence{l.refPartnerSideA, l.refPartnerSideB}) {
+      if (not owner(id).isDefined()) {
+        var shown = "";
+        if (id.isDefined()) { shown = id; }
+        throw "internal link '" + l.name + "' references unknown interface ID '" + shown + "'";
+      }
+    }
+  }
+}
+
+// E6, data-model.md §2 Validation rules: server names are unique among the PMIF nodes, where
+// `Source` and `Sink` are reserved for the source and sink nodes (A-6); workload names are
+// unique among the workloads. The message names the duplicated name.
+operation checkUniqueNames() {
+  var servers : Set;
+  for (e in plantElements().select(x | x.hasRole("Server"))) {
+    if (e.name == "Source" or e.name == "Sink") {
+      throw "server name '" + e.name + "' is reserved for the PMIF " + e.name.toLowerCase() + " node";
+    }
+    if (servers.includes(e.name)) { throw "duplicate server name '" + e.name + "'"; }
+    servers.add(e.name);
+  }
+  var workloads : Set;
+  for (e in plantElements().select(x | x.hasRole("OpenWorkload"))) {
+    if (workloads.includes(e.name)) { throw "duplicate workload name '" + e.name + "'"; }
+    workloads.add(e.name);
+  }
+}
+
+// E11, A-3: true if an InstanceHierarchy contains this link (through its owning element).
+operation CAEX!InternalLink inInstanceHierarchy() : Boolean {
+  var c = self.eContainer();
+  while (c.isDefined() and not c.isTypeOf(CAEX!InstanceHierarchy)) { c = c.eContainer(); }
+  return c.isDefined();
 }
 
 // E2, FR-001, data-model.md §1: the plant model is one CAEX 3.0 document, i.e. a `CAEXFile` root with

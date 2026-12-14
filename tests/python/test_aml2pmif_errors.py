@@ -8,6 +8,7 @@ asserts exit 1, the message content of the contract and that no `pmif.xmi` was w
 from pathlib import Path
 
 import pytest
+from lxml import etree
 from conftest import CAEX_NS, PPU_AML, mutate_plant
 
 from aml2pmif import paths
@@ -89,6 +90,94 @@ def test_e4_no_open_workload(runner_jar, tmp_path):
     plant = mutate_plant(tmp_path, lambda root: _remove_role(root, "OpenWorkload"))
     error = _transform_fails(plant, tmp_path / "out")
     assert "no element with PMIF role 'OpenWorkload'" in error.message
+
+
+def _element(root, name: str):
+    """The plant internal element named `name` (exactly one)."""
+    found = [e for e in root.iter(_q("InternalElement")) if e.get("Name") == name]
+    assert len(found) == 1, f"the PPU has {len(found)} elements named {name}"
+    return found[0]
+
+
+def _add_role(element, path: str) -> None:
+    """Adds a SupportedRoleClass with role class path `path` after the element's last role."""
+    role = etree.SubElement(element, _q("SupportedRoleClass"))
+    role.set("RefRoleClassPath", path)
+
+
+#: Unsupported PMIF roles and their role class paths in PMIFRoleClassLib (A-7, Fig. 3).
+UNSUPPORTED_ROLES = {
+    "ClosedWorkload": "PMIFRoleClassLib/Workload/ClosedWorkload",
+    "SourceNode": "PMIFRoleClassLib/Node/NonServerNode/SourceNode",
+    "SinkNode": "PMIFRoleClassLib/Node/NonServerNode/SinkNode",
+    "Arc": "PMIFRoleClassLib/Arc",
+    "QueuingNetworkModel": "PMIFRoleClassLib/QueuingNetworkModel",
+    "Workload": "PMIFRoleClassLib/Workload",
+    "Node": "PMIFRoleClassLib/Node",
+    "NonServerNode": "PMIFRoleClassLib/Node/NonServerNode",
+}
+
+
+@pytest.mark.parametrize("role", sorted(UNSUPPORTED_ROLES))
+def test_e5_unsupported_role(runner_jar, tmp_path, role):
+    plant = mutate_plant(tmp_path, lambda root: _add_role(_element(root, "Crane"), UNSUPPORTED_ROLES[role]))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert "'Crane'" in error.message
+    assert f"'{role}'" in error.message
+    if role == "ClosedWorkload":
+        assert "only open workloads are supported" in error.message
+    else:
+        assert "only open workloads are supported" not in error.message
+
+
+def test_e5_closed_workload_instead_of_open(runner_jar, tmp_path):
+    def edit(root):
+        role = _element(root, "MT").find(_q("SupportedRoleClass"))
+        role.set("RefRoleClassPath", UNSUPPORTED_ROLES["ClosedWorkload"])
+
+    error = _transform_fails(mutate_plant(tmp_path, edit), tmp_path / "out")
+    assert "'MT'" in error.message
+    assert "'ClosedWorkload'" in error.message
+    assert "only open workloads are supported" in error.message
+
+
+def test_e5_unsupported_role_in_role_requirements(runner_jar, tmp_path):
+    def edit(root):
+        requirement = etree.SubElement(_element(root, "Stamp"), _q("RoleRequirements"))
+        requirement.set("RefBaseRoleClassPath", UNSUPPORTED_ROLES["SinkNode"])
+
+    error = _transform_fails(mutate_plant(tmp_path, edit), tmp_path / "out")
+    assert "'Stamp'" in error.message
+    assert "'SinkNode'" in error.message
+
+
+@pytest.mark.parametrize(
+    ("element", "new_name", "kind"),
+    [("Crane", "Stack", "server"), ("PWT", "MT", "workload")],
+)
+def test_e6_duplicate_name(runner_jar, tmp_path, element, new_name, kind):
+    plant = mutate_plant(tmp_path, lambda root: _element(root, element).set("Name", new_name))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert f"duplicate {kind} name '{new_name}'" in error.message
+
+
+@pytest.mark.parametrize("reserved", ["Source", "Sink"])
+def test_e6_server_named_like_source_or_sink(runner_jar, tmp_path, reserved):
+    plant = mutate_plant(tmp_path, lambda root: _element(root, "Stack").set("Name", reserved))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert f"'{reserved}'" in error.message
+    assert "reserved" in error.message
+
+
+@pytest.mark.parametrize("side", ["RefPartnerSideA", "RefPartnerSideB"])
+def test_e11_link_side_unknown_interface(runner_jar, tmp_path, side):
+    def edit(root):
+        link = next(l for l in root.iter(_q("InternalLink")) if l.get("Name") == "Stamp->Crane")
+        link.set(side, "Nowhere.FlowIn")
+
+    error = _transform_fails(mutate_plant(tmp_path, edit), tmp_path / "out")
+    assert "'Stamp->Crane'" in error.message
+    assert "unknown interface ID 'Nowhere.FlowIn'" in error.message
 
 
 def test_unmodified_copy_transforms(runner_jar, tmp_path):
