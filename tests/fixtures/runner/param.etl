@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// --param values are EOL global String variables; println/errln reach stdout/stderr
+// (EtlCommandTest, contracts/runner-cli.md).
+
+pre {
+  ("seed=" + seed).println();
+  ("WARNING: label is " + label).errln();
+  var library = new TGT!Library;
+  library.name = label;
+  var book = new TGT!Book;
+  book.title = seed;
+  book.pages = seed.asInteger();
+  library.books.add(book);
+}

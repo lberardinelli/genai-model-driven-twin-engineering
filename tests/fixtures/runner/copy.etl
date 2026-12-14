@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// emf -> emf copy of a library model (EtlCommandTest, contracts/runner-cli.md).
+
+rule Library2Library
+  transform s : SRC!Library
+  to t : TGT!Library {
+  t.name = s.name;
+  t.books ::= s.books;
+}
+
+rule Book2Book
+  transform s : SRC!Book
+  to t : TGT!Book {
+  t.title = s.title;
+  t.pages = s.pages;
+}

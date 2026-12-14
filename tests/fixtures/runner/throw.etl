@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// The rules fill the target, then post throws: the run fails and no target file may be written
+// (EtlCommandTest, contracts/runner-cli.md).
+
+rule Library2Library
+  transform s : SRC!Library
+  to t : TGT!Library {
+  t.name = s.name;
+}
+
+post {
+  throw "library '" + SRC!Library.all.first().name + "' rejected";
+}
