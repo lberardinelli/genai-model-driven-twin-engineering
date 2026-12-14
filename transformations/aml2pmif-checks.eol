@@ -1,7 +1,53 @@
 // SPDX-License-Identifier: Apache-2.0
-// Helpers (and, from task T016 on, the input checks) of the AML2PMIF transformation
+// Helpers and input checks of the AML2PMIF transformation
 // transformations/aml2pmif.etl. Model CAEX: the plant model, conforming to inputs/CAEX30.ecore
 // (contracts/plant-model.md, data-model.md §1, research R-12). `newArc` also builds PMIF arcs.
+
+// FR-001, FR-005…FR-010 edge cases, contracts/plant-model.md §Errors: the input checks run by the `pre` block of
+// aml2pmif.etl before any rule. A failed check throws, so the runner exits 1 with
+// `ERROR: <message>` and writes no PMIF model. E1 (not well-formed XML) is reported by the
+// runner itself when it loads the plant model (file name and parser message).
+operation checkPlant() {
+  checkCaex30();
+  checkRolePresent("Server");
+  checkRolePresent("OpenWorkload");
+}
+
+// E2, FR-001, data-model.md §1: the plant model is one CAEX 3.0 document, i.e. a `CAEXFile` root with
+// `SchemaVersion` 3.0. The message names the plant file, `CAEX 3.0` and the version found.
+operation checkCaex30() {
+  var files = CAEX!CAEXFile.all;
+  if (files.isEmpty()) {
+    throw "plant model is not a CAEX 3.0 document: no CAEXFile root element";
+  }
+  var f = files.first();
+  // CAEX30.ecore gives `schemaVersion` the default "3.00": an absent attribute must be detected
+  // with eIsSet, or the message would report a version the file does not contain.
+  var versionSet = f.eIsSet(f.eClass().getEStructuralFeature("schemaVersion"));
+  if (not versionSet or f.schemaVersion <> "3.0") {
+    var found = "missing";
+    if (versionSet) { found = "'" + f.schemaVersion + "'"; }
+    throw "plant model '" + plantFileName(f) + "' is not a CAEX 3.0 document: SchemaVersion is " + found;
+  }
+}
+
+// E2, FR-001: the name of the file the plant model was loaded from (falls back to `FileName`).
+operation plantFileName(f : CAEX!CAEXFile) : String {
+  var resource = f.eResource();
+  if (resource.isDefined() and resource.getURI().isFile()) {
+    var path = resource.getURI().toFileString();
+    return path.substring(path.lastIndexOf("/") + 1);
+  }
+  return f.fileName;
+}
+
+// E3, E4, A-1, FR-004: at least one plant element carries the PMIF role `role` (`Server`,
+// `OpenWorkload`); without one the PMIF model has no server or no workload.
+operation checkRolePresent(role : String) {
+  if (not plantElements().exists(e | e.hasRole(role))) {
+    throw "no element with PMIF role '" + role + "'";
+  }
+}
 
 // §IV-D Listing 1 `hasRole`, A-1, FR-004 (research R-12): some RoleRequirements or
 // SupportedRoleClass path of the element starts with `PMIFRoleClassLib/` and its last

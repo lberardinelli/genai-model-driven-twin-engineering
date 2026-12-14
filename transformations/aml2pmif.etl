@@ -5,6 +5,13 @@
 
 import "aml2pmif-checks.eol";
 
+// §III-B, A-1, FR-001, FR-005…FR-010 edge cases (data-model.md §3, contracts/plant-model.md
+// §Errors): reject an invalid plant model before any rule runs, naming the cause (checks in
+// aml2pmif-checks.eol; `throw` on the first failure).
+pre {
+  checkPlant();
+}
+
 // §III-B Fig. 3, A-6: the CAEX file becomes the QueuingNetworkModel, named after the file
 // without extension, with one SourceNode `Source` and one SinkNode `Sink`. Nodes are held in the
 // order Source, servers in document order, Sink; workloads in document order (§IV-A).
