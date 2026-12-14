@@ -2,6 +2,7 @@
 package org.aml2pmif.runner;
 
 import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -14,22 +15,39 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.epsilon.common.parse.problem.ParseProblem;
 import org.eclipse.epsilon.emc.emf.InMemoryEmfModel;
+import org.eclipse.epsilon.emc.plainxml.PlainXmlModel;
 import org.eclipse.epsilon.eol.exceptions.EolRuntimeException;
+import org.eclipse.epsilon.eol.exceptions.models.EolModelLoadingException;
 import org.eclipse.epsilon.eol.execute.context.IEolContext;
 import org.eclipse.epsilon.eol.execute.context.Variable;
 import org.eclipse.epsilon.eol.models.IModel;
 import org.eclipse.epsilon.etl.EtlModule;
+import org.w3c.dom.Document;
+import org.xml.sax.ErrorHandler;
+import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
 
 /**
  * The {@code etl} sub-command (contracts/runner-cli.md §etl, research R-2/R-3).
  *
  * <ul>
- *   <li>sources are loaded into the {@link Metamodels} resource set and wrapped as read-only
- *       {@link InMemoryEmfModel}s (never stored);
+ *   <li>{@code emf} sources are loaded into the {@link Metamodels} resource set and wrapped as
+ *       read-only {@link InMemoryEmfModel}s (never stored); {@code xml} sources are parsed by the
+ *       runner and wrapped as {@link PlainXmlModel}s;
+ *   <li>{@code xml} targets start as an empty DOM document; children are saved in the order the
+ *       script appended them (the order {@code pmif2jsim.etl} relies on);
  *   <li>targets are created empty and saved only after the whole run succeeded: every target is
  *       first serialised in memory, then written, so a failing run leaves no partial target file;
  *   <li>{@code --param NAME=VALUE} pairs are EOL global read-only String variables;
@@ -74,12 +92,7 @@ public final class EtlCommand {
             context.setErrorStream(err);
             context.setWarningStream(err);
 
-            for (ModelSpec source : sources) {
-                List<EPackage> packages = metamodel(metamodels, loadedMetamodels, requireEmf(source));
-                Resource resource = metamodels.loadModel(source.path());
-                context.getModelRepository().addModel(wrap(source, resource, packages));
-            }
-            Map<ModelSpec, Resource> targetResources = new LinkedHashMap<>();
+            Map<ModelSpec, Serializer> targetResources = new LinkedHashMap<>();
             // Epsilon's ModelRepository returns the first model of a given name: a target named as a
             // source would silently receive nothing while the script writes into the source.
             Set<String> names = new HashSet<>();
@@ -104,11 +117,26 @@ public final class EtlCommand {
                             + "' is already the file of another target");
                 }
             }
+            for (ModelSpec source : sources) {
+                if (source.kind() == ModelSpec.Kind.XML) {
+                    context.getModelRepository().addModel(xmlSource(source));
+                } else {
+                    List<EPackage> packages = metamodel(metamodels, loadedMetamodels, source);
+                    Resource resource = metamodels.loadModel(source.path());
+                    context.getModelRepository().addModel(wrap(source, resource, packages));
+                }
+            }
             for (ModelSpec target : targets) {
-                List<EPackage> packages = metamodel(metamodels, loadedMetamodels, requireEmf(target));
-                Resource resource = metamodels.createModel(target.path());
-                targetResources.put(target, resource);
-                context.getModelRepository().addModel(wrap(target, resource, packages));
+                if (target.kind() == ModelSpec.Kind.XML) {
+                    PlainXmlModel model = xmlTarget(target);
+                    targetResources.put(target, bytes -> writeXml(model.getDocument(), bytes));
+                    context.getModelRepository().addModel(model);
+                } else {
+                    List<EPackage> packages = metamodel(metamodels, loadedMetamodels, target);
+                    Resource resource = metamodels.createModel(target.path());
+                    targetResources.put(target, bytes -> resource.save(bytes, null));
+                    context.getModelRepository().addModel(wrap(target, resource, packages));
+                }
             }
             for (Map.Entry<String, String> param : params.entrySet()) {
                 context.getFrameStack().putGlobal(Variable.createReadOnlyVariable(param.getKey(), param.getValue()));
@@ -166,11 +194,92 @@ public final class EtlCommand {
         return all;
     }
 
-    private static ModelSpec requireEmf(ModelSpec spec) throws Failure {
-        if (spec.kind() != ModelSpec.Kind.EMF) {
-            throw new Failure("model '" + spec.name() + "': kind " + spec.kind().name().toLowerCase() + " is not supported");
+    /** A read-only plain XML source, parsed before the run; parse errors name the file. */
+    private static PlainXmlModel xmlSource(ModelSpec spec) throws Failure {
+        Path path = spec.path();
+        if (!Files.isRegularFile(path)) {
+            throw new Failure("cannot load '" + path + "': file not found");
         }
-        return spec;
+        Document document;
+        try {
+            document = newDocumentBuilder().parse(path.toFile());
+        } catch (SAXParseException e) {
+            throw new Failure("cannot load '" + path + "': line " + e.getLineNumber() + ":" + e.getColumnNumber()
+                    + ": " + messageOf(e));
+        } catch (Exception e) {
+            throw new Failure("cannot load '" + path + "': " + messageOf(e));
+        }
+        return xmlModel(spec, document);
+    }
+
+    /** An empty plain XML target: the script sets the root element with {@code NAME.root = e}. */
+    private static PlainXmlModel xmlTarget(ModelSpec spec) throws Failure {
+        try {
+            return xmlModel(spec, newDocumentBuilder().newDocument());
+        } catch (ParserConfigurationException e) {
+            throw new Failure("model '" + spec.name() + "': " + messageOf(e));
+        }
+    }
+
+    private static PlainXmlModel xmlModel(ModelSpec spec, Document parsed) throws Failure {
+        // PlainXmlModel parses with the JDK's default error handler, which prints "[Fatal Error]"
+        // to System.err before the ERROR line: the runner parses the document itself instead.
+        PlainXmlModel model = new PlainXmlModel() {
+            @Override
+            protected synchronized void loadModel() {
+                // inside this subclass the bare name `document` is the inherited field
+                this.document = parsed;
+            }
+        };
+        model.setName(spec.name());
+        model.setFile(spec.path().toFile());
+        model.setReadOnLoad(true);
+        // The runner saves targets itself after a successful run; sources are never stored.
+        model.setStoredOnDisposal(false);
+        try {
+            model.load();
+        } catch (EolModelLoadingException e) {
+            throw new Failure("cannot load '" + spec.path() + "': " + messageOf(e));
+        }
+        return model;
+    }
+
+    private static DocumentBuilder newDocumentBuilder() throws ParserConfigurationException {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        // No DOCTYPE in the chain's XML: refuse it rather than resolve external entities.
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setXIncludeAware(false);
+        factory.setExpandEntityReferences(false);
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        builder.setErrorHandler(new ErrorHandler() {
+            @Override
+            public void warning(SAXParseException e) {
+                // not an error: a well-formed document still loads
+            }
+
+            @Override
+            public void error(SAXParseException e) throws SAXException {
+                throw e;
+            }
+
+            @Override
+            public void fatalError(SAXParseException e) throws SAXException {
+                throw e;
+            }
+        });
+        return builder;
+    }
+
+    /** Serialises a DOM document as indented UTF-8 XML, keeping the children's order. */
+    private static void writeXml(Document document, OutputStream bytes) throws Exception {
+        if (document.getDocumentElement() == null) {
+            throw new IllegalStateException("the script set no root element (use '<model>.root = e')");
+        }
+        Transformer transformer = TransformerFactory.newInstance().newTransformer();
+        transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+        transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
+        transformer.transform(new DOMSource(document), new StreamResult(bytes));
     }
 
     /** Loads each {@code .ecore} once per run, so sources and targets share the same EClasses. */
@@ -202,13 +311,13 @@ public final class EtlCommand {
     }
 
     /** Serialises every target in memory first, then writes the files (no partial target). */
-    private static void save(Map<ModelSpec, Resource> targets) throws Failure {
+    private static void save(Map<ModelSpec, Serializer> targets) throws Failure {
         Map<Path, byte[]> contents = new LinkedHashMap<>();
-        for (Map.Entry<ModelSpec, Resource> target : targets.entrySet()) {
+        for (Map.Entry<ModelSpec, Serializer> target : targets.entrySet()) {
             Path path = target.getKey().path();
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             try {
-                target.getValue().save(bytes, null);
+                target.getValue().writeTo(bytes);
             } catch (Exception e) {
                 throw new Failure("cannot save '" + path + "': " + messageOf(e));
             }
@@ -282,6 +391,12 @@ public final class EtlCommand {
             message = message.lines().map(String::strip).filter(l -> !l.isEmpty()).findFirst().orElse("");
         }
         return message == null || message.isBlank() ? t.getClass().getSimpleName() : message;
+    }
+
+    /** Writes a target model's content (EMF resource or XML document) to a stream. */
+    @FunctionalInterface
+    private interface Serializer {
+        void writeTo(OutputStream bytes) throws Exception;
     }
 
     /** A failure detected by the runner itself, reported as {@code ERROR: <message>}. */

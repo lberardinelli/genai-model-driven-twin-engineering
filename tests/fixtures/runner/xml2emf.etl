@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// plain XML -> emf (EtlCommandTest, contracts/runner-cli.md): elements and attributes of
+// library.xml into a library.ecore model.
+
+rule Xml2Library
+  transform s : SRC!t_library
+  to t : TGT!Library {
+  t.name = s.a_name;
+  t.books ::= s.c_book;
+}
+
+rule Xml2Book
+  transform s : SRC!t_book
+  to t : TGT!Book {
+  t.title = s.a_title;
+  t.pages = s.i_pages;
+}

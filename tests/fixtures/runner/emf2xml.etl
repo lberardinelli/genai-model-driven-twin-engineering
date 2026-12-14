@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: Apache-2.0
+// emf -> plain XML (EtlCommandTest, contracts/runner-cli.md): a root element with ordered
+// children, attributes and text; the footer is appended last in `post`, as pmif2jsim.etl does.
+
+rule Library2Xml
+  transform s : SRC!Library
+  to t : TGT!t_library {
+  TGT.root = t;
+  t.a_name = s.name;
+  var header = new TGT!t_header;
+  header.text = "Catalogue of " + s.name;
+  t.appendChild(header);
+  for (b in s.books) {
+    var book = new TGT!t_book;
+    book.a_pages = b.pages;
+    book.text = b.title;
+    t.appendChild(book);
+  }
+}
+
+post {
+  var root = TGT!t_library.all.first();
+  var footer = new TGT!t_footer;
+  footer.a_count = root.c_book.size();
+  root.appendChild(footer);
+}

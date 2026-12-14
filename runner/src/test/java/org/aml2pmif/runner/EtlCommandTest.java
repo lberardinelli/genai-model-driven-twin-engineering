@@ -11,16 +11,21 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
-/** The {@code etl} sub-command for {@code emf} models (contracts/runner-cli.md §etl, research R-3). */
+/** The {@code etl} sub-command for {@code emf} and {@code xml} models (contracts/runner-cli.md §etl, research R-3). */
 class EtlCommandTest {
 
     private static final Path REPO = Path.of(System.getProperty("repo.root", "..")).toAbsolutePath().normalize();
@@ -171,6 +176,112 @@ class EtlCommandTest {
         try (var files = Files.list(tmp)) {
             assertEquals(List.of(tmp.resolve("copy.xmi")), files.toList());
         }
+    }
+
+    @Test
+    void createsAPlainXmlTargetWithOrderedChildrenAttributesAndText(@TempDir Path tmp) throws Exception {
+        Path target = tmp.resolve("library.xml");
+
+        int code = command.run(FIXTURES.resolve("emf2xml.etl"), List.of(source()),
+                List.of(ModelSpec.parse("TGT=xml," + target)), Map.of());
+
+        assertEquals(0, code, stderr());
+        Element root = parseXml(target).getDocumentElement();
+        assertEquals("library", root.getTagName());
+        assertEquals("City", root.getAttribute("name"));
+        List<Element> children = childElements(root);
+        assertEquals(List.of("header", "book", "book", "footer"),
+                children.stream().map(Element::getTagName).toList(), "child order as appended");
+        assertEquals("Catalogue of City", children.get(0).getTextContent());
+        assertEquals("Queueing Systems", children.get(1).getTextContent());
+        assertEquals("417", children.get(1).getAttribute("pages"));
+        assertEquals("Model-Driven Engineering", children.get(2).getTextContent());
+        assertEquals("182", children.get(2).getAttribute("pages"));
+        assertEquals("2", children.get(3).getAttribute("count"));
+        try (var files = Files.list(tmp)) {
+            assertEquals(List.of(target), files.toList(), "no temporary files left");
+        }
+    }
+
+    @Test
+    void readsAPlainXmlSourceIntoAnEmfTarget(@TempDir Path tmp) throws Exception {
+        Path xml = FIXTURES.resolve("library.xml");
+        byte[] sourceBefore = Files.readAllBytes(xml);
+        Path target = tmp.resolve("library.xmi");
+
+        int code = command.run(FIXTURES.resolve("xml2emf.etl"), List.of(ModelSpec.parse("SRC=xml," + xml)),
+                List.of(target(target)), Map.of());
+
+        assertEquals(0, code, stderr());
+        assertArrayEquals(sourceBefore, Files.readAllBytes(xml), "source is read-only");
+        EObject library = loadLibrary(target);
+        assertEquals("Branch", get(library, "name"));
+        List<?> books = (List<?>) get(library, "books");
+        assertEquals(3, books.size());
+        assertEquals("Performance Evaluation", get((EObject) books.get(0), "title"));
+        assertEquals(305, get((EObject) books.get(0), "pages"));
+        assertEquals("Petri Nets", get((EObject) books.get(1), "title"));
+        assertEquals(96, get((EObject) books.get(1), "pages"));
+        assertEquals("Simulation", get((EObject) books.get(2), "title"));
+        assertEquals(640, get((EObject) books.get(2), "pages"));
+    }
+
+    @Test
+    void malformedXmlSourceExitsOneNamingTheFile(@TempDir Path tmp) throws Exception {
+        Path xml = tmp.resolve("broken.xml");
+        Files.writeString(xml, "<library name=\"x\"><book></library>", StandardCharsets.UTF_8);
+        Path target = tmp.resolve("library.xmi");
+
+        int code = command.run(FIXTURES.resolve("xml2emf.etl"), List.of(ModelSpec.parse("SRC=xml," + xml)),
+                List.of(target(target)), Map.of());
+
+        assertEquals(1, code);
+        assertEquals(1, stderr().lines().count(), stderr());
+        assertTrue(stderr().startsWith("ERROR: "), stderr());
+        assertTrue(stderr().contains("broken.xml"), stderr());
+        assertFalse(Files.exists(target));
+    }
+
+    @Test
+    void missingXmlSourceExitsOneNamingTheFile(@TempDir Path tmp) {
+        Path target = tmp.resolve("library.xmi");
+
+        int code = command.run(FIXTURES.resolve("xml2emf.etl"),
+                List.of(ModelSpec.parse("SRC=xml," + tmp.resolve("absent.xml"))), List.of(target(target)), Map.of());
+
+        assertEquals(1, code);
+        assertTrue(stderr().startsWith("ERROR: "), stderr());
+        assertTrue(stderr().contains("absent.xml"), stderr());
+        assertFalse(Files.exists(target));
+    }
+
+    @Test
+    void failingRunWritesNoXmlTarget(@TempDir Path tmp) throws Exception {
+        Path script = tmp.resolve("fail.etl");
+        Files.writeString(script, "rule R transform s : SRC!Library to t : TGT!t_library {\n"
+                + "  t.a_name = s.name;\n  throw \"no xml\";\n}\n", StandardCharsets.UTF_8);
+        Path target = tmp.resolve("out.xml");
+
+        int code = command.run(script, List.of(source()), List.of(ModelSpec.parse("TGT=xml," + target)), Map.of());
+
+        assertEquals(1, code);
+        assertEquals("ERROR: no xml", stderr().lines().findFirst().orElse(""), stderr());
+        assertFalse(Files.exists(target));
+    }
+
+    private static Document parseXml(Path file) throws Exception {
+        return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file.toFile());
+    }
+
+    private static List<Element> childElements(Element parent) {
+        List<Element> children = new ArrayList<>();
+        NodeList nodes = parent.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            if (nodes.item(i) instanceof Element e) {
+                children.add(e);
+            }
+        }
+        return children;
     }
 
     private static ModelSpec source() {

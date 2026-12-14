@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Plain XML source for the ETL runner tests (xml -> emf, EtlCommandTest). -->
+<library name="Branch">
+  <book title="Performance Evaluation" pages="305"/>
+  <book title="Petri Nets" pages="96"/>
+  <book title="Simulation" pages="640"/>
+</library>
