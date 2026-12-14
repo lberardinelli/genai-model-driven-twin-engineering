@@ -6,3 +6,6 @@ inputs/*
 __pycache__/
 .pytest_cache/
 out/
+# Build outputs and sandboxed temp dirs (research R-9).
+build/
+runner/target/
