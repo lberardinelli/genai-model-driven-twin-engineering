@@ -1,0 +1,2 @@
+/speckit-tasks Each task must be small enough for one fresh session with no memory of the others: one or two files plus their test, and it names the files. T001 creates scripts/check.sh, which runs every test of the project and passes from the first task on; every later task keeps it passing. The last task runs the acceptance check on the PPU (every station's simulated utilization within 5% of the analytic one) as a test that scripts/check.sh runs.
+This is a headless session: do not ask questions; write tasks.md and stop.

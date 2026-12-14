@@ -1,0 +1,16 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": { "denyRead": ["/mnt"] },
+    "network": {
+      "allowedDomains": ["repo.maven.apache.org", "repo1.maven.org", "pypi.org", "files.pythonhosted.org"]
+    }
+  },
+  "permissions": {
+    "blockReadsOutsideWorkingDirectories": true,
+    "allow": ["Bash", "Read", "Edit", "Write", "Glob", "Grep", "Skill", "TodoWrite"],
+    "deny": ["WebFetch", "WebSearch", "Bash(git push:*)"]
+  }
+}
