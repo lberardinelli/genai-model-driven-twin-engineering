@@ -40,6 +40,61 @@ rule IE2OpenWorkload
   w.transits.add(t);
 }
 
+// §IV-A Process -> ServiceRequests, A-2, A-5, FR-007, FR-008: an internal element with role
+// `Process` in an instance hierarchy becomes the ServiceRequests of the workload of each product
+// linked to it, one per (workload, server its steps run on), servers in order of first visit,
+// named "<workload>@<server>". numberOfVisits = number of steps on the server; serviceTime = mean
+// of those steps' `ServiceTime`; transits = the fraction of the workload's departures from the
+// server that go to each next node of the step sequence (in order of first occurrence), the
+// last step going to Sink. A process with no linked product or no steps maps to nothing (the
+// guard keeps the rule's own target from being left unset); E8 rejects a product whose process
+// has no steps.
+rule Process2ServiceRequests
+  transform p : CAEX!InternalElement
+  to first : PMIF!ServiceRequest {
+  guard : p.hasRole("Process") and p.inInstanceHierarchy() and p.steps().notEmpty()
+    and p.linked().exists(e | e.hasRole("OpenWorkload"))
+  var products = p.linked().select(e | e.hasRole("OpenWorkload")).asOrderedSet();
+  var sink = PMIF!SinkNode.all.first();
+  var steps = p.steps();
+  // Server of each step, in step order, then Sink after the last step (FR-008).
+  var resources = steps.collect(s | s.resourceOf());
+  var route = resources.collect(r | r.equivalent("IE2Server"));
+  route.add(sink);
+  // The rule's own target is the first request; the others are created here. Names come from
+  // the source elements, so they do not depend on the order in which rule bodies run.
+  var requests : Sequence;
+  for (product in products) {
+    var workload = product.equivalent("IE2OpenWorkload");
+    for (resource in resources.asOrderedSet()) {
+      var server = resource.equivalent("IE2Server");
+      var sr = first;
+      if (requests.notEmpty()) { sr = new PMIF!ServiceRequest; }
+      requests.add(sr);
+      sr.name = product.name + "@" + resource.name;
+      sr.workload = workload;
+      sr.server = server;
+      var total = 0.0d;
+      var nexts : Sequence;
+      for (i in Sequence{0..steps.size() - 1}) {
+        if (route.at(i) == server) {
+          total = total + steps.at(i).attributeValue("ServiceTime").asDouble();
+          nexts.add(route.at(i + 1));
+        }
+      }
+      sr.numberOfVisits = nexts.size();
+      sr.serviceTime = total / nexts.size();
+      for (target in nexts.asOrderedSet()) {
+        var t = new PMIF!Transit;
+        t.target = target;
+        t.probability = nexts.count(target).asDouble() / nexts.size();
+        sr.transits.add(t);
+      }
+    }
+  }
+  PMIF!QueuingNetworkModel.all.first().serviceRequests.addAll(requests);
+}
+
 // §IV-A Resource -> Server, §IV-D Listing 1 `IE2Server`, A-8: an internal element with PMIF role
 // `Server` in an instance hierarchy becomes a Server with the same name, FCFS scheduling.
 rule IE2Server

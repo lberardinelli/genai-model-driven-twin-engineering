@@ -96,6 +96,59 @@ def test_open_workloads_transit_from_source_to_first_server(qnm):
         assert float(transits[0].get("probability")) == 1.0
 
 
+# data-model.md "PPU: expected PMIF content": name -> (workload, server, V, S, {target: p}).
+PPU_SERVICE_REQUESTS = {
+    "MT@Stack": ("MT", "Stack", 1, 4.0, {"Crane": 1.0}),
+    "MT@Crane": ("MT", "Crane", 2, 6.0, {"Stamp": 0.5, "Conveyor": 0.5}),
+    "MT@Stamp": ("MT", "Stamp", 1, 10.0, {"Crane": 1.0}),
+    "MT@Conveyor": ("MT", "Conveyor", 1, 8.0, {"MT Ramp": 1.0}),
+    "MT@MT Ramp": ("MT", "MT Ramp", 1, 10.0, {"Sink": 1.0}),
+    "PWT@Stack": ("PWT", "Stack", 1, 4.0, {"Crane": 1.0}),
+    "PWT@Crane": ("PWT", "Crane", 1, 6.0, {"Conveyor": 1.0}),
+    "PWT@Conveyor": ("PWT", "Conveyor", 1, 8.0, {"PWT Ramp": 1.0}),
+    "PWT@PWT Ramp": ("PWT", "PWT Ramp", 1, 10.0, {"Sink": 1.0}),
+    "PBT@Stack": ("PBT", "Stack", 1, 4.0, {"Crane": 1.0}),
+    "PBT@Crane": ("PBT", "Crane", 1, 6.0, {"Conveyor": 1.0}),
+    "PBT@Conveyor": ("PBT", "Conveyor", 1, 8.0, {"PBT Ramp": 1.0}),
+    "PBT@PBT Ramp": ("PBT", "PBT Ramp", 1, 10.0, {"Sink": 1.0}),
+}
+
+
+def _transits(qnm, element):
+    return {
+        _resolve(qnm, t.get("target")).get("name"): float(t.get("probability"))
+        for t in element.findall("transits")
+    }
+
+
+def test_service_requests_per_workload_and_server(qnm):
+    # US1 scenario 3, §IV-A Process -> ServiceRequests, FR-007, FR-008, A-5.
+    requests = qnm.findall("serviceRequests")
+    names = [r.get("name") for r in requests]
+    assert sorted(names) == sorted(PPU_SERVICE_REQUESTS)
+    assert len(names) == len(set(names)) == 13
+    for r in requests:
+        workload, server, visits, service_time, transits = PPU_SERVICE_REQUESTS[r.get("name")]
+        assert _resolve(qnm, r.get("workload")).get("name") == workload
+        assert _resolve(qnm, r.get("server")).get("name") == server
+        assert _resolve(qnm, r.get("server")).get(XSI_TYPE) == "pmif:Server"
+        assert int(r.get("numberOfVisits")) == visits, r.get("name")
+        assert float(r.get("serviceTime")) == pytest.approx(service_time, abs=1e-12)
+        assert _transits(qnm, r) == pytest.approx(transits, abs=1e-12), r.get("name")
+
+
+def test_transit_probabilities_sum_to_one(qnm):
+    # data-model.md §2 Validation rules: per workload and node, outgoing transits sum to 1.
+    # Lists, not the _transits dict: a duplicated target must not be merged away.
+    for element in [*_workloads(qnm), *qnm.findall("serviceRequests")]:
+        probabilities = [float(t.get("probability")) for t in element.findall("transits")]
+        targets = [t.get("target") for t in element.findall("transits")]
+        assert probabilities, element.get("name")
+        assert len(targets) == len(set(targets)), element.get("name")
+        assert all(0 < p <= 1 for p in probabilities), element.get("name")
+        assert sum(probabilities) == pytest.approx(1.0, abs=1e-9), element.get("name")
+
+
 def test_pmif_model_validates(ppu_pmif, tmp_path):
     result = validate(ppu_pmif, paths.PMIF_ECORE, tmp_path / "java-tmp")
     assert result.stdout.strip() == "OK"
