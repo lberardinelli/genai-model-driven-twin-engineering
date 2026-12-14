@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: Apache-2.0
+// Helpers (and, from task T016 on, the input checks) of the AML2PMIF transformation
+// transformations/aml2pmif.etl. Model CAEX: the plant model, conforming to inputs/CAEX30.ecore
+// (contracts/plant-model.md, data-model.md §1, research R-12).
+
+// §IV-D Listing 1 `hasRole`, A-1, FR-004 (research R-12): some RoleRequirements or
+// SupportedRoleClass path of the element starts with `PMIFRoleClassLib/` and its last
+// `/`-segment is `role`.
+operation CAEX!InternalElement hasRole(role : String) : Boolean {
+  return self.rolePaths().exists(p | p.startsWith("PMIFRoleClassLib/") and p.split("/").last() == role);
+}
+
+// A-1, FR-004: every role class path of the element (RoleRequirements and SupportedRoleClass).
+operation CAEX!InternalElement rolePaths() : Sequence {
+  var paths : Sequence;
+  for (r in self.roleRequirements) {
+    if (r.refBaseRoleClassPath.isDefined()) { paths.add(r.refBaseRoleClassPath); }
+  }
+  for (c in self.supportedRoleClass) {
+    if (c.refRoleClassPath.isDefined()) { paths.add(c.refRoleClassPath); }
+  }
+  return paths;
+}
+
+// A-2, A-3 (research R-12, internal links reference interfaces by ID): the internal element
+// owning the external interface with this ID, or null if there is none.
+operation owner(interfaceId : String) : CAEX!InternalElement {
+  return plantElements().selectOne(e | e.externalInterface.exists(i | i.iD == interfaceId));
+}
+
+// data-model.md §1 (`InstanceHierarchy.internalElement`): the internal elements of the plant,
+// i.e. those inside an instance hierarchy. Internal elements of system unit classes are
+// templates, not plant elements, and are left out.
+operation plantElements() : Sequence {
+  return CAEX!InternalElement.all.select(e | e.inInstanceHierarchy()).asSequence();
+}
+
+// True if an InstanceHierarchy contains this element (directly or through other elements).
+operation CAEX!InternalElement inInstanceHierarchy() : Boolean {
+  var c = self.eContainer();
+  while (c.isDefined() and not c.isTypeOf(CAEX!InstanceHierarchy)) { c = c.eContainer(); }
+  return c.isDefined();
+}
+
+// A-2: the elements linked to this one by an internal link (either side), in link order.
+operation CAEX!InternalElement linked() : Sequence {
+  var result : Sequence;
+  for (l in CAEX!InternalLink.all) {
+    var a = owner(l.refPartnerSideA);
+    var b = owner(l.refPartnerSideB);
+    if (a == self and b.isDefined()) { result.add(b); }
+    else if (b == self and a.isDefined()) { result.add(a); }
+  }
+  return result;
+}
+
+// A-2, §IV-A Product -> Workload: the element with role `Process` linked to this product.
+operation CAEX!InternalElement processOf() : CAEX!InternalElement {
+  return self.linked().selectOne(e | e.hasRole("Process"));
+}
+
+// A-2, §IV-A Process -> ServiceRequests: the child elements of this process with role
+// `ServiceRequest`, in document order.
+operation CAEX!InternalElement steps() : Sequence {
+  return self.internalElement.select(e | e.hasRole("ServiceRequest")).asSequence();
+}
+
+// A-2, §IV-A Resource -> Server: the element with role `Server` linked to this process step.
+operation CAEX!InternalElement resourceOf() : CAEX!InternalElement {
+  return self.linked().selectOne(e | e.hasRole("Server"));
+}
+
+// A-6, §III-B Fig. 3: the model name, i.e. the plant file name without its extension.
+operation baseName(fileName : String) : String {
+  var dot = fileName.lastIndexOf(".");
+  if (dot > 0) { return fileName.substring(0, dot); }
+  return fileName;
+}

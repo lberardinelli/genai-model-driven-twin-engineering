@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+// AML2PMIF: CAEX 3.0 plant model (model CAEX, inputs/CAEX30.ecore) -> PMIF queueing network
+// (model PMIF, metamodels/pmif.ecore). Mapping rules of the paper §IV-A, §IV-D (Listing 1),
+// traced in specs/001-aml-pmif-jmt-chain/data-model.md §3.
+
+import "aml2pmif-checks.eol";
+
+// §III-B Fig. 3, A-6: the CAEX file becomes the QueuingNetworkModel, named after the file
+// without extension, with one SourceNode `Source` and one SinkNode `Sink`. Nodes are held in the
+// order Source, servers in document order, Sink.
+rule File2QNM
+  transform f : CAEX!CAEXFile
+  to qnm : PMIF!QueuingNetworkModel, source : PMIF!SourceNode, sink : PMIF!SinkNode {
+  qnm.name = baseName(f.fileName);
+  source.name = "Source";
+  sink.name = "Sink";
+  qnm.nodes.add(source);
+  qnm.nodes.addAll(plantElements().select(e | e.hasRole("Server")).equivalent());
+  qnm.nodes.add(sink);
+}
+
+// §IV-A Resource -> Server, §IV-D Listing 1 `IE2Server`, A-8: an internal element with PMIF role
+// `Server` in an instance hierarchy becomes a Server with the same name, FCFS scheduling.
+rule IE2Server
+  transform e : CAEX!InternalElement
+  to s : PMIF!Server {
+  guard : e.hasRole("Server") and e.inInstanceHierarchy()
+  s.name = e.name;
+  s.schedulingPolicy = PMIF!SchedulingPolicy#FCFS;
+}
