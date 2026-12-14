@@ -95,6 +95,40 @@ rule Process2ServiceRequests
   PMIF!QueuingNetworkModel.all.first().serviceRequests.addAll(requests);
 }
 
+// §IV-A Connector -> Arc, §IV-D, A-3: an internal link whose two sides are interfaces of Servers
+// becomes an Arc from the owner of side A to the owner of side B, named "<from>-><to>". Links
+// between a product and its process, or between a step and its resource, map to nothing.
+rule IL2Arc
+  transform l : CAEX!InternalLink
+  to a : PMIF!Arc {
+  guard : isServer(owner(l.refPartnerSideA)) and isServer(owner(l.refPartnerSideB))
+  var sideA = owner(l.refPartnerSideA);
+  var sideB = owner(l.refPartnerSideB);
+  a.fromNode = sideA.equivalent("IE2Server");
+  a.toNode = sideB.equivalent("IE2Server");
+  a.name = sideA.name + "->" + sideB.name;
+  PMIF!QueuingNetworkModel.all.first().arcs.add(a);
+}
+
+// A-6, FR-010: after the rules, one Arc Source -> each distinct first server of a workload and
+// one Arc each distinct last server -> Sink (a server whose service request has a transit to
+// Sink), in workload and service-request order, so that every transit has an arc.
+post {
+  var qnm = PMIF!QueuingNetworkModel.all.first();
+  var source = PMIF!SourceNode.all.first();
+  var sink = PMIF!SinkNode.all.first();
+  var firsts : OrderedSet;
+  for (w in qnm.workloads) {
+    for (t in w.transits) { firsts.add(t.target); }
+  }
+  for (s in firsts) { qnm.arcs.add(newArc(source, s)); }
+  var lasts : OrderedSet;
+  for (sr in qnm.serviceRequests) {
+    if (sr.transits.exists(t | t.target == sink)) { lasts.add(sr.server); }
+  }
+  for (s in lasts) { qnm.arcs.add(newArc(s, sink)); }
+}
+
 // §IV-A Resource -> Server, §IV-D Listing 1 `IE2Server`, A-8: an internal element with PMIF role
 // `Server` in an instance hierarchy becomes a Server with the same name, FCFS scheduling.
 rule IE2Server

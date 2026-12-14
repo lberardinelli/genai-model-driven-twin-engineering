@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Helpers (and, from task T016 on, the input checks) of the AML2PMIF transformation
 // transformations/aml2pmif.etl. Model CAEX: the plant model, conforming to inputs/CAEX30.ecore
-// (contracts/plant-model.md, data-model.md §1, research R-12).
+// (contracts/plant-model.md, data-model.md §1, research R-12). `newArc` also builds PMIF arcs.
 
 // §IV-D Listing 1 `hasRole`, A-1, FR-004 (research R-12): some RoleRequirements or
 // SupportedRoleClass path of the element starts with `PMIFRoleClassLib/` and its last
@@ -68,6 +68,22 @@ operation CAEX!InternalElement steps() : Sequence {
 // A-2, §IV-A Resource -> Server: the element with role `Server` linked to this process step.
 operation CAEX!InternalElement resourceOf() : CAEX!InternalElement {
   return self.linked().selectOne(e | e.hasRole("Server"));
+}
+
+// §IV-A Connector -> Arc, A-3: true if the element is a plant element with PMIF role `Server`
+// (false for null, e.g. an interface ID that no element owns).
+operation isServer(e : Any) : Boolean {
+  return e.isDefined() and e.hasRole("Server");
+}
+
+// §IV-A Connector -> Arc, A-6, FR-010: a new Arc from one PMIF node to another, named
+// "<from>-><to>".
+operation newArc(fromNode : Any, toNode : Any) : Any {
+  var a = new PMIF!Arc;
+  a.fromNode = fromNode;
+  a.toNode = toNode;
+  a.name = fromNode.name + "->" + toNode.name;
+  return a;
 }
 
 // A-11: the value of the element's attribute with this name (`ArrivalRate`, `ServiceTime`),

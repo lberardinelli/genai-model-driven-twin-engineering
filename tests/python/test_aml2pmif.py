@@ -149,6 +149,60 @@ def test_transit_probabilities_sum_to_one(qnm):
         assert sum(probabilities) == pytest.approx(1.0, abs=1e-9), element.get("name")
 
 
+# data-model.md "PPU: expected PMIF content": the 7 connectors, then Source -> first server and
+# last servers -> Sink (A-6, FR-010).
+PPU_ARCS = [
+    ("Stack", "Crane"),
+    ("Crane", "Stamp"),
+    ("Stamp", "Crane"),
+    ("Crane", "Conveyor"),
+    ("Conveyor", "MT Ramp"),
+    ("Conveyor", "PWT Ramp"),
+    ("Conveyor", "PBT Ramp"),
+    ("Source", "Stack"),
+    ("MT Ramp", "Sink"),
+    ("PWT Ramp", "Sink"),
+    ("PBT Ramp", "Sink"),
+]
+
+
+def _arcs(qnm):
+    return [
+        (
+            a.get("name"),
+            _resolve(qnm, a.get("fromNode")).get("name"),
+            _resolve(qnm, a.get("toNode")).get("name"),
+        )
+        for a in qnm.findall("arcs")
+    ]
+
+
+def test_arcs_are_connectors_plus_source_and_sink_arcs(qnm):
+    # US1 scenario 4, §IV-A Connector -> Arc, A-3, A-6, FR-010.
+    arcs = _arcs(qnm)
+    assert sorted((f, t) for _, f, t in arcs) == sorted(PPU_ARCS)
+    assert len(arcs) == 11
+    for name, f, t in arcs:
+        assert name == f"{f}->{t}"
+
+
+def test_every_transit_has_an_arc(qnm):
+    # data-model.md §2 Validation rules: for every transit n -> t an Arc n -> t exists.
+    arcs = {(f, t) for _, f, t in _arcs(qnm)}
+    transits = []
+    for w in _workloads(qnm):
+        origin = _resolve(qnm, w.get("arrivesAt")).get("name")
+        for target in _transits(qnm, w):
+            transits.append((origin, target))
+    for r in qnm.findall("serviceRequests"):
+        server = _resolve(qnm, r.get("server")).get("name")
+        for target in _transits(qnm, r):
+            transits.append((server, target))
+    assert transits
+    missing = [t for t in transits if t not in arcs]
+    assert not missing
+
+
 def test_pmif_model_validates(ppu_pmif, tmp_path):
     result = validate(ppu_pmif, paths.PMIF_ECORE, tmp_path / "java-tmp")
     assert result.stdout.strip() == "OK"
