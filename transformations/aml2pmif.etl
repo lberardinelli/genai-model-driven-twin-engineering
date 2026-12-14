@@ -7,7 +7,7 @@ import "aml2pmif-checks.eol";
 
 // §III-B Fig. 3, A-6: the CAEX file becomes the QueuingNetworkModel, named after the file
 // without extension, with one SourceNode `Source` and one SinkNode `Sink`. Nodes are held in the
-// order Source, servers in document order, Sink.
+// order Source, servers in document order, Sink; workloads in document order (§IV-A).
 rule File2QNM
   transform f : CAEX!CAEXFile
   to qnm : PMIF!QueuingNetworkModel, source : PMIF!SourceNode, sink : PMIF!SinkNode {
@@ -15,8 +15,29 @@ rule File2QNM
   source.name = "Source";
   sink.name = "Sink";
   qnm.nodes.add(source);
-  qnm.nodes.addAll(plantElements().select(e | e.hasRole("Server")).equivalent());
+  // Rule names keep the lookup type-safe for an element that holds both roles.
+  qnm.nodes.addAll(plantElements().select(e | e.hasRole("Server")).equivalent("IE2Server"));
   qnm.nodes.add(sink);
+  qnm.workloads.addAll(plantElements().select(e | e.hasRole("OpenWorkload")).equivalent("IE2OpenWorkload"));
+}
+
+// §IV-A Product -> Workload, A-6, A-8, A-11: an internal element with PMIF role `OpenWorkload`
+// in an instance hierarchy becomes an OpenWorkload with the same name, exponential inter-arrival
+// times with rate `ArrivalRate`, arriving at Source and departing at Sink, and one transit from
+// Source to the server of the first step of its process with probability 1.
+rule IE2OpenWorkload
+  transform e : CAEX!InternalElement
+  to w : PMIF!OpenWorkload {
+  guard : e.hasRole("OpenWorkload") and e.inInstanceHierarchy()
+  w.name = e.name;
+  w.arrivalDistribution = PMIF!DistributionKind#EXPONENTIAL;
+  w.arrivalParameters.add(e.attributeValue("ArrivalRate").asDouble());
+  w.arrivesAt = PMIF!SourceNode.all.first();
+  w.departsAt = PMIF!SinkNode.all.first();
+  var t = new PMIF!Transit;
+  t.target = e.processOf().steps().first().resourceOf().equivalent("IE2Server");
+  t.probability = 1.0d; // EOL real literals are Float; the `d` suffix makes it EDouble
+  w.transits.add(t);
 }
 
 // §IV-A Resource -> Server, §IV-D Listing 1 `IE2Server`, A-8: an internal element with PMIF role

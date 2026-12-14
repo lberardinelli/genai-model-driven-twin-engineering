@@ -70,6 +70,14 @@ operation CAEX!InternalElement resourceOf() : CAEX!InternalElement {
   return self.linked().selectOne(e | e.hasRole("Server"));
 }
 
+// A-11: the value of the element's attribute with this name (`ArrivalRate`, `ServiceTime`),
+// or null if the element has no such attribute.
+operation CAEX!InternalElement attributeValue(name : String) : String {
+  var a = self.attribute.selectOne(x | x.name == name);
+  if (a.isDefined()) { return a.value; }
+  return null;
+}
+
 // A-6, §III-B Fig. 3: the model name, i.e. the plant file name without its extension.
 operation baseName(fileName : String) : String {
   var dot = fileName.lastIndexOf(".");

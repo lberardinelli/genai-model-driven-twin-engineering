@@ -51,6 +51,51 @@ def test_node_order_source_servers_sink(qnm):
     assert names == ["Source", *PPU_SERVERS, "Sink"]
 
 
+PPU_WORKLOADS = [("MT", 0.020), ("PWT", 0.015), ("PBT", 0.015)]
+
+
+def _resolve(qnm, ref):
+    # EMF same-document reference `//@<feature>.<index>`.
+    assert ref.startswith("//@"), ref
+    feature, index = ref[3:].split(".")
+    return qnm.findall(feature)[int(index)]
+
+
+def _workloads(qnm):
+    workloads = qnm.findall("workloads")
+    assert len(workloads) == len(PPU_WORKLOADS)
+    return workloads
+
+
+def test_open_workloads_in_document_order(qnm):
+    # US1 scenario 2, §IV-A Product -> Workload, A-8, A-11.
+    workloads = qnm.findall("workloads")
+    assert [w.get("name") for w in workloads] == [name for name, _ in PPU_WORKLOADS]
+    for w, (_, rate) in zip(workloads, PPU_WORKLOADS):
+        assert w.get(XSI_TYPE) == "pmif:OpenWorkload"
+        assert w.get("arrivalDistribution", "EXPONENTIAL") == "EXPONENTIAL"
+        params = [float(p.text) for p in w.findall("arrivalParameters")]
+        assert params == pytest.approx([rate], abs=1e-12)
+
+
+def test_open_workloads_arrive_at_source_and_depart_at_sink(qnm):
+    # A-6: every open workload arrives at Source and departs at Sink.
+    for w in _workloads(qnm):
+        assert _resolve(qnm, w.get("arrivesAt")).get("name") == "Source"
+        assert _resolve(qnm, w.get("arrivesAt")).get(XSI_TYPE) == "pmif:SourceNode"
+        assert _resolve(qnm, w.get("departsAt")).get("name") == "Sink"
+        assert _resolve(qnm, w.get("departsAt")).get(XSI_TYPE) == "pmif:SinkNode"
+
+
+def test_open_workloads_transit_from_source_to_first_server(qnm):
+    # §IV-A Product -> Workload: one transit Source -> first server of the process, p = 1.
+    for w in _workloads(qnm):
+        transits = w.findall("transits")
+        assert len(transits) == 1, w.get("name")
+        assert _resolve(qnm, transits[0].get("target")).get("name") == "Stack"
+        assert float(transits[0].get("probability")) == 1.0
+
+
 def test_pmif_model_validates(ppu_pmif, tmp_path):
     result = validate(ppu_pmif, paths.PMIF_ECORE, tmp_path / "java-tmp")
     assert result.stdout.strip() == "OK"
