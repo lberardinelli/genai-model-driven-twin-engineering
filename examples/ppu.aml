@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-License-Identifier: Apache-2.0
+
+  Pick and Place Unit (PPU) plant model, CAEX 3.0 (AutomationML), following
+  specs/001-aml-pmif-jmt-chain/contracts/plant-model.md.
+
+  All numbers in this file (arrival rates, service times) are indicative values chosen by the
+  spec (assumption A-9, spec.md "PPU example: values"); they are not data from the paper or
+  from the real plant. Time unit: seconds.
+-->
+<CAEXFile xmlns="http://www.dke.de/CAEX/300" SchemaVersion="3.0" FileName="ppu.aml">
+  <SuperiorStandardVersion>AutomationML 2.10</SuperiorStandardVersion>
+  <SourceDocumentInformation OriginName="aml2pmif" OriginID="aml2pmif-examples" OriginVersion="1.0" LastWritingDateTime="2026-01-01T00:00:00"/>
+
+  <InstanceHierarchy Name="PPU_InstanceHierarchy" ID="IH_PPU">
+    <InternalElement Name="PPU" ID="IE_PPU">
+
+      <!-- Resources (PPR Resource, PMIF Server), in this order -->
+      <InternalElement Name="Stack" ID="IE_Stack">
+        <ExternalInterface Name="FlowOut" ID="Stack.FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="FlowIn" ID="Stack.FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="Exec" ID="Stack.Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement Name="Crane" ID="IE_Crane">
+        <ExternalInterface Name="FlowOut" ID="Crane.FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="FlowIn" ID="Crane.FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="Exec" ID="Crane.Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement Name="Stamp" ID="IE_Stamp">
+        <ExternalInterface Name="FlowOut" ID="Stamp.FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="FlowIn" ID="Stamp.FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="Exec" ID="Stamp.Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement Name="Conveyor" ID="IE_Conveyor">
+        <ExternalInterface Name="FlowOut" ID="Conveyor.FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="FlowIn" ID="Conveyor.FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="Exec" ID="Conveyor.Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement Name="MT Ramp" ID="IE_MT_Ramp">
+        <ExternalInterface Name="FlowOut" ID="MT_Ramp.FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="FlowIn" ID="MT_Ramp.FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="Exec" ID="MT_Ramp.Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement Name="PWT Ramp" ID="IE_PWT_Ramp">
+        <ExternalInterface Name="FlowOut" ID="PWT_Ramp.FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="FlowIn" ID="PWT_Ramp.FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="Exec" ID="PWT_Ramp.Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement Name="PBT Ramp" ID="IE_PBT_Ramp">
+        <ExternalInterface Name="FlowOut" ID="PBT_Ramp.FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="FlowIn" ID="PBT_Ramp.FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface Name="Exec" ID="PBT_Ramp.Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+
+      <!-- Products (PPR Product, PMIF OpenWorkload); ArrivalRate in 1/s (A-11) -->
+      <InternalElement Name="MT" ID="IE_MT">
+        <Attribute Name="ArrivalRate" Unit="1/s" AttributeDataType="xs:double">
+          <Value>0.020</Value>
+        </Attribute>
+        <ExternalInterface Name="Process" ID="MT.Process" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Workload/OpenWorkload"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Product"/>
+      </InternalElement>
+      <InternalElement Name="PWT" ID="IE_PWT">
+        <Attribute Name="ArrivalRate" Unit="1/s" AttributeDataType="xs:double">
+          <Value>0.015</Value>
+        </Attribute>
+        <ExternalInterface Name="Process" ID="PWT.Process" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Workload/OpenWorkload"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Product"/>
+      </InternalElement>
+      <InternalElement Name="PBT" ID="IE_PBT">
+        <Attribute Name="ArrivalRate" Unit="1/s" AttributeDataType="xs:double">
+          <Value>0.015</Value>
+        </Attribute>
+        <ExternalInterface Name="Process" ID="PBT.Process" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Workload/OpenWorkload"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Product"/>
+      </InternalElement>
+
+      <!-- Processes (PPR Process, PMIF Process); ordered steps (PMIF ServiceRequest),
+           ServiceTime in s (A-2, A-10, A-11) -->
+      <InternalElement Name="MT_Process" ID="IE_MT_Process">
+        <ExternalInterface Name="Product" ID="MT_Process.Product" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <InternalElement Name="MT_S1" ID="IE_MT_S1">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>4</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="MT_S1.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="MT_S2" ID="IE_MT_S2">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>6</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="MT_S2.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="MT_S3" ID="IE_MT_S3">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>10</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="MT_S3.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="MT_S4" ID="IE_MT_S4">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>6</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="MT_S4.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="MT_S5" ID="IE_MT_S5">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>8</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="MT_S5.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="MT_S6" ID="IE_MT_S6">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>10</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="MT_S6.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Process"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Process"/>
+      </InternalElement>
+      <InternalElement Name="PWT_Process" ID="IE_PWT_Process">
+        <ExternalInterface Name="Product" ID="PWT_Process.Product" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <InternalElement Name="PWT_S1" ID="IE_PWT_S1">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>4</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="PWT_S1.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="PWT_S2" ID="IE_PWT_S2">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>6</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="PWT_S2.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="PWT_S3" ID="IE_PWT_S3">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>8</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="PWT_S3.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="PWT_S4" ID="IE_PWT_S4">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>10</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="PWT_S4.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Process"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Process"/>
+      </InternalElement>
+      <InternalElement Name="PBT_Process" ID="IE_PBT_Process">
+        <ExternalInterface Name="Product" ID="PBT_Process.Product" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <InternalElement Name="PBT_S1" ID="IE_PBT_S1">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>4</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="PBT_S1.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="PBT_S2" ID="IE_PBT_S2">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>6</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="PBT_S2.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="PBT_S3" ID="IE_PBT_S3">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>8</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="PBT_S3.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement Name="PBT_S4" ID="IE_PBT_S4">
+          <Attribute Name="ServiceTime" Unit="s" AttributeDataType="xs:double">
+            <Value>10</Value>
+          </Attribute>
+          <ExternalInterface Name="Resource" ID="PBT_S4.Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Process"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Process"/>
+      </InternalElement>
+
+      <!-- Connectors: side A = source's FlowOut, side B = target's FlowIn (A-3) -->
+      <InternalLink Name="Stack->Crane" RefPartnerSideA="Stack.FlowOut" RefPartnerSideB="Crane.FlowIn"/>
+      <InternalLink Name="Crane->Stamp" RefPartnerSideA="Crane.FlowOut" RefPartnerSideB="Stamp.FlowIn"/>
+      <InternalLink Name="Stamp->Crane" RefPartnerSideA="Stamp.FlowOut" RefPartnerSideB="Crane.FlowIn"/>
+      <InternalLink Name="Crane->Conveyor" RefPartnerSideA="Crane.FlowOut" RefPartnerSideB="Conveyor.FlowIn"/>
+      <InternalLink Name="Conveyor->MT Ramp" RefPartnerSideA="Conveyor.FlowOut" RefPartnerSideB="MT_Ramp.FlowIn"/>
+      <InternalLink Name="Conveyor->PWT Ramp" RefPartnerSideA="Conveyor.FlowOut" RefPartnerSideB="PWT_Ramp.FlowIn"/>
+      <InternalLink Name="Conveyor->PBT Ramp" RefPartnerSideA="Conveyor.FlowOut" RefPartnerSideB="PBT_Ramp.FlowIn"/>
+
+      <!-- Product-process links (A-2) -->
+      <InternalLink Name="MT-MT_Process" RefPartnerSideA="MT.Process" RefPartnerSideB="MT_Process.Product"/>
+      <InternalLink Name="PWT-PWT_Process" RefPartnerSideA="PWT.Process" RefPartnerSideB="PWT_Process.Product"/>
+      <InternalLink Name="PBT-PBT_Process" RefPartnerSideA="PBT.Process" RefPartnerSideB="PBT_Process.Product"/>
+
+      <!-- Step-resource links (A-2) -->
+      <InternalLink Name="MT_S1-Stack" RefPartnerSideA="MT_S1.Resource" RefPartnerSideB="Stack.Exec"/>
+      <InternalLink Name="MT_S2-Crane" RefPartnerSideA="MT_S2.Resource" RefPartnerSideB="Crane.Exec"/>
+      <InternalLink Name="MT_S3-Stamp" RefPartnerSideA="MT_S3.Resource" RefPartnerSideB="Stamp.Exec"/>
+      <InternalLink Name="MT_S4-Crane" RefPartnerSideA="MT_S4.Resource" RefPartnerSideB="Crane.Exec"/>
+      <InternalLink Name="MT_S5-Conveyor" RefPartnerSideA="MT_S5.Resource" RefPartnerSideB="Conveyor.Exec"/>
+      <InternalLink Name="MT_S6-MT Ramp" RefPartnerSideA="MT_S6.Resource" RefPartnerSideB="MT_Ramp.Exec"/>
+      <InternalLink Name="PWT_S1-Stack" RefPartnerSideA="PWT_S1.Resource" RefPartnerSideB="Stack.Exec"/>
+      <InternalLink Name="PWT_S2-Crane" RefPartnerSideA="PWT_S2.Resource" RefPartnerSideB="Crane.Exec"/>
+      <InternalLink Name="PWT_S3-Conveyor" RefPartnerSideA="PWT_S3.Resource" RefPartnerSideB="Conveyor.Exec"/>
+      <InternalLink Name="PWT_S4-PWT Ramp" RefPartnerSideA="PWT_S4.Resource" RefPartnerSideB="PWT_Ramp.Exec"/>
+      <InternalLink Name="PBT_S1-Stack" RefPartnerSideA="PBT_S1.Resource" RefPartnerSideB="Stack.Exec"/>
+      <InternalLink Name="PBT_S2-Crane" RefPartnerSideA="PBT_S2.Resource" RefPartnerSideB="Crane.Exec"/>
+      <InternalLink Name="PBT_S3-Conveyor" RefPartnerSideA="PBT_S3.Resource" RefPartnerSideB="Conveyor.Exec"/>
+      <InternalLink Name="PBT_S4-PBT Ramp" RefPartnerSideA="PBT_S4.Resource" RefPartnerSideB="PBT_Ramp.Exec"/>
+    </InternalElement>
+  </InstanceHierarchy>
+
+  <!-- Interface class libraries (FR-002) -->
+  <InterfaceClassLib Name="PPRInterfaceClassLib">
+    <InterfaceClass Name="PPRConnector"/>
+  </InterfaceClassLib>
+  <InterfaceClassLib Name="PMIFInterfaceClassLib">
+    <InterfaceClass Name="QueuingNetworkModel"/>
+    <InterfaceClass Name="Workload">
+      <InterfaceClass Name="OpenWorkload" RefBaseClassPath="PMIFInterfaceClassLib/Workload"/>
+      <InterfaceClass Name="ClosedWorkload" RefBaseClassPath="PMIFInterfaceClassLib/Workload"/>
+    </InterfaceClass>
+    <InterfaceClass Name="Node">
+      <InterfaceClass Name="Server" RefBaseClassPath="PMIFInterfaceClassLib/Node"/>
+      <InterfaceClass Name="NonServerNode" RefBaseClassPath="PMIFInterfaceClassLib/Node">
+        <InterfaceClass Name="SourceNode" RefBaseClassPath="PMIFInterfaceClassLib/Node/NonServerNode"/>
+        <InterfaceClass Name="SinkNode" RefBaseClassPath="PMIFInterfaceClassLib/Node/NonServerNode"/>
+      </InterfaceClass>
+    </InterfaceClass>
+    <InterfaceClass Name="Arc"/>
+    <InterfaceClass Name="ServiceRequest"/>
+  </InterfaceClassLib>
+
+  <!-- Role class libraries (FR-002); PMIF roles nest after Fig. 3, plus Process (A-1, R-12) -->
+  <RoleClassLib Name="PPRRoleClassLib">
+    <RoleClass Name="Resource"/>
+    <RoleClass Name="Product"/>
+    <RoleClass Name="Process"/>
+  </RoleClassLib>
+  <RoleClassLib Name="PMIFRoleClassLib">
+    <RoleClass Name="QueuingNetworkModel"/>
+    <RoleClass Name="Workload">
+      <RoleClass Name="OpenWorkload" RefBaseClassPath="PMIFRoleClassLib/Workload"/>
+      <RoleClass Name="ClosedWorkload" RefBaseClassPath="PMIFRoleClassLib/Workload"/>
+    </RoleClass>
+    <RoleClass Name="Node">
+      <RoleClass Name="Server" RefBaseClassPath="PMIFRoleClassLib/Node"/>
+      <RoleClass Name="NonServerNode" RefBaseClassPath="PMIFRoleClassLib/Node">
+        <RoleClass Name="SourceNode" RefBaseClassPath="PMIFRoleClassLib/Node/NonServerNode"/>
+        <RoleClass Name="SinkNode" RefBaseClassPath="PMIFRoleClassLib/Node/NonServerNode"/>
+      </RoleClass>
+    </RoleClass>
+    <RoleClass Name="Arc"/>
+    <RoleClass Name="ServiceRequest"/>
+    <RoleClass Name="Process"/>
+  </RoleClassLib>
+</CAEXFile>
