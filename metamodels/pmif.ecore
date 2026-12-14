@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- PMIF metamodel of the project (specs/001-aml-pmif-jmt-chain/data-model.md §2): classes after
+     the paper's Fig. 3 (§III-B); NamedElement, ServiceRequest.workload/serviceTime/numberOfVisits
+     and Transit are additions of assumption A-4; ClosedWorkload is kept for Fig. 3 fidelity but is
+     rejected by the chain (A-7); the enums hold only the literals the chain uses (A-8). -->
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="pmif" nsURI="http://aml2pmif/pmif/1.0" nsPrefix="pmif">
+  <eClassifiers xsi:type="ecore:EClass" name="NamedElement" abstract="true">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="QueuingNetworkModel" eSuperTypes="#//NamedElement">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="workloads" upperBound="-1" eType="#//Workload" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="nodes" upperBound="-1" eType="#//Node" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="arcs" upperBound="-1" eType="#//Arc" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="serviceRequests" upperBound="-1" eType="#//ServiceRequest" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Workload" abstract="true" eSuperTypes="#//NamedElement">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="transits" upperBound="-1" eType="#//Transit" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="OpenWorkload" eSuperTypes="#//Workload">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="arrivalDistribution" lowerBound="1" eType="#//DistributionKind"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="arrivalParameters" lowerBound="1" upperBound="-1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="arrivesAt" lowerBound="1" eType="#//SourceNode"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="departsAt" lowerBound="1" eType="#//SinkNode"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ClosedWorkload" eSuperTypes="#//Workload">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="numberOfJobs" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="thinkDevice" lowerBound="1" eType="#//Node"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="thinkDistribution" lowerBound="1" eType="#//DistributionKind"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Node" abstract="true" eSuperTypes="#//NamedElement"/>
+  <eClassifiers xsi:type="ecore:EClass" name="Server" eSuperTypes="#//Node">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="schedulingPolicy" lowerBound="1" eType="#//SchedulingPolicy" defaultValueLiteral="FCFS"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="NonServerNode" abstract="true" eSuperTypes="#//Node"/>
+  <eClassifiers xsi:type="ecore:EClass" name="SourceNode" eSuperTypes="#//NonServerNode"/>
+  <eClassifiers xsi:type="ecore:EClass" name="SinkNode" eSuperTypes="#//NonServerNode"/>
+  <eClassifiers xsi:type="ecore:EClass" name="Arc" eSuperTypes="#//NamedElement">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="fromNode" lowerBound="1" eType="#//Node"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="toNode" lowerBound="1" eType="#//Node"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ServiceRequest" eSuperTypes="#//NamedElement">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="server" lowerBound="1" eType="#//Server"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="workload" lowerBound="1" eType="#//Workload"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="serviceTime" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="numberOfVisits" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="transits" upperBound="-1" eType="#//Transit" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Transit">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="target" lowerBound="1" eType="#//Node"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="probability" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="DistributionKind">
+    <eLiterals name="EXPONENTIAL"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="SchedulingPolicy">
+    <eLiterals name="FCFS"/>
+  </eClassifiers>
+</ecore:EPackage>

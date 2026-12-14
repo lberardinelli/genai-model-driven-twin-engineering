@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Hand-written M/M/1 PMIF model (task T011): one open workload C1 (lambda = 0.5 1/s), one FCFS
+     server Q1 (S = 1 s, one visit), Source and Sink, arcs Source->Q1->Sink. Analytic values:
+     U = 0.5, X = 0.5 1/s, R = 2 s. -->
+<pmif:QueuingNetworkModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:pmif="http://aml2pmif/pmif/1.0" name="mm1">
+  <workloads xsi:type="pmif:OpenWorkload" name="C1" arrivalDistribution="EXPONENTIAL" arrivesAt="//@nodes.0" departsAt="//@nodes.2">
+    <transits target="//@nodes.1" probability="1.0"/>
+    <arrivalParameters>0.5</arrivalParameters>
+  </workloads>
+  <nodes xsi:type="pmif:SourceNode" name="Source"/>
+  <nodes xsi:type="pmif:Server" name="Q1" schedulingPolicy="FCFS"/>
+  <nodes xsi:type="pmif:SinkNode" name="Sink"/>
+  <arcs name="Source-&gt;Q1" fromNode="//@nodes.0" toNode="//@nodes.1"/>
+  <arcs name="Q1-&gt;Sink" fromNode="//@nodes.1" toNode="//@nodes.2"/>
+  <serviceRequests name="C1@Q1" server="//@nodes.1" workload="//@workloads.0" serviceTime="1.0" numberOfVisits="1">
+    <transits target="//@nodes.2" probability="1.0"/>
+  </serviceRequests>
+</pmif:QueuingNetworkModel>
