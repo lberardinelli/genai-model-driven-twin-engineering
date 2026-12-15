@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="ASCII"?>
+<pmif:QueuingNetworkModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:pmif="http://aml2pmif/pmif/1.0" name="ppu">
+  <workloads xsi:type="pmif:OpenWorkload" name="MT" arrivesAt="//@nodes.0" departsAt="//@nodes.8">
+    <transits target="//@nodes.1" probability="1.0"/>
+    <arrivalParameters>0.02</arrivalParameters>
+  </workloads>
+  <workloads xsi:type="pmif:OpenWorkload" name="PWT" arrivesAt="//@nodes.0" departsAt="//@nodes.8">
+    <transits target="//@nodes.1" probability="1.0"/>
+    <arrivalParameters>0.015</arrivalParameters>
+  </workloads>
+  <workloads xsi:type="pmif:OpenWorkload" name="PBT" arrivesAt="//@nodes.0" departsAt="//@nodes.8">
+    <transits target="//@nodes.1" probability="1.0"/>
+    <arrivalParameters>0.015</arrivalParameters>
+  </workloads>
+  <nodes xsi:type="pmif:SourceNode" name="Source"/>
+  <nodes xsi:type="pmif:Server" name="Stack"/>
+  <nodes xsi:type="pmif:Server" name="Crane"/>
+  <nodes xsi:type="pmif:Server" name="Stamp"/>
+  <nodes xsi:type="pmif:Server" name="Conveyor"/>
+  <nodes xsi:type="pmif:Server" name="MT Ramp"/>
+  <nodes xsi:type="pmif:Server" name="PWT Ramp"/>
+  <nodes xsi:type="pmif:Server" name="PBT Ramp"/>
+  <nodes xsi:type="pmif:SinkNode" name="Sink"/>
+  <arcs name="Stack->Crane" fromNode="//@nodes.1" toNode="//@nodes.2"/>
+  <arcs name="Crane->Stamp" fromNode="//@nodes.2" toNode="//@nodes.3"/>
+  <arcs name="Stamp->Crane" fromNode="//@nodes.3" toNode="//@nodes.2"/>
+  <arcs name="Crane->Conveyor" fromNode="//@nodes.2" toNode="//@nodes.4"/>
+  <arcs name="Conveyor->MT Ramp" fromNode="//@nodes.4" toNode="//@nodes.5"/>
+  <arcs name="Conveyor->PWT Ramp" fromNode="//@nodes.4" toNode="//@nodes.6"/>
+  <arcs name="Conveyor->PBT Ramp" fromNode="//@nodes.4" toNode="//@nodes.7"/>
+  <arcs name="Source->Stack" fromNode="//@nodes.0" toNode="//@nodes.1"/>
+  <arcs name="MT Ramp->Sink" fromNode="//@nodes.5" toNode="//@nodes.8"/>
+  <arcs name="PWT Ramp->Sink" fromNode="//@nodes.6" toNode="//@nodes.8"/>
+  <arcs name="PBT Ramp->Sink" fromNode="//@nodes.7" toNode="//@nodes.8"/>
+  <serviceRequests name="MT@Stack" server="//@nodes.1" workload="//@workloads.0" serviceTime="4.0" numberOfVisits="1">
+    <transits target="//@nodes.2" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="MT@Crane" server="//@nodes.2" workload="//@workloads.0" serviceTime="6.0" numberOfVisits="2">
+    <transits target="//@nodes.3" probability="0.5"/>
+    <transits target="//@nodes.4" probability="0.5"/>
+  </serviceRequests>
+  <serviceRequests name="MT@Stamp" server="//@nodes.3" workload="//@workloads.0" serviceTime="10.0" numberOfVisits="1">
+    <transits target="//@nodes.2" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="MT@Conveyor" server="//@nodes.4" workload="//@workloads.0" serviceTime="8.0" numberOfVisits="1">
+    <transits target="//@nodes.5" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="MT@MT Ramp" server="//@nodes.5" workload="//@workloads.0" serviceTime="10.0" numberOfVisits="1">
+    <transits target="//@nodes.8" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="PWT@Stack" server="//@nodes.1" workload="//@workloads.1" serviceTime="4.0" numberOfVisits="1">
+    <transits target="//@nodes.2" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="PWT@Crane" server="//@nodes.2" workload="//@workloads.1" serviceTime="6.0" numberOfVisits="1">
+    <transits target="//@nodes.4" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="PWT@Conveyor" server="//@nodes.4" workload="//@workloads.1" serviceTime="8.0" numberOfVisits="1">
+    <transits target="//@nodes.6" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="PWT@PWT Ramp" server="//@nodes.6" workload="//@workloads.1" serviceTime="10.0" numberOfVisits="1">
+    <transits target="//@nodes.8" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="PBT@Stack" server="//@nodes.1" workload="//@workloads.2" serviceTime="4.0" numberOfVisits="1">
+    <transits target="//@nodes.2" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="PBT@Crane" server="//@nodes.2" workload="//@workloads.2" serviceTime="6.0" numberOfVisits="1">
+    <transits target="//@nodes.4" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="PBT@Conveyor" server="//@nodes.4" workload="//@workloads.2" serviceTime="8.0" numberOfVisits="1">
+    <transits target="//@nodes.7" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="PBT@PBT Ramp" server="//@nodes.7" workload="//@workloads.2" serviceTime="10.0" numberOfVisits="1">
+    <transits target="//@nodes.8" probability="1.0"/>
+  </serviceRequests>
+</pmif:QueuingNetworkModel>

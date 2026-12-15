@@ -7,7 +7,9 @@ per station, utilization, throughput and response time.
 It is a from-zero implementation of the chain described in
 
 > L. Berardinelli, E. Maetzler, T. Mayerhofer, M. Wimmer, "Integrating Performance Modeling in
-> Industrial Automation through AutomationML and PMIF", 2016.
+> Industrial Automation through AutomationML and PMIF", 2016 IEEE 14th International Conference on
+> Industrial Informatics (INDIN), 2016.
+> [doi:10.1109/INDIN.2016.7819190](https://doi.org/10.1109/INDIN.2016.7819190)
 
 The paper is the human contribution. The specification and the code were written by Claude Code
 sessions, from the paper, with GitHub Spec Kit; the git history records every step (see
@@ -20,7 +22,28 @@ sessions, from the paper, with GitHub Spec Kit; the git history records every st
 The example is the paper's Pick and Place Unit (PPU): seven stations and three products (metallic,
 white plastic and black plastic tanks). Arrival rates and service times are not in the paper: the
 specification chose indicative values (assumption A-9 in
-[`spec.md`](specs/001-aml-pmif-jmt-chain/spec.md)). With seed 42:
+[`spec.md`](specs/001-aml-pmif-jmt-chain/spec.md)).
+
+The plant model gives the stations, the material flow between them and, for each product, the ordered
+steps of its process with the station and the service time of each step:
+
+![PPU plant model: seven stations, the material flow, and the steps of the three products.](docs/figs/ppu-plant.svg)
+
+Artefact: [`examples/ppu.aml`](examples/ppu.aml).
+
+The chain maps each station to a queue, each product to an open class and each process to the
+visits and service times of its class; the metallic tanks pass the Crane twice, so their requests
+there merge into one with two visits and a 0.5 routing probability to the Stamp. The table at the
+bottom counts the elements each rule maps:
+
+![PPU queueing network: source, seven queues and sink, service times per class, and the mapping.](docs/figs/ppu-queueing-network.svg)
+
+Artefacts: [`examples/ppu.pmif.xmi`](examples/ppu.pmif.xmi), the queueing network the chain
+generates; [`transformations/aml2pmif.etl`](transformations/aml2pmif.etl), the rules; and
+[`docs/mapping-aml2pmif.md`](docs/mapping-aml2pmif.md), the mapping table. Both figures are drawn by
+[`scripts/figures.py`](scripts/figures.py) from these files; a test fails when either is out of date.
+
+Simulated with seed 42:
 
 | Station | Simulated utilization | Analytic utilization |
 |---|---:|---:|
