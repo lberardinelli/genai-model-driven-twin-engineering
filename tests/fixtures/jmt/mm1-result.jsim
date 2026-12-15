@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<solutions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" logDecimalSeparator="" logDelimiter="" logPath="" modelDefinitionPath="." modelName="mm1" solutionMethod="simulation" xsi:noNamespaceSchemaLocation="SIMmodeloutput.xsd">
+    <measure alfa="0.01" analyzedSamples="81920" class="" discardedSamples="285" lowerLimit="0.4930003500491881" maxSamples="1000000" meanValue="0.5040241014954092" nodeType="station" precision="0.03" station="Q1" successful="true" type="Utilization" upperLimit="0.5150478529416304"/>
+    <measure alfa="0.01" analyzedSamples="40960" class="" discardedSamples="275" lowerLimit="0.49348442792018604" maxSamples="1000000" meanValue="0.5024099027416631" nodeType="station" precision="0.03" station="Q1" successful="true" type="Throughput" upperLimit="0.5116641883312805"/>
+    <measure alfa="0.01" analyzedSamples="174080" class="" discardedSamples="8275" lowerLimit="1.9663186203206782" maxSamples="1000000" meanValue="2.0102017912170314" nodeType="station" precision="0.03" station="Q1" successful="true" type="Response Time" upperLimit="2.0540849621133845"/>
+</solutions>
