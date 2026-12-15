@@ -11,8 +11,18 @@ It is a from-zero implementation of the chain described in
 > Industrial Informatics (INDIN), 2016.
 > [doi:10.1109/INDIN.2016.7819190](https://doi.org/10.1109/INDIN.2016.7819190)
 
-The paper is the human contribution. The specification and the code were written by Claude Code
-sessions, from the paper, with GitHub Spec Kit; the git history records every step (see
+**What this repository shows.** An Applied-AI engineering method: turning a research paper into
+working, tested software with AI agents, under human direction and with every step on record.
+
+- **Human (Luca Berardinelli):** the paper and its domain knowledge; the method (GitHub Spec Kit
+  for the specification, speckit-loop, his own task runner, for the implementation, one fresh
+  sandboxed session per task); the decisions that bound the agents: stack, inputs, sandbox,
+  acceptance oracle, constitution amendments; supervision between runs and a continuous,
+  AI-assisted review, both recorded in the history.
+- **AI (Claude Code sessions):** the specification, the plan, the tasks, the code and the tests,
+  written from the paper within those decisions.
+
+The git history records every step (see
 [How this repository was built](#how-this-repository-was-built)).
 
 ![Component view: the chain drives the ETL runner and JMT; Epsilon, JMT and the metamodels are external.](docs/figs/component-L0.svg)
@@ -109,8 +119,19 @@ The pinned runner version is the one after these changes; T001 to T004 ran with 
 Maintainers re-run the process with [`scripts/dev/rebuild.sh`](scripts/dev/rebuild.sh); it is not
 needed to build, test or run aml2pmif.
 
-**Not reviewed yet.** No person has reviewed the specification, the code or the tests. The checks
-that passed are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 236
+After the last task, the reviewer's own changes, made with Claude Code outside Spec Kit:
+
+| Commit | What |
+|---|---|
+| `95ac841` | `scripts/fetch_inputs.sh` fetches and checks the inputs; `inputs/Table.ecore` committed so that a fresh clone builds. |
+| `a7dbe40` | speckit-loop pinned in `tools/speckit-loop.version`; `scripts/dev/rebuild.sh`. |
+| `c647e0f` | README and documentation, with draw.io figures generated from YAML models. |
+| `65d9cf7` | PPU figures drawn from the models, the paper's DOI, `examples/ppu.pmif.xmi` committed. |
+
+**Under continuous review.** The repository is under continuous, AI-assisted review by Luca
+Berardinelli: he inspects the specification, the code, the tests and the history together with
+Claude Code sessions, and every change that comes out of the review is a commit of its own. The
+review is not finished. The checks that passed so far are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 236
 Python tests, the acceptance test among them), run again outside the sandbox after the last task.
 
 ## Licences
