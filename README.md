@@ -1,0 +1,103 @@
+# aml2pmif
+
+From a plant model to performance results in one command: aml2pmif turns an AutomationML (CAEX 3.0)
+model of a production plant into a queueing-network model (PMIF), simulates it with JMT and reports,
+per station, utilization, throughput and response time.
+
+It is a from-zero implementation of the chain described in
+
+> L. Berardinelli, E. Maetzler, T. Mayerhofer, M. Wimmer, "Integrating Performance Modeling in
+> Industrial Automation through AutomationML and PMIF", 2016.
+
+The paper is the human contribution. The specification and the code were written by Claude Code
+sessions, from the paper, with GitHub Spec Kit; the git history records every step (see
+[How this repository was built](#how-this-repository-was-built)).
+
+![Component view: the chain drives the ETL runner and JMT; Epsilon, JMT and the metamodels are external.](docs/figs/component-L0.svg)
+
+## Result on the Pick and Place Unit
+
+The example is the paper's Pick and Place Unit (PPU): seven stations and three products (metallic,
+white plastic and black plastic tanks). Arrival rates and service times are not in the paper: the
+specification chose indicative values (assumption A-9 in
+[`spec.md`](specs/001-aml-pmif-jmt-chain/spec.md)). With seed 42:
+
+| Station | Simulated utilization | Analytic utilization |
+|---|---:|---:|
+| Stack | 0.1982 | 0.200 |
+| Crane | 0.4191 | 0.420 |
+| Stamp | 0.1955 | 0.200 |
+| Conveyor | 0.3971 | 0.400 |
+| MT Ramp | 0.1989 | 0.200 |
+| PWT Ramp | 0.1489 | 0.150 |
+| PBT Ramp | 0.1486 | 0.150 |
+
+Every station is within 5% of the analytic utilization (sum over products of arrival rate x visits x
+service time), which is the acceptance test of the chain. The Crane, visited twice by metallic tanks,
+is the busiest station.
+
+## Quick start
+
+Requirements: Linux or WSL 2, Java 21 at `/usr/bin/java`, Python 3.12 at `/usr/bin/python3.12`,
+`curl`. Everything else is fetched into `inputs/` and checked against its published checksum.
+
+```bash
+scripts/fetch_inputs.sh                      # JMT 1.5.0, CAEX30.ecore, Apache Maven 3.9.12
+scripts/check.sh                             # builds the runner, runs all tests (about 3 minutes)
+scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
+```
+
+`out/ppu/` then holds every intermediate model (`pmif.xmi`, `jmt-model.jsim`, the JMT results,
+`table.xmi`), `run.log` and `report.md`. A failing step exits with status 1 and names the step;
+`--seed N` changes the simulation seed.
+
+## Documentation
+
+- [Architecture](docs/architecture.md): use cases, components, the sequence of the five steps.
+- [Mapping](docs/mapping-aml2pmif.md): concept-level correspondences of the three transformations,
+  each row with its rule and the section of the paper it implements.
+- [Specification](specs/001-aml-pmif-jmt-chain/): spec, plan, research, data model, contracts and
+  the 33 tasks.
+- [Inputs](inputs/README.md): the third-party files, their sources and licences.
+- [speckit-loop](tools/speckit-loop/README.md): the runner that implemented the tasks.
+
+## How this repository was built
+
+1. **Scaffold.** `specify init --integration claude` (GitHub Spec Kit v1.5.0), a Claude Code sandbox
+   configuration ([`.claude/settings.json`](.claude/settings.json): no access to other folders,
+   network only to Maven Central and PyPI), and the list of inputs.
+2. **Specification.** Four headless Claude Code sessions, one per Spec Kit command: constitution,
+   specify, plan, tasks. The exact prompt of each is in [`docs/prompts/`](docs/prompts/), committed
+   with what the session wrote. The specify session took the domain rules from the paper; the
+   prompts fix the stack, the inputs and the acceptance test.
+3. **Implementation.** [`tools/speckit-loop`](tools/speckit-loop/) ran the 33 tasks of
+   [`tasks.md`](specs/001-aml-pmif-jmt-chain/tasks.md) in order, each in a fresh sandboxed
+   session: implement the task, run `scripts/check.sh`, review the change with `/code-review`, run
+   the tests again, commit `T0xx: <task>`.
+
+The supervising session intervened between runs, and the history shows each intervention:
+
+| When | What |
+|---|---|
+| after T004 | The agent had committed T004 itself (the constitution asks for a commit per task) and the runner found nothing to commit. The runner was changed to accept such a commit and to ask the agent not to commit. |
+| after T008 | T009 called Maven directly, which cannot reach Maven Central from the sandbox. Commit `88eda8e` adds [`CLAUDE.md`](CLAUDE.md): run Maven only through `scripts/check.sh`. T009 then ran again. |
+
+The runner in `tools/` is the version after these changes; T001 to T004 ran with the earlier one.
+
+**Not reviewed yet.** No person has reviewed the specification, the code or the tests. The checks
+that passed are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 236
+Python tests, the acceptance test among them), run again outside the sandbox after the last task.
+
+## Licences
+
+The code of this repository is under the Apache License 2.0 ([`LICENSE`](LICENSE));
+`tools/speckit-loop` is under the MIT licence ([`tools/speckit-loop/LICENSE`](tools/speckit-loop/LICENSE)).
+
+Third-party notices:
+
+- `inputs/Table.ecore`: Table metamodel of the ATL Zoo (Eclipse ATL), EPL-2.0, committed unchanged.
+- JMT 1.5.0 (Politecnico di Milano), GPL-2.0-or-later: fetched, not distributed; its XML schemas are
+  extracted from the jar at build time.
+- `CAEX30.ecore` (amlModeling/caex-workbench): fetched, not distributed.
+- Epsilon (Eclipse), EPL-2.0, and Apache Maven, Apache-2.0: fetched by the build.
+- The paper is not part of the repository.

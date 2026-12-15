@@ -1,0 +1,95 @@
+system: "aml2pmif"
+
+levels:
+  - id: L0
+    name: "Chain"
+    description: "One command turns a CAEX 3.0 plant model into a PMIF model, a JMT simulation and a per-station report."
+
+layout:
+  gutter: 90
+
+views:
+  component:
+    question: "What is aml2pmif made of, and what does it take from outside?"
+  use_case:
+    question: "Who uses aml2pmif, and to do what?"
+
+actors:
+  - id: engineer
+    name: "Engineer"
+    cell: [0, 0]
+
+components:
+  - id: chain
+    name: "Chain"
+    subtitle: "Python package src/aml2pmif"
+    cell: [1, 0]
+    parts: ["cli · chain", "oracle · report"]
+  - id: runner
+    name: "ETL runner"
+    subtitle: "Java 21, runner/"
+    cell: [2, 0]
+    operations: ["etl(script, models)", "validate(model, metamodel)"]
+  - id: transformations
+    name: "Transformations"
+    subtitle: "transformations/*.etl"
+    cell: [2, 1]
+    parts: ["aml2pmif", "pmif2jsim", "results2table"]
+  - id: epsilon
+    name: "Epsilon"
+    subtitle: "ETL engine, Maven Central"
+    external: true
+    cell: [3, 0]
+  - id: jmt
+    name: "JMT 1.5.0"
+    subtitle: "simulator"
+    external: true
+    cell: [3, 2]
+  - id: metamodels
+    name: "Metamodels"
+    subtitle: "CAEX 3.0, Table (inputs/)"
+    external: true
+    cell: [3, 1]
+
+connectors:
+  - {from: engineer, to: chain, label: "plant model"}
+  - {from: chain, to: runner, label: "steps"}
+  - {from: runner, to: epsilon, kind: interface, label: "ETL API"}
+  - {from: runner, to: transformations, label: "runs"}
+  - {from: chain, to: jmt, label: "model.jsim", via: [[1.5, 2.5]]}
+  - {from: transformations, to: metamodels, label: "conforms to"}
+
+use_cases:
+  - id: UC1
+    name: "Analyse a plant model"
+    cell: [0, 0]
+    actors: ["engineer"]
+  - id: UC2
+    name: "Check the chain"
+    cell: [0, 1]
+    actors: ["engineer"]
+
+sequences:
+  - id: analyse
+    use_case: UC1
+    participants: ["engineer", "chain", "runner", "jmt"]
+    messages:
+      - {from: engineer, to: chain, text: "run.sh plant.aml out/"}
+      - {from: chain, to: runner, text: "etl aml2pmif"}
+      - {from: runner, to: chain, text: "pmif.xmi", return: true}
+      - {from: chain, to: runner, text: "etl pmif2jsim"}
+      - {from: runner, to: chain, text: "jmt-model.jsim", return: true}
+      - {from: chain, to: jmt, text: "simulate (seed 42)"}
+      - {from: jmt, to: chain, text: "results", return: true}
+      - {from: chain, to: runner, text: "etl results2table"}
+      - {from: runner, to: chain, text: "table.xmi", return: true}
+      - fragment: alt
+        operands:
+          - guard: "[every step done]"
+            messages:
+              - {from: chain, to: chain, text: "table2report: report.md"}
+              - {from: chain, to: engineer, text: "exit 0", return: true}
+          - guard: "[a step failed]"
+            messages:
+              - {from: chain, to: chain, text: "run.log: failed step"}
+              - {from: chain, to: engineer, text: "step name, exit 1", return: true}

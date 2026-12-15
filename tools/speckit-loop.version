@@ -1,0 +1,5 @@
+# speckit-loop: the maintainers' private task runner that implemented
+# specs/001-aml-pmif-jmt-chain/tasks.md, one fresh Claude Code session per task.
+# Not needed to build, test or run aml2pmif. Used by scripts/dev/rebuild.sh.
+url=https://github.com/lberardinelli/speckit-loop.git
+commit=b5995d95de7009b3d45e531f1b0c94d64e48b457
