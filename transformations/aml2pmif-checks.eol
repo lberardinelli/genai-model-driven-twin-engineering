@@ -20,6 +20,25 @@ operation checkPlant() {
   checkConnectors();
 }
 
+// §IV-D Listing 1 (only PMIF roles drive the mapping), A-1, contracts/plant-model.md §Errors
+// (warning): a plant element with a PPR role (`Resource`, `Product`, `Process`) and no PMIF role
+// maps to nothing; it is reported on stderr as a `WARNING:` line and the transformation goes on.
+operation warnPprOnly() {
+  var pprRoles = Sequence{"Resource", "Product", "Process"};
+  for (e in plantElements()) {
+    var paths = e.rolePaths();
+    if (not paths.exists(p | p.startsWith("PMIFRoleClassLib/"))) {
+      // One warning per role: the same role may be listed both as RoleRequirements and as
+      // SupportedRoleClass.
+      var roles = paths.select(x | x.startsWith("PPRRoleClassLib/")).collect(x | x.split("/").last())
+        .select(r | pprRoles.includes(r)).asOrderedSet();
+      for (role in roles) {
+        ("WARNING: element '" + e.name + "' has PPR role '" + role + "' but no PMIF role; ignored").errln();
+      }
+    }
+  }
+}
+
 // E7, A-11, data-model.md §2 Validation rules (`OpenWorkload.arrivalParameters` > 0,
 // `ServiceRequest.serviceTime` > 0), US1 scenario 5: every product has an `ArrivalRate` and
 // every process step a `ServiceTime` that is a decimal number > 0. The message names the element
@@ -222,7 +241,8 @@ operation plantElements() : Sequence {
   return CAEX!InternalElement.all.select(e | e.inInstanceHierarchy()).asSequence();
 }
 
-// True if an InstanceHierarchy contains this element (directly or through other elements).
+// data-model.md §1: true if an InstanceHierarchy contains this element (directly or through
+// other elements).
 operation CAEX!InternalElement inInstanceHierarchy() : Boolean {
   var c = self.eContainer();
   while (c.isDefined() and not c.isTypeOf(CAEX!InstanceHierarchy)) { c = c.eContainer(); }

@@ -6,10 +6,11 @@ into `pmif.xmi` with the runner; the checks read the result with lxml.
 """
 
 import pytest
+from conftest import CAEX_NS, mutate_plant
 from lxml import etree
 
 from aml2pmif import paths
-from aml2pmif.runner import validate
+from aml2pmif.runner import model_spec, run_etl, validate
 
 XSI_TYPE = "{http://www.w3.org/2001/XMLSchema-instance}type"
 PMIF_NS = "http://aml2pmif/pmif/1.0"
@@ -206,3 +207,57 @@ def test_every_transit_has_an_arc(qnm):
 def test_pmif_model_validates(ppu_pmif, tmp_path):
     result = validate(ppu_pmif, paths.PMIF_ECORE, tmp_path / "java-tmp")
     assert result.stdout.strip() == "OK"
+
+
+# Elements with a PPR role and no PMIF role, added to the PPU: (name, PPR role).
+PPR_ONLY = [("Buffer", "Resource"), ("Spare", "Product"), ("Rework_Process", "Process")]
+
+
+def _add_ppr_only_elements(root):
+    ppu = next(e for e in root.iter(f"{{{CAEX_NS}}}InternalElement") if e.get("Name") == "PPU")
+    # Before the links: CAEX 3.0 orders InternalElement children before InternalLink.
+    position = next(
+        (i for i, child in enumerate(ppu) if child.tag == f"{{{CAEX_NS}}}InternalLink"), len(ppu)
+    )
+    for offset, (name, role) in enumerate(PPR_ONLY):
+        element = etree.Element(f"{{{CAEX_NS}}}InternalElement", Name=name, ID=f"IE_{name}")
+        etree.SubElement(
+            element, f"{{{CAEX_NS}}}RoleRequirements", RefBaseRoleClassPath=f"PPRRoleClassLib/{role}"
+        )
+        if role == "Resource":
+            # The same PPR role listed twice still yields one warning (CAEX 3.0 orders
+            # SupportedRoleClass before RoleRequirements).
+            supported = etree.Element(
+                f"{{{CAEX_NS}}}SupportedRoleClass", RefRoleClassPath=f"PPRRoleClassLib/{role}"
+            )
+            element.insert(0, supported)
+        ppu.insert(position + offset, element)
+
+
+def test_ppr_role_without_pmif_role_is_ignored_with_a_warning(runner_jar, tmp_path):
+    # §IV-D Listing 1 (only PMIF roles drive the mapping), contracts/plant-model.md §Errors.
+    plant = mutate_plant(tmp_path, _add_ppr_only_elements)
+    out = tmp_path / "out"
+    pmif = out / paths.PMIF_XMI
+    result = run_etl(
+        paths.TRANSFORMATIONS / "aml2pmif.etl",
+        [model_spec("CAEX", "emf", plant, paths.CAEX_ECORE)],
+        [model_spec("PMIF", "emf", pmif, paths.PMIF_ECORE)],
+        None,
+        out / "java-tmp",
+    )
+    assert result.returncode == 0
+    warnings = [line for line in result.stderr.splitlines() if line.startswith("WARNING:")]
+    # Exactly these: the PPU's own elements all carry a PMIF role, so they yield no warning.
+    assert warnings == [
+        f"WARNING: element '{name}' has PPR role '{role}' but no PMIF role; ignored"
+        for name, role in PPR_ONLY
+    ]
+    assert not any(line.startswith("ERROR:") for line in result.stderr.splitlines())
+    # The elements are ignored: the PMIF model is that of the unmodified PPU.
+    model = etree.parse(str(pmif)).getroot()
+    assert [s.get("name") for s in _nodes(model, "pmif:Server")] == PPU_SERVERS
+    assert [w.get("name") for w in model.findall("workloads")] == [n for n, _ in PPU_WORKLOADS]
+    assert len(model.findall("serviceRequests")) == 13
+    assert len(model.findall("arcs")) == 11
+    assert validate(pmif, paths.PMIF_ECORE, out / "java-tmp").stdout.strip() == "OK"

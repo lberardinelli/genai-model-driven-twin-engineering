@@ -7,9 +7,11 @@ import "aml2pmif-checks.eol";
 
 // §III-B, A-1, FR-001, FR-005…FR-010 edge cases (data-model.md §3, contracts/plant-model.md
 // §Errors): reject an invalid plant model before any rule runs, naming the cause (checks in
-// aml2pmif-checks.eol; `throw` on the first failure).
+// aml2pmif-checks.eol; `throw` on the first failure). Then, §IV-D Listing 1: warn about each
+// element with a PPR role but no PMIF role, which the rules ignore.
 pre {
   checkPlant();
+  warnPprOnly();
 }
 
 // §III-B Fig. 3, A-6: the CAEX file becomes the QueuingNetworkModel, named after the file
