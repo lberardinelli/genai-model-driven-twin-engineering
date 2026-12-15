@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Hand-written Table model (task T027) in the layout `results2table.etl` writes
+     (contracts/report.md): the header row and one row for the M/M/1 server Q1 holding the JMT
+     aggregate meanValue strings of tests/fixtures/jmt/mm1-result.jsim, unrounded. -->
+<Table xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns="Table">
+  <rows>
+    <cells content="Station"/>
+    <cells content="Utilization"/>
+    <cells content="Throughput"/>
+    <cells content="Response time"/>
+  </rows>
+  <rows>
+    <cells content="Q1"/>
+    <cells content="0.5040241014954092"/>
+    <cells content="0.5024099027416631"/>
+    <cells content="2.0102017912170314"/>
+  </rows>
+</Table>
