@@ -5,7 +5,10 @@ sections (§) are those of the paper; the assumptions (A-n) are numbered in
 [`spec.md`](../specs/001-aml-pmif-jmt-chain/spec.md). The rules carry the same citations in their
 comments.
 
-## aml2pmif: CAEX 3.0 plant model to PMIF
+## AML2PMIF: system design model (CAEX 3.0) to performance analysis model (PMIF)
+
+AML2PMIF is the model-to-model transformation between the two digital models of the plant (see
+[`conceptual-framework.md`](conceptual-framework.md)).
 
 Rules in [`transformations/aml2pmif.etl`](../transformations/aml2pmif.etl); input checks in
 [`aml2pmif-checks.eol`](../transformations/aml2pmif-checks.eol).
@@ -14,7 +17,7 @@ The paper (§IV-A) matches each PPR role of a plant element with a PMIF role. In
 first is a `RoleRequirements` (RR) and the second a `SupportedRoleClass` (SRC); the rules find the
 elements to map by the PMIF role. Each rule on an example from the Pick and Place Unit:
 
-![Each rule of aml2pmif.etl on an example: the AutomationML element with its CAEX icons, the rule, and the PMIF element it becomes.](figs/aml2pmif-mapping.svg)
+![Each rule of AML2PMIF on an example: the AutomationML element with its CAEX icons, the rule, and the PMIF element it becomes.](figs/aml2pmif-mapping.svg)
 
 The icons are those of the [CAEX icon set](figs/caex-icons.svg).
 

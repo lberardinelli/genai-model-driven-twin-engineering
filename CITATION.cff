@@ -11,8 +11,10 @@ license: Apache-2.0
 version: 1.0.0
 date-released: "2026-12-15"
 abstract: >-
-  A from-zero implementation of the AML2PMIF chain (AutomationML -> PMIF -> JMT), specified
-  with GitHub Spec Kit and implemented by Claude Code sessions under the direction and
+  A use case of model-driven digital twin engineering in the design phase: the AML2PMIF
+  model-to-model transformation derives a performance analysis model (a queueing network in
+  PMIF) from the system design model of a production plant (AutomationML), and JMT simulates
+  it. A from-zero implementation of a 2016 research result, specified with GitHub Spec Kit and implemented by Claude Code sessions under the direction and
   continuous review of its author, as an example of Applied-AI engineering.
 keywords:
   - AutomationML
@@ -21,6 +23,8 @@ keywords:
   - queueing networks
   - performance analysis
   - model-driven engineering
+  - digital twin engineering
+  - model transformation
   - applied AI engineering
   - AI agents
   - spec-driven development

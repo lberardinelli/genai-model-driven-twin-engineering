@@ -11,6 +11,8 @@
   tests/python/test_figures.py checks that it is still the chain's output.
 - docs/figs/aml2pmif-mapping.svg: each rule of transformations/aml2pmif.etl on an example taken
   from the two models above.
+- docs/figs/conceptual-framework.svg: the use case in terms of digital twin engineering
+  (docs/conceptual-framework.md).
 
 Usage: python3 scripts/figures.py [--check]
   --check writes nothing and exits 1 when a committed figure differs from a fresh drawing.
@@ -34,6 +36,7 @@ PLANT_SVG = REPO_ROOT / "docs" / "figs" / "ppu-plant.svg"
 QN_SVG = REPO_ROOT / "docs" / "figs" / "ppu-queueing-network.svg"
 ICONS_SVG = REPO_ROOT / "docs" / "figs" / "caex-icons.svg"
 MAPPING_SVG = REPO_ROOT / "docs" / "figs" / "aml2pmif-mapping.svg"
+FRAMEWORK_SVG = REPO_ROOT / "docs" / "figs" / "conceptual-framework.svg"
 
 CAEX = "{http://www.dke.de/CAEX/300}"
 XSI_TYPE = "{http://www.w3.org/2001/XMLSchema-instance}type"
@@ -386,7 +389,7 @@ def plant_svg(plant: Plant, path: Path) -> str:
     top_element = hierarchy.find(CAEX + "InternalElement")
     colour = colours([p.name for p in plant.products])
     width = 1240
-    body = [text(30, 34, "Plant model: examples/ppu.aml (AutomationML, CAEX 3.0)", 18, "bold",
+    body = [text(30, 34, "System design model: examples/ppu.aml (AutomationML, CAEX 3.0)", 18, "bold",
                  anchor="start")]
     x = 30
     for acronym, name in (("IH", hierarchy.get("Name")), ("IE", top_element.get("Name"))):
@@ -514,8 +517,8 @@ def network_svg(net: Network, plant: Plant) -> str:
     dx = 190
     pos = place(names, layer, (width - columns * dx) / 2, dx, 250, {1: 0, 2: 200, 3: 130, 4: 110})
     half = {n: (46, 20) if kind[n] == "Server" else (22, 22) for n in names}
-    body = [text(30, 34, "Queueing network: examples/ppu.pmif.xmi (PMIF), generated from the plant "
-                 "model by transformations/aml2pmif.etl", 18, "bold", anchor="start"),
+    body = [text(30, 34, "Performance analysis model: examples/ppu.pmif.xmi (queueing network, "
+                 "PMIF), derived by AML2PMIF", 18, "bold", anchor="start"),
             text(30, 62, "Service times in s per class (× visits when more than one); "
                  "routing probabilities below 1 on the arcs", 14, "bold", GREY, "start")]
     labels = []
@@ -593,7 +596,7 @@ def mapping_svg(plant: Plant, net: Network, path: Path) -> str:
     from_node, to_node = plant.flows[0]
     entry = next(a for a in net.arcs if a[0] == "Source")
     leave = next(a for a in net.arcs if a[1] == "Sink")
-    body = [text(left, 34, "Mapping rules: AutomationML to PMIF, with examples from the PPU", 18,
+    body = [text(left, 34, "AML2PMIF, a model-to-model transformation: its rules on PPU examples", 18,
                  "bold", anchor="start"),
             icon(left, 46, "RR"), icon(left + 26, 46, "SRC"),
             text(left + 56, 62, "PPR role (RR) matched with a PMIF role (SRC): the rules find the "
@@ -688,13 +691,72 @@ def mapping_svg(plant: Plant, net: Network, path: Path) -> str:
     return document(width, height, body)
 
 
+# ---------------------------------------------------------------- figure 5: the framework
+
+def framework_svg(plant: Plant, net: Network) -> str:
+    """The use case in the conceptual framework of Eramo et al. 2022: models and their roles."""
+    width, middle = 1100, 192
+    servers = sum(1 for _, kind in net.nodes if kind == "Server")
+    blue, teal = CLASS_COLOURS[0], CLASS_COLOURS[2]
+    boxes = [
+        (40, 112, 300, 160, "System design model", "descriptive model", blue,
+         ["AutomationML (AML), CAEX 3.0", "examples/ppu.aml",
+          f"{len(plant.resources)} stations, {len(plant.products)} products"]),
+        (510, 112, 300, 160, "Performance analysis model", "predictive model", teal,
+         ["queueing network (QN), PMIF", "examples/ppu.pmif.xmi",
+          f"{servers} queues, {len(net.workloads)} job classes"]),
+        (910, 112, 150, 160, "Results", "per station", GREY,
+         ["utilization", "throughput", "response time"]),
+    ]
+    body = [text(30, 34, "Model-driven digital twin engineering, design phase: the PPU use case", 20,
+                 "bold", anchor="start"),
+            f'<rect x="20" y="56" width="{width - 40}" height="364" rx="10" fill="#f5f8fc" '
+            f'stroke="{GREY}" stroke-width="1.4"/>',
+            text(40, 84, "Models and their roles in a digital twin (Eramo et al. 2022)", 16, "bold",
+                 GREY, "start")]
+    for x, y, w, h, title, role, colour, lines in boxes:
+        body.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#ffffff" '
+                    f'stroke="{colour}" stroke-width="2"/>')
+        body.append(text(x + w / 2, y + 30, title, 18, "bold"))
+        body.append(text(x + w / 2, y + 54, role, 16, "normal" if colour == GREY else "bold",
+                         colour))
+        for k, line in enumerate(lines):
+            body.append(text(x + w / 2, y + 88 + 24 * k, line, 15))
+    body += [
+        f'<path d="M344,{middle} H506" stroke="{GREY}" stroke-width="2" fill="none" '
+        'marker-end="url(#arrow)"/>',
+        text(425, middle - 14, "AML2PMIF", 18, "bold", ROLE_COLOUR),
+        text(425, middle + 24, "model-to-model", 15, fill=ROLE_COLOUR),
+        text(425, middle + 43, "transformation", 15, fill=ROLE_COLOUR),
+        f'<path d="M814,{middle} H906" stroke="{GREY}" stroke-width="2" fill="none" '
+        'marker-end="url(#arrow)"/>',
+        text(860, middle - 14, "simulation", 15), text(860, middle + 24, "JMT", 15),
+        f'<g stroke="#3c3c3c" stroke-width="2" fill="none"><circle cx="660" cy="318" r="10"/>'
+        '<path d="M660,328 V356 M640,338 H680 M660,356 L645,378 M660,356 L675,378"/></g>',
+        text(660, 402, "Engineer", 18, "bold"),
+        f'<path d="M985,276 V346 H694" stroke="{GREY}" stroke-width="1.6" fill="none" '
+        'stroke-dasharray="6 4" marker-end="url(#arrow)"/>',
+        text(840, 368, "feedback", 15),
+        f'<path d="M626,346 H190 V278" stroke="{GREY}" stroke-width="1.6" fill="none" '
+        'stroke-dasharray="6 4" marker-end="url(#arrow)"/>',
+        text(408, 368, "can change the AML model by hand", 15),
+        f'<rect x="20" y="436" width="{width - 40}" height="84" rx="10" fill="#ffffff" '
+        f'stroke="{GREY}" stroke-width="1.4" stroke-dasharray="6 4"/>',
+        text(40, 464, "Not covered: the actual system and its digital shadow", 16, "bold", GREY,
+             "start"),
+        text(40, 496, "No plant is connected and no data is collected from one; a digital twin needs "
+             "both.", 15, fill=GREY, anchor="start")]
+    return document(width, 536, body)
+
+
 # ---------------------------------------------------------------- command line
 
 def figures() -> dict[Path, str]:
     plant, network = read_plant(PLANT_AML), read_network(PPU_PMIF)
     return {PLANT_SVG: plant_svg(plant, PLANT_AML), ICONS_SVG: icons_svg(),
             QN_SVG: network_svg(network, plant),
-            MAPPING_SVG: mapping_svg(plant, network, PLANT_AML)}
+            MAPPING_SVG: mapping_svg(plant, network, PLANT_AML),
+            FRAMEWORK_SVG: framework_svg(plant, network)}
 
 
 def main(argv: list[str] | None = None) -> int:

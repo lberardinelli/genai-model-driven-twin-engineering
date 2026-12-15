@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="690" viewBox="0 0 1120 690" font-family="Helvetica, Arial, sans-serif">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/></marker></defs>
 <rect width="1120" height="690" fill="#ffffff"/>
-<text x="30.0" y="34.0" font-size="18" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Queueing network: examples/ppu.pmif.xmi (PMIF), generated from the plant model by transformations/aml2pmif.etl</text>
+<text x="30.0" y="34.0" font-size="18" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Performance analysis model: examples/ppu.pmif.xmi (queueing network, PMIF), derived by AML2PMIF</text>
 <text x="30.0" y="62.0" font-size="14" font-weight="bold" fill="#6b6b6b" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Service times in s per class (× visits when more than one); routing probabilities below 1 on the arcs</text>
 <line x1="321.0" y1="250.0" x2="419.0" y2="250.0" stroke="#6b6b6b" stroke-width="1.6" marker-end="url(#arrow)"/>
 <line x1="506.3" y1="236.2" x2="620.3" y2="176.2" stroke="#6b6b6b" stroke-width="1.6" marker-end="url(#arrow)"/>

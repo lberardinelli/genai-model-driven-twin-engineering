@@ -1,15 +1,38 @@
 # aml2pmif
 
-From a plant model to performance results in one command: aml2pmif turns an AutomationML (CAEX 3.0)
-model of a production plant into a queueing-network model (PMIF), simulates it with JMT and reports,
-per station, utilization, throughput and response time.
+**Which station limits a production plant, before the plant is built?** One command answers from the
+plant's AutomationML model. It is a use case of **model-driven digital twin engineering**, in the
+design phase.
 
-It is a from-zero implementation of the chain described in
+Two digital models describe the same plant. The **system design model** (AutomationML, AML) says how
+the plant is designed; the **performance analysis model** (a queueing network, QN, in PMIF) predicts
+how it will perform. **AML2PMIF**, a model-to-model transformation, derives the second from the
+first. JMT then simulates it, and the report gives utilization, throughput and response time per
+station.
+
+![The use case in the framework of Eramo et al. 2022: the system design model in AutomationML is the descriptive model; the model-to-model transformation AML2PMIF derives from it the performance analysis model, a queueing network in PMIF, which is the predictive model; JMT simulates it; the results are feedback for the engineer, who can change the AutomationML model by hand. The actual system and its digital shadow are not covered.](docs/figs/conceptual-framework.svg)
+
+The roles are those of Eramo et al., "Conceptualizing Digital Twins" (2022): the system design model
+is *descriptive*, the performance analysis model *predictive*. The results are feedback for the
+engineer, who can change the AutomationML model by hand and run the chain again: this closes the
+loop, without a prescriptive model. No plant is connected and no live data is used, so this is not
+yet a digital twin. Definitions and sources: [conceptual framework](docs/conceptual-framework.md).
+
+![Recorded terminal session: one command runs the five steps on the example and prints the utilization of each station.](docs/media/demo.gif)
+
+The whole use case in a [short video](docs/media/demo.mp4) (78 s, silent, with text in English).
+
+## Where it comes from
+
+The chain is a from-zero implementation of the one described in
 
 > L. Berardinelli, E. Maetzler, T. Mayerhofer, M. Wimmer, "Integrating Performance Modeling in
 > Industrial Automation through AutomationML and PMIF", 2016 IEEE 14th International Conference on
 > Industrial Informatics (INDIN), 2016.
 > [doi:10.1109/INDIN.2016.7819190](https://doi.org/10.1109/INDIN.2016.7819190)
+
+The paper contributes the mapping between AutomationML and PMIF; the digital twin engineering
+framework around it was added in 2026.
 
 **What this repository shows.** An Applied-AI engineering method: turning a research paper into
 working, tested software with AI agents, under human direction and with every step on record.
@@ -34,23 +57,28 @@ white plastic and black plastic tanks). Arrival rates and service times are not 
 specification chose indicative values (assumption A-9 in
 [`spec.md`](specs/001-aml-pmif-jmt-chain/spec.md)).
 
-The plant model gives the stations, the material flow between them and, for each product, the ordered
-steps of its process with the station and the service time of each step. Each icon names the CAEX
-concept of an element; AutomationML defines no graphical notation, so the
-[icon set](docs/figs/caex-icons.svg) is this project's own. Highlighted are the roles that make the
-mapping possible (§IV-A of the paper): `RR` is what the element is in the plant, `SRC` the PMIF
-concept it is matched with.
+The system design model, or plant model for short, gives the stations, the material flow between
+them and, for each product, the ordered steps of its process with the station and the service time
+of each step. Each icon names the CAEX concept of an element; AutomationML defines no graphical
+notation, so the [icon set](docs/figs/caex-icons.svg) is this project's own. Highlighted are the
+roles that make the mapping possible (§IV-A of the paper): `RR` is what the element is in the plant,
+`SRC` the PMIF concept it is matched with.
 
 ![PPU plant model in CAEX icons: seven stations, the material flow, the steps of the three products, and the PPR and PMIF role of each element.](docs/figs/ppu-plant.svg)
 
 Artefact: [`examples/ppu.aml`](examples/ppu.aml).
 
-The chain maps each station to a queue, each product to an open class and each process to the
+AML2PMIF maps each station to a queue, each product to an open class and each process to the
 visits and service times of its class; the metallic tanks pass the Crane twice, so their requests
 there merge into one with two visits and a 0.5 routing probability to the Stamp. The table at the
 bottom counts the elements each rule maps:
 
 ![PPU queueing network: source, seven queues and sink, service times per class, and the mapping.](docs/figs/ppu-queueing-network.svg)
+
+The chain turns this model into a JMT simulation model, `out/ppu/jmt-model.jsim`, which also opens in
+JMT's graphical editor, JSIMgraph (if a link is missing on opening, resize the window to redraw it):
+
+![The PPU queueing network open in JSIMgraph: source, seven stations, sink and the eleven links between them.](docs/media/jmt-ppu.png)
 
 Artefacts: [`examples/ppu.pmif.xmi`](examples/ppu.pmif.xmi), the queueing network the chain
 generates; [`transformations/aml2pmif.etl`](transformations/aml2pmif.etl), the rules; and
@@ -91,6 +119,8 @@ scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
 
 ## Documentation
 
+- [Conceptual framework](docs/conceptual-framework.md): the two digital models, AML2PMIF and digital
+  twin engineering, with sources.
 - [Architecture](docs/architecture.md): use cases, components, the sequence of the five steps.
 - [Mapping](docs/mapping-aml2pmif.md): concept-level correspondences of the three transformations,
   each row with its rule and the section of the paper it implements.

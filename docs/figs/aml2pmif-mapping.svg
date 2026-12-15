@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1030" viewBox="0 0 1240 1030" font-family="Helvetica, Arial, sans-serif">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/></marker></defs>
 <rect width="1240" height="1030" fill="#ffffff"/>
-<text x="30.0" y="34.0" font-size="18" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mapping rules: AutomationML to PMIF, with examples from the PPU</text>
+<text x="30.0" y="34.0" font-size="18" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">AML2PMIF, a model-to-model transformation: its rules on PPU examples</text>
 <rect x="30.0" y="46.0" width="22" height="22" rx="2" fill="#ffffff" stroke="#a3127f" stroke-width="1.57"/><text x="41.0" y="61.0" font-size="11.0" font-weight="900" fill="#a3127f" text-anchor="middle">RR</text>
 <rect x="56.0" y="46.0" width="22" height="22" rx="2" fill="#a3127f" stroke="#a3127f" stroke-width="1.57"/><text x="67.0" y="59.9" font-size="8.1" font-weight="900" fill="#ffffff" text-anchor="middle">SRC</text>
 <text x="86.0" y="62.0" font-size="13" font-weight="bold" fill="#a3127f" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">PPR role (RR) matched with a PMIF role (SRC): the rules find the elements to map by the PMIF role</text>

@@ -6,7 +6,8 @@ from them.
 
 ## Actors and use cases
 
-One actor, the engineer, analyses a plant model (UC1) and checks the chain against its tests and the
+One actor, the engineer, analyses a plant model, the system design model of the
+[conceptual framework](conceptual-framework.md) (UC1), and checks the chain against its tests and the
 analytic acceptance oracle (UC2).
 
 ![Use case view: the engineer analyses a plant model and checks the chain.](figs/usecase-L0.svg)
