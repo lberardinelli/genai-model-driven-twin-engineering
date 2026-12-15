@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sim xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:noNamespaceSchemaLocation="SIMmodeldefinition.xsd"
+     name="mm1" seed="42" maxSamples="1000000" disableStatisticStop="false">
+  <userClass name="C1" type="open" priority="0" referenceSource="Source"/>
+  <node name="Source">
+    <section className="RandomSource">
+      <parameter classPath="jmt.engine.NetStrategies.ServiceStrategy" name="ServiceStrategy" array="true">
+        <refClass>C1</refClass>
+        <subParameter classPath="jmt.engine.NetStrategies.ServiceStrategies.ServiceTimeStrategy" name="ServiceTimeStrategy">
+          <subParameter classPath="jmt.engine.random.Exponential" name="Exponential"/>
+          <subParameter classPath="jmt.engine.random.ExponentialPar" name="distrPar">
+            <subParameter classPath="java.lang.Double" name="lambda"><value>0.5</value></subParameter>
+          </subParameter>
+        </subParameter>
+      </parameter>
+    </section>
+    <section className="ServiceTunnel"/>
+    <section className="Router">
+      <parameter classPath="jmt.engine.NetStrategies.RoutingStrategy" name="RoutingStrategy" array="true">
+        <refClass>C1</refClass>
+        <subParameter classPath="jmt.engine.NetStrategies.RoutingStrategies.RandomStrategy" name="Random"/>
+      </parameter>
+    </section>
+  </node>
+  <node name="Q1">
+    <section className="Queue">
+      <parameter classPath="java.lang.Integer" name="size"><value>-1</value></parameter>
+      <parameter classPath="java.lang.String" name="dropStrategies" array="true">
+        <refClass>C1</refClass>
+        <subParameter classPath="java.lang.String" name="dropStrategy"><value>drop</value></subParameter>
+      </parameter>
+      <parameter classPath="jmt.engine.NetStrategies.QueueGetStrategies.FCFSstrategy" name="FCFSstrategy"/>
+      <parameter classPath="jmt.engine.NetStrategies.QueuePutStrategy" name="QueuePutStrategy" array="true">
+        <refClass>C1</refClass>
+        <subParameter classPath="jmt.engine.NetStrategies.QueuePutStrategies.TailStrategy" name="TailStrategy"/>
+      </parameter>
+    </section>
+    <section className="Server">
+      <parameter classPath="java.lang.Integer" name="maxJobs"><value>1</value></parameter>
+      <parameter classPath="java.lang.Integer" name="numberOfVisits" array="true">
+        <refClass>C1</refClass>
+        <subParameter classPath="java.lang.Integer" name="numberOfVisits"><value>1</value></subParameter>
+      </parameter>
+      <parameter classPath="jmt.engine.NetStrategies.ServiceStrategy" name="ServiceStrategy" array="true">
+        <refClass>C1</refClass>
+        <subParameter classPath="jmt.engine.NetStrategies.ServiceStrategies.ServiceTimeStrategy" name="ServiceTimeStrategy">
+          <subParameter classPath="jmt.engine.random.Exponential" name="Exponential"/>
+          <subParameter classPath="jmt.engine.random.ExponentialPar" name="distrPar">
+            <subParameter classPath="java.lang.Double" name="lambda"><value>1.0</value></subParameter>
+          </subParameter>
+        </subParameter>
+      </parameter>
+    </section>
+    <section className="Router">
+      <parameter classPath="jmt.engine.NetStrategies.RoutingStrategy" name="RoutingStrategy" array="true">
+        <refClass>C1</refClass>
+        <subParameter classPath="jmt.engine.NetStrategies.RoutingStrategies.EmpiricalStrategy" name="Probabilities">
+          <subParameter classPath="jmt.engine.random.EmpiricalEntry" name="EmpiricalEntryArray" array="true">
+            <subParameter classPath="jmt.engine.random.EmpiricalEntry" name="EmpiricalEntry">
+              <subParameter classPath="java.lang.String" name="stationName"><value>Sink</value></subParameter>
+              <subParameter classPath="java.lang.Double" name="probability"><value>1.0</value></subParameter>
+            </subParameter>
+          </subParameter>
+        </subParameter>
+      </parameter>
+    </section>
+  </node>
+  <node name="Sink"><section className="JobSink"/></node>
+  <measure alpha="0.01" name="Q1_U" nodeType="station" precision="0.03" referenceNode="Q1" referenceUserClass="" type="Utilization" verbose="false"/>
+  <measure alpha="0.01" name="Q1_X" nodeType="station" precision="0.03" referenceNode="Q1" referenceUserClass="" type="Throughput" verbose="false"/>
+  <measure alpha="0.01" name="Q1_R" nodeType="station" precision="0.03" referenceNode="Q1" referenceUserClass="" type="Response Time" verbose="false"/>
+  <connection source="Source" target="Q1"/>
+  <connection source="Q1" target="Sink"/>
+</sim>

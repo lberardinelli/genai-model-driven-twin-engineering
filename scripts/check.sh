@@ -64,7 +64,8 @@ fi
 mkdir -p runner/target/tmp
 inputs/apache-maven-3.9.12/bin/mvn "${mvn_args[@]}" -f runner/pom.xml package
 
-# T021: JMT schema extraction goes here.
+# JMT XML schemas into build/jmt-schemas/ for the XSD validation of JMT models (T021, R-10).
+PYTHONPATH=src .venv/bin/python -m aml2pmif.jmt_schemas
 
 set +e
 .venv/bin/python -m pytest
