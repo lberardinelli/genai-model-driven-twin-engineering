@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Headless JMT simulation and the structural check of its results (task T022, research R-4, R-6)."""
+"""Headless JMT simulation and the structural check of its results (tasks T022, T025; R-4, R-6)."""
 
 from pathlib import Path
 
@@ -7,6 +7,7 @@ import pytest
 from lxml import etree
 
 from aml2pmif import paths
+from aml2pmif.runner import model_spec, run_etl
 from aml2pmif.simulate import MeasureResult, SimulationError, read_results, simulate
 
 FIXTURES = paths.REPO_ROOT / "tests" / "fixtures" / "jmt"
@@ -150,6 +151,39 @@ def test_model_without_aggregate_measures_raises(tmp_path):
     empty.write_text('<?xml version="1.0"?>\n<sim name="empty" seed="42"/>\n')
     with pytest.raises(SimulationError, match="no aggregate measure"):
         simulate(empty, tmp_path / "out")
+
+
+PPU_SERVERS = ["Stack", "Crane", "Stamp", "Conveyor", "MT Ramp", "PWT Ramp", "PBT Ramp"]
+
+
+@pytest.fixture(scope="module")
+def ppu_run(ppu_pmif, tmp_path_factory):
+    """The JMT model generated from `ppu_pmif` with seed 42, simulated headless (task T025)."""
+    out = tmp_path_factory.mktemp("ppu-sim")
+    jsim = out / paths.JSIM
+    run_etl(
+        paths.TRANSFORMATIONS / "pmif2jsim.etl",
+        [model_spec("PMIF", "emf", ppu_pmif, paths.PMIF_ECORE)],
+        [model_spec("JSIM", "xml", jsim)],
+        {"seed": "42"},
+        out / "java-tmp",
+    )
+    return out, simulate(jsim, out)
+
+
+def test_ppu_simulates_with_all_21_aggregate_measures(ppu_run):
+    # US3 scenario 3: every requested (station, type) has an aggregate result with numeric mean.
+    out, result = ppu_run
+    expected = {(s, k) for s in PPU_SERVERS for k in ("Utilization", "Throughput", "Response Time")}
+    assert len(expected) == 21
+    assert set(result) == expected
+    # read_results already rejects non-numeric means; check the values are also plausible.
+    for (station, kind), m in result.items():
+        assert m.mean >= 0, (station, kind)
+        if kind == "Utilization":
+            assert m.mean <= 1, station
+    assert (out / paths.JSIM_RESULT).is_file()
+    assert etree.parse(str(out / paths.JSIM)).getroot().get("seed") == "42"
 
 
 def test_timeout_raises(tmp_path):
