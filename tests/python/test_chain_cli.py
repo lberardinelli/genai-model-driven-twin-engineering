@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The one command `scripts/run.sh` (task T030; contracts/chain-cli.md, US2 scenarios 2, 4, 5)."""
+"""The one command `scripts/run.sh` (tasks T030, T031; contracts/chain-cli.md, US2, FR-023)."""
 
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -154,3 +156,104 @@ def test_failing_plant_names_the_step(runner_jar, tmp_path):
     log = (out / paths.RUN_LOG).read_text(encoding="utf-8").splitlines()
     assert log.count(first) == 1
     assert not (out / paths.PMIF_XMI).exists()
+
+
+# --- Output folder and sandbox (task T031; contracts/chain-cli.md, FR-023, quickstart.md §6) ---
+
+#: The outputs of a successful run (contracts/chain-cli.md §Output folder after a successful run).
+OUTPUTS = (
+    paths.PMIF_XMI,
+    paths.JSIM,
+    paths.JSIM_RESULT,
+    paths.JMT_STDOUT,
+    paths.JMT_STDERR,
+    paths.TABLE_XMI,
+    paths.REPORT_MD,
+)
+
+STALE = b"stale output of an earlier run\n"
+
+
+def test_rerun_overwrites_outputs_and_keeps_unrelated_files(ppu_run, tmp_path):
+    first, earlier = ppu_run
+    assert first.returncode == 0, first.stderr
+    out = tmp_path / "out"
+    shutil.copytree(earlier, out)
+    for name in OUTPUTS:
+        assert (out / name).is_file(), name
+        (out / name).write_bytes(STALE)
+    unrelated = out / "notes.txt"
+    unrelated.write_bytes(b"mine\n")
+    result = run(PPU_AML, out, "--seed", "7")
+    assert result.returncode == 0, result.stderr
+    for name in OUTPUTS:
+        assert (out / name).read_bytes() != STALE, f"{name} was not overwritten"
+    assert "- Seed: 7" in (out / paths.REPORT_MD).read_text(encoding="utf-8")
+    assert unrelated.read_bytes() == b"mine\n"
+
+
+def test_missing_jmt_jar_fails_the_simulate_step(runner_jar, tmp_path):
+    out = tmp_path / "out"
+    env = {**os.environ, paths.JMT_JAR_ENV: str(tmp_path / "no-such-jmt.jar")}
+    result = subprocess.run(
+        [str(RUN_SH), str(PPU_AML), str(out)], capture_output=True, text=True, timeout=600, env=env
+    )
+    assert result.returncode == 1, result.stderr
+    assert result.stderr.splitlines()[0].startswith("aml2pmif: step 'simulate' failed: ")
+    assert (out / paths.JMT_STDERR).is_file()
+    assert (out / paths.PMIF_XMI).is_file() and (out / paths.JSIM).is_file()
+    for later in (paths.JSIM_RESULT, paths.TABLE_XMI, paths.REPORT_MD):
+        assert not (out / later).exists(), later
+
+
+#: Folders of the repository a run may change (quickstart.md §6).
+SNAPSHOT_EXCLUDED = {".venv", ".m2", "build", ".git", "runner/target"}
+
+#: Python's bytecode caches, at any depth: the run's interpreter (re)writes `.pyc` files of the
+#: modules pytest has not imported yet (e.g. when this test runs alone), which is not a change.
+SNAPSHOT_EXCLUDED_NAMES = {"__pycache__"}
+
+
+def snapshot(root: Path, excluded: frozenset[str] | set[str] = frozenset()) -> dict[str, tuple]:
+    """Relative path → (kind, size, mtime_ns) for every entry below `root`; `{}` if absent.
+
+    `root` itself is the entry `"."`, so creating `root` (even empty) is a change.
+    """
+    entries: dict[str, tuple] = {}
+    if not root.is_dir():
+        return entries
+    entries["."] = ("dir", None)
+    for folder, dirs, files in os.walk(root):
+        base = Path(folder)
+        rel_base = base.relative_to(root)
+        dirs[:] = sorted(
+            d
+            for d in dirs
+            if d not in SNAPSHOT_EXCLUDED_NAMES and (rel_base / d).as_posix() not in excluded
+        )
+        for name in dirs + sorted(files):
+            path = base / name
+            info = path.lstat()
+            entries[(rel_base / name).as_posix()] = (
+                "dir" if path.is_dir() else "file",
+                None if path.is_dir() else info.st_size,
+                info.st_mtime_ns,
+            )
+    return entries
+
+
+def test_ppu_run_changes_nothing_outside_the_output_folder(runner_jar, tmp_path):
+    # FR-023: the output folder is a pytest temp folder under `build/`, which is excluded.
+    jmt_home = Path.home() / "JMT"
+    repo_before = snapshot(paths.REPO_ROOT, SNAPSHOT_EXCLUDED)
+    jmt_before = snapshot(jmt_home)
+    result = run(PPU_AML, tmp_path / "out")
+    assert result.returncode == 0, result.stderr
+    repo_after = snapshot(paths.REPO_ROOT, SNAPSHOT_EXCLUDED)
+    changed = sorted(
+        name
+        for name in repo_before.keys() | repo_after.keys()
+        if repo_before.get(name) != repo_after.get(name)
+    )
+    assert changed == [], f"changed outside the output folder: {changed}"
+    assert snapshot(jmt_home) == jmt_before
