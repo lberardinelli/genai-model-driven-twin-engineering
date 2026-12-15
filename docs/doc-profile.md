@@ -7,8 +7,6 @@ Figures: drawio, svg
 ## Additions
 - `docs/mapping-aml2pmif.md` relates the concepts of each transformation step and names the rule
   that implements each row.
-- `tools/speckit-loop/` is documented with the `tool-or-library` profile: one component view and
-  one activity view, in `tools/speckit-loop/docs/architecture.md`.
 
 ## Adjustments
 - The paper is published; the mapping rules cite its sections instead of deferring to it.

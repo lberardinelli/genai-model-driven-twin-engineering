@@ -59,7 +59,6 @@ scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
 - [Specification](specs/001-aml-pmif-jmt-chain/): spec, plan, research, data model, contracts and
   the 33 tasks.
 - [Inputs](inputs/README.md): the third-party files, their sources and licences.
-- [speckit-loop](tools/speckit-loop/README.md): the runner that implemented the tasks.
 
 ## How this repository was built
 
@@ -70,7 +69,8 @@ scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
    specify, plan, tasks. The exact prompt of each is in [`docs/prompts/`](docs/prompts/), committed
    with what the session wrote. The specify session took the domain rules from the paper; the
    prompts fix the stack, the inputs and the acceptance test.
-3. **Implementation.** [`tools/speckit-loop`](tools/speckit-loop/) ran the 33 tasks of
+3. **Implementation.** speckit-loop, the maintainers' private task runner (version in
+   [`tools/speckit-loop.version`](tools/speckit-loop.version)), ran the 33 tasks of
    [`tasks.md`](specs/001-aml-pmif-jmt-chain/tasks.md) in order, each in a fresh sandboxed
    session: implement the task, run `scripts/check.sh`, review the change with `/code-review`, run
    the tests again, commit `T0xx: <task>`.
@@ -82,7 +82,9 @@ The supervising session intervened between runs, and the history shows each inte
 | after T004 | The agent had committed T004 itself (the constitution asks for a commit per task) and the runner found nothing to commit. The runner was changed to accept such a commit and to ask the agent not to commit. |
 | after T008 | T009 called Maven directly, which cannot reach Maven Central from the sandbox. Commit `88eda8e` adds [`CLAUDE.md`](CLAUDE.md): run Maven only through `scripts/check.sh`. T009 then ran again. |
 
-The runner in `tools/` is the version after these changes; T001 to T004 ran with the earlier one.
+The pinned runner version is the one after these changes; T001 to T004 ran with an earlier one.
+Maintainers re-run the process with [`scripts/dev/rebuild.sh`](scripts/dev/rebuild.sh); it is not
+needed to build, test or run aml2pmif.
 
 **Not reviewed yet.** No person has reviewed the specification, the code or the tests. The checks
 that passed are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 236
@@ -90,8 +92,7 @@ Python tests, the acceptance test among them), run again outside the sandbox aft
 
 ## Licences
 
-The code of this repository is under the Apache License 2.0 ([`LICENSE`](LICENSE));
-`tools/speckit-loop` is under the MIT licence ([`tools/speckit-loop/LICENSE`](tools/speckit-loop/LICENSE)).
+The code of this repository is under the Apache License 2.0 ([`LICENSE`](LICENSE)).
 
 Third-party notices:
 
