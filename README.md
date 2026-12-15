@@ -164,6 +164,7 @@ After the last task, the reviewer's own changes, made with Claude Code outside S
 | `65d9cf7` | PPU figures drawn from the models, the paper's DOI, `examples/ppu.pmif.xmi` committed. |
 | `ca9078e` | Component view redrawn with ports and interfaces, and the code behind each interface. |
 | `6d3dd4d` | Plant figure in CAEX icons with the PPR and PMIF roles highlighted; a figure of the mapping rules. |
+| `4cf9306` | Digital twin engineering framework, terminology of the two digital models, recorded demo and JMT screenshot. |
 
 **Under continuous review.** The repository is under continuous, AI-assisted review by Luca
 Berardinelli: he inspects the specification, the code, the tests and the history together with
