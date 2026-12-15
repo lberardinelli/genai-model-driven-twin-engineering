@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: Apache-2.0
+// RESULTS2TABLE: JMT 1.5.0 results (model RES, plain XML, `jmt-model.jsim-result.jsim`) and the
+// PMIF model (model PMIF, metamodels/pmif.ecore) -> Table model (model TABLE, inputs/Table.ecore).
+// Shape of specs/001-aml-pmif-jmt-chain/contracts/report.md and data-model.md §6.
+
+// FR-019, A-14: the header row and, per Server, the JMT aggregate measure type of each column.
+pre {
+  var HEADER = Sequence{"Station", "Utilization", "Throughput", "Response time"};
+  var MEASURE_TYPES = Sequence{"Utilization", "Throughput", "Response Time"};
+}
+
+// FR-019: the QueuingNetworkModel becomes the one Table: the header row, then one row per Server
+// in PMIF node order.
+rule QNM2Table
+  transform q : PMIF!QueuingNetworkModel
+  to t : TABLE!Table {
+  t.rows.add(row(HEADER));
+  for (k in q.nodes.select(n | n.isKindOf(PMIF!Server))) {
+    t.rows.add(k.equivalent("Server2Row"));
+  }
+}
+
+// FR-019, A-14: a Server becomes a row: its name and the aggregate (all classes) meanValue of
+// Utilization, Throughput and Response Time, the JMT strings unchanged (no rounding in the model).
+rule Server2Row
+  transform k : PMIF!Server
+  to r : TABLE!Row {
+  r.cells.add(cell(k.name));
+  for (type in MEASURE_TYPES) {
+    r.cells.add(cell(meanValue(k, type)));
+  }
+}
+
+// FR-019, A-14 (data-model.md §5): the meanValue of the aggregate (`class=""`) measure of `type`
+// at station `k`; fails naming the server and the measure type if it is missing or empty.
+operation meanValue(k, type : String) : String {
+  var m = RES!t_measure.all.selectOne(m |
+    m.a_station == k.name and m.a_type == type and m.a_class == "");
+  if (m.isUndefined() or m.a_meanValue == "") {
+    throw "no JMT result for server '" + k.name + "', measure '" + type + "'";
+  }
+  return m.a_meanValue;
+}
+
+// FR-019: a row holding one cell per string of `contents`, in order.
+operation row(contents) {
+  var r = new TABLE!Row;
+  for (c in contents) { r.cells.add(cell(c)); }
+  return r;
+}
+
+// FR-019: a cell with `content`.
+operation cell(content : String) {
+  var c = new TABLE!Cell;
+  c.content = content;
+  return c;
+}

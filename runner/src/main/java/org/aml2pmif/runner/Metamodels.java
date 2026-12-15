@@ -10,6 +10,8 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
@@ -34,6 +36,8 @@ import org.eclipse.emf.ecore.xml.type.XMLTypePackage;
  *       per file, as in {@code Table.ecore}, and their sub-packages) is registered by {@code nsURI};
  *   <li>a package with an empty {@code nsURI} gets its {@code name} as {@code nsURI}, in memory only
  *       (the {@code .ecore} file is never written, Principle III);
+ *   <li>a data type named {@code String} without instance class (as in {@code Table.ecore}) gets
+ *       {@code java.lang.String}, in memory only;
  *   <li>extension {@code aml} is read and written as plain XML with
  *       {@link XMLResource#OPTION_EXTENDED_META_DATA} (CAEX30.ecore is XSD-derived);
  *       {@code xmi} (and any other extension) as XMI;
@@ -118,10 +122,29 @@ public final class Metamodels {
             // In memory only: Table.ecore has no nsURI (research R-3).
             p.setNsURI(p.getName());
         }
+        completeStringDataTypes(p);
         completeExtendedMetaData(p);
         resourceSet.getPackageRegistry().put(p.getNsURI(), p);
         for (EPackage sub : p.getESubpackages()) {
             register(sub);
+        }
+    }
+
+    /**
+     * Gives, in memory only, every {@link EDataType} named {@code String} that has no
+     * {@code instanceClassName} the instance class {@code java.lang.String} (research R-3). Such a
+     * data type ({@code PrimitiveTypes!String} of {@code Table.ecore}, typing {@code Cell.content})
+     * otherwise accepts no value at all: EMF rejects every {@code eSet} and loads every value as
+     * {@code null}. Other data types are left untouched; the file itself is never written
+     * (Principle III).
+     */
+    private static void completeStringDataTypes(EPackage p) {
+        for (EClassifier classifier : p.getEClassifiers()) {
+            if (classifier instanceof EDataType dataType && !(classifier instanceof EEnum)
+                    && "String".equals(dataType.getName())
+                    && (dataType.getInstanceClassName() == null || dataType.getInstanceClassName().isEmpty())) {
+                dataType.setInstanceClassName(String.class.getName());
+            }
         }
     }
 

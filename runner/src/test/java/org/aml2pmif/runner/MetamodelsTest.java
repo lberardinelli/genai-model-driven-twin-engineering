@@ -14,6 +14,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -72,6 +74,29 @@ class MetamodelsTest {
             assertSame(p, mm.resourceSet().getPackageRegistry().getEPackage(p.getNsURI()));
         }
         assertEquals("Table", packages.get(1).getNsURI());
+    }
+
+    @Test
+    void tableCellContentHoldsAJavaStringAndRoundTrips(@TempDir Path tmp) throws Exception {
+        // PrimitiveTypes!String of Table.ecore has no instanceClassName: in memory it becomes
+        // java.lang.String, so Cell.content accepts, saves and reloads a string (research R-3).
+        Metamodels mm = new Metamodels();
+        EPackage table = mm.loadMetamodel(TABLE).get(1);
+        EClass cellClass = (EClass) table.getEClassifier("Cell");
+        EAttribute content = (EAttribute) cellClass.getEStructuralFeature("content");
+        assertEquals(String.class, content.getEAttributeType().getInstanceClass());
+
+        EObject cell = table.getEFactoryInstance().create(cellClass);
+        cell.eSet(content, "0.5040241014954092");
+        Path xmi = tmp.resolve("cell.xmi");
+        Resource out = mm.createModel(xmi);
+        out.getContents().add(cell);
+        out.save(null);
+
+        Metamodels reload = new Metamodels();
+        reload.loadMetamodel(TABLE);
+        EObject loaded = reload.loadModel(xmi).getContents().get(0);
+        assertEquals("0.5040241014954092", get(loaded, "content"));
     }
 
     @Test

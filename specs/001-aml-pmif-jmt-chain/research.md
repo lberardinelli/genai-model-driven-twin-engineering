@@ -41,6 +41,9 @@ against Maven Central / PyPI metadata.
     file, as in `Table.ecore`) is registered by `nsURI`; a package with an empty `nsURI` gets its
     `name` as `nsURI` **in memory only** (`Table.ecore` has no `nsURI` — *verified*; the file in
     `inputs/` is never written).
+  - a data type named `String` with no `instanceClassName` gets `java.lang.String`, also **in
+    memory only**: `Table.ecore`'s `PrimitiveTypes!String` (type of `Cell.content`) has none, and
+    EMF then rejects every value on `eSet` and loads every value as `null` (*verified*, T026).
   - extension `aml` is bound to an `XMLResourceFactoryImpl` loading/saving with
     `OPTION_EXTENDED_META_DATA=true` (CAEX30.ecore is XSD-derived: `DocumentRoot`, element names
     such as `InternalElement`, attribute names such as `Name`, `ID`, `RefPartnerSideA`;
