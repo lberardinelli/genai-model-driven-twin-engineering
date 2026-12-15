@@ -8,6 +8,8 @@ authors:
     orcid: "https://orcid.org/0000-0003-2416-2867"
 repository-code: "https://github.com/lberardinelli/aml2pmif"
 license: Apache-2.0
+version: 1.0.0
+date-released: "2026-12-15"
 abstract: >-
   A from-zero implementation of the AML2PMIF chain (AutomationML -> PMIF -> JMT), specified
   with GitHub Spec Kit and implemented by Claude Code sessions under the direction and
