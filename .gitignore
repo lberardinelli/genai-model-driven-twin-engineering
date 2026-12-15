@@ -1,6 +1,7 @@
 # Third-party inputs are never committed (see inputs/README.md); only their list is.
 inputs/*
 !inputs/README.md
+!inputs/Table.ecore
 .m2/
 .venv/
 __pycache__/
