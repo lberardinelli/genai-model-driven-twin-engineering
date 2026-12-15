@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Hand-written saturated PMIF model (task T020, US3 scenario 4): one open workload C1
+     (lambda = 0.5 1/s) visiting Q1 (S = 1 s) then Q2 (S = 2.5 s), one visit each.
+     Analytic values: U(Q1) = 0.5, U(Q2) = 1.25 >= 1 (saturated); X = 0.5 1/s at both. -->
+<pmif:QueuingNetworkModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:pmif="http://aml2pmif/pmif/1.0" name="saturated">
+  <workloads xsi:type="pmif:OpenWorkload" name="C1" arrivalDistribution="EXPONENTIAL" arrivesAt="//@nodes.0" departsAt="//@nodes.3">
+    <transits target="//@nodes.1" probability="1.0"/>
+    <arrivalParameters>0.5</arrivalParameters>
+  </workloads>
+  <nodes xsi:type="pmif:SourceNode" name="Source"/>
+  <nodes xsi:type="pmif:Server" name="Q1" schedulingPolicy="FCFS"/>
+  <nodes xsi:type="pmif:Server" name="Q2" schedulingPolicy="FCFS"/>
+  <nodes xsi:type="pmif:SinkNode" name="Sink"/>
+  <arcs name="Source-&gt;Q1" fromNode="//@nodes.0" toNode="//@nodes.1"/>
+  <arcs name="Q1-&gt;Q2" fromNode="//@nodes.1" toNode="//@nodes.2"/>
+  <arcs name="Q2-&gt;Sink" fromNode="//@nodes.2" toNode="//@nodes.3"/>
+  <serviceRequests name="C1@Q1" server="//@nodes.1" workload="//@workloads.0" serviceTime="1.0" numberOfVisits="1">
+    <transits target="//@nodes.2" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="C1@Q2" server="//@nodes.2" workload="//@workloads.0" serviceTime="2.5" numberOfVisits="1">
+    <transits target="//@nodes.3" probability="1.0"/>
+  </serviceRequests>
+</pmif:QueuingNetworkModel>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Hand-written two-class PMIF model (task T020). Workload A (lambda = 0.1 1/s):
+     Source -> Q1 -> Q2, then from Q2 back to Q1 with p = 0.5 or to Sink with p = 0.5, hence
+     V = 2 at Q1 (S = 1.5 s) and V = 2 at Q2 (S = 2.0 s). Workload B (lambda = 0.2 1/s):
+     Source -> Q1 (V = 1, S = 1.0 s) -> Sink; B never visits Q2.
+     Analytic values: U(Q1) = 0.1*2*1.5 + 0.2*1*1.0 = 0.5, X(Q1) = 0.4 1/s;
+     U(Q2) = 0.1*2*2.0 = 0.4, X(Q2) = 0.2 1/s. -->
+<pmif:QueuingNetworkModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:pmif="http://aml2pmif/pmif/1.0" name="two-class">
+  <workloads xsi:type="pmif:OpenWorkload" name="A" arrivalDistribution="EXPONENTIAL" arrivesAt="//@nodes.0" departsAt="//@nodes.3">
+    <transits target="//@nodes.1" probability="1.0"/>
+    <arrivalParameters>0.1</arrivalParameters>
+  </workloads>
+  <workloads xsi:type="pmif:OpenWorkload" name="B" arrivalDistribution="EXPONENTIAL" arrivesAt="//@nodes.0" departsAt="//@nodes.3">
+    <transits target="//@nodes.1" probability="1.0"/>
+    <arrivalParameters>0.2</arrivalParameters>
+  </workloads>
+  <nodes xsi:type="pmif:SourceNode" name="Source"/>
+  <nodes xsi:type="pmif:Server" name="Q1" schedulingPolicy="FCFS"/>
+  <nodes xsi:type="pmif:Server" name="Q2" schedulingPolicy="FCFS"/>
+  <nodes xsi:type="pmif:SinkNode" name="Sink"/>
+  <arcs name="Source-&gt;Q1" fromNode="//@nodes.0" toNode="//@nodes.1"/>
+  <arcs name="Q1-&gt;Q2" fromNode="//@nodes.1" toNode="//@nodes.2"/>
+  <arcs name="Q2-&gt;Q1" fromNode="//@nodes.2" toNode="//@nodes.1"/>
+  <arcs name="Q1-&gt;Sink" fromNode="//@nodes.1" toNode="//@nodes.3"/>
+  <arcs name="Q2-&gt;Sink" fromNode="//@nodes.2" toNode="//@nodes.3"/>
+  <serviceRequests name="A@Q1" server="//@nodes.1" workload="//@workloads.0" serviceTime="1.5" numberOfVisits="2">
+    <transits target="//@nodes.2" probability="1.0"/>
+  </serviceRequests>
+  <serviceRequests name="A@Q2" server="//@nodes.2" workload="//@workloads.0" serviceTime="2.0" numberOfVisits="2">
+    <transits target="//@nodes.1" probability="0.5"/>
+    <transits target="//@nodes.3" probability="0.5"/>
+  </serviceRequests>
+  <serviceRequests name="B@Q1" server="//@nodes.1" workload="//@workloads.1" serviceTime="1.0" numberOfVisits="1">
+    <transits target="//@nodes.3" probability="1.0"/>
+  </serviceRequests>
+</pmif:QueuingNetworkModel>
