@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="640" viewBox="0 0 760 640" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/></marker></defs>
+<rect width="760" height="640" fill="#ffffff"/>
+<text x="30.0" y="36.0" font-size="18" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">AutomationML (CAEX 3.0) icons</text>
+<text x="30.0" y="60.0" font-size="12" font-weight="normal" fill="#6b6b6b" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Acronyms as in the paper (Fig. 1a and Fig. 2); used by docs/figs/ppu-plant.svg.</text>
+<rect x="40.0" y="80.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.86"/><text x="60.0" y="107.2" font-size="20.0" font-weight="900" fill="#000000" text-anchor="middle">IH</text>
+<text x="100.0" y="98.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">InstanceHierarchy</text>
+<text x="100.0" y="116.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">the plant model</text>
+<rect x="40.0" y="134.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.86"/><text x="60.0" y="161.2" font-size="20.0" font-weight="900" fill="#000000" text-anchor="middle">IE</text>
+<text x="100.0" y="152.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">InternalElement</text>
+<text x="100.0" y="170.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">resource, product, process, step</text>
+<rect x="40.0" y="188.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.86"/><text x="60.0" y="212.9" font-size="13.6" font-weight="900" fill="#000000" text-anchor="middle">ExtI</text>
+<text x="100.0" y="206.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">ExternalInterface</text>
+<text x="100.0" y="224.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">FlowIn, FlowOut, Exec, Process, ...</text>
+<rect x="40.0" y="242.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.86"/><text x="60.0" y="269.2" font-size="20.0" font-weight="900" fill="#000000" text-anchor="middle">IL</text>
+<text x="100.0" y="260.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">InternalLink</text>
+<text x="100.0" y="278.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">joins two ExternalInterfaces</text>
+<rect x="40.0" y="296.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.86"/><text x="60.0" y="320.9" font-size="13.6" font-weight="900" fill="#000000" text-anchor="middle">Attr</text>
+<text x="100.0" y="314.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Attribute</text>
+<text x="100.0" y="332.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">ArrivalRate, ServiceTime</text>
+<rect x="40.0" y="350.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#a3127f" stroke-width="2.86"/><text x="60.0" y="377.2" font-size="20.0" font-weight="900" fill="#a3127f" text-anchor="middle">RR</text>
+<text x="100.0" y="368.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">RoleRequirements</text>
+<text x="100.0" y="386.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">PPR role</text>
+<rect x="40.0" y="404.0" width="40" height="40" rx="2" fill="#a3127f" stroke="#a3127f" stroke-width="2.86"/><text x="60.0" y="429.3" font-size="14.8" font-weight="900" fill="#ffffff" text-anchor="middle">SRC</text>
+<text x="100.0" y="422.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">SupportedRoleClass</text>
+<text x="100.0" y="440.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">PMIF role: enables the mapping</text>
+<rect x="40.0" y="458.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.86"/><text x="60.0" y="485.2" font-size="20.0" font-weight="900" fill="#000000" text-anchor="middle">RC</text>
+<text x="100.0" y="476.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">RoleClass</text>
+<text x="100.0" y="494.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">defined in the RoleClassLibs</text>
+<rect x="40.0" y="512.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.86"/><text x="60.0" y="539.2" font-size="20.0" font-weight="900" fill="#000000" text-anchor="middle">IC</text>
+<text x="100.0" y="530.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">InterfaceClass</text>
+<text x="100.0" y="548.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">defined in the InterfaceClassLibs</text>
+<rect x="40.0" y="566.0" width="40" height="40" rx="2" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.86"/><text x="60.0" y="591.3" font-size="14.8" font-weight="900" fill="#000000" text-anchor="middle">SUC</text>
+<text x="100.0" y="584.0" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">SystemUnitClass</text>
+<text x="100.0" y="602.0" font-size="12" font-weight="normal" fill="#555555" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">not used in this model</text>
+</svg>

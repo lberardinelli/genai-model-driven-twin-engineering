@@ -10,6 +10,14 @@ comments.
 Rules in [`transformations/aml2pmif.etl`](../transformations/aml2pmif.etl); input checks in
 [`aml2pmif-checks.eol`](../transformations/aml2pmif-checks.eol).
 
+The paper (§IV-A) matches each PPR role of a plant element with a PMIF role. In the plant model the
+first is a `RoleRequirements` (RR) and the second a `SupportedRoleClass` (SRC); the rules find the
+elements to map by the PMIF role. Each rule on an example from the Pick and Place Unit:
+
+![Each rule of aml2pmif.etl on an example: the AutomationML element with its CAEX icons, the rule, and the PMIF element it becomes.](figs/aml2pmif-mapping.svg)
+
+The icons are those of the [CAEX icon set](figs/caex-icons.svg).
+
 | CAEX 3.0 | PMIF | Rule | Source |
 |---|---|---|---|
 | CAEX file | QueuingNetworkModel | `File2QNM` | §III-B (Fig. 3), A-6 |

@@ -6,7 +6,9 @@ reads, must still be what transformations/aml2pmif.etl produces from examples/pp
 """
 
 import importlib.util
+import re
 import sys
+import xml.etree.ElementTree as ET
 
 from aml2pmif import paths
 
@@ -32,7 +34,27 @@ def test_figures_show_every_station_and_service_time():
     plant = figures.read_plant(figures.PLANT_AML)
     drawn = figures.figures()
     for resource in plant.resources:
-        assert all(f">{resource}<" in svg for svg in drawn.values())
+        assert f">{resource}<" in drawn[figures.PLANT_SVG]
+        assert f">{resource}<" in drawn[figures.QN_SVG]
     network_svg = drawn[figures.QN_SVG]
     for request in figures.read_network(figures.PPU_PMIF).requests:
         assert f"{request.workload} {figures.fmt(request.service_time)} s" in network_svg
+
+
+def test_plant_figure_shows_every_role():
+    root = ET.parse(figures.PLANT_AML).getroot()
+    plant_svg = figures.figures()[figures.PLANT_SVG]
+    for acronym, tag in (("RR", "RoleRequirements"), ("SRC", "SupportedRoleClass")):
+        in_model = len(list(root.iter(figures.CAEX + tag)))
+        assert in_model > 0
+        # plus one icon in the note at the top and one in the legend
+        assert plant_svg.count(f">{acronym}</text>") == in_model + 2
+
+
+def test_mapping_figure_shows_every_rule():
+    etl = (paths.TRANSFORMATIONS / "aml2pmif.etl").read_text(encoding="utf-8")
+    rules = re.findall(r"^rule (\w+)", etl, re.MULTILINE)
+    assert rules
+    mapping_svg = figures.figures()[figures.MAPPING_SVG]
+    for rule in rules:
+        assert f">{rule}<" in mapping_svg

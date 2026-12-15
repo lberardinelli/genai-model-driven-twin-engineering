@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Draws the two PPU figures of the README from the models themselves, so they cannot drift.
+"""Draws the PPU figures from the models themselves, so they cannot drift.
 
 - docs/figs/ppu-plant.svg: the plant model examples/ppu.aml (CAEX 3.0): resources, material
   flow, products and the ordered steps of their processes.
+- docs/figs/caex-icons.svg: the icon set of the AutomationML (CAEX) concepts used in the plant figure.
 - docs/figs/ppu-queueing-network.svg: examples/ppu.pmif.xmi, the PMIF model that
   transformations/aml2pmif.etl produces from the plant model, with the mapping counts.
   examples/ppu.pmif.xmi is out/ppu/pmif.xmi of `scripts/run.sh examples/ppu.aml out/ppu`;
   tests/python/test_figures.py checks that it is still the chain's output.
+- docs/figs/aml2pmif-mapping.svg: each rule of transformations/aml2pmif.etl on an example taken
+  from the two models above.
 
 Usage: python3 scripts/figures.py [--check]
   --check writes nothing and exits 1 when a committed figure differs from a fresh drawing.
@@ -29,6 +32,8 @@ PLANT_AML = REPO_ROOT / "examples" / "ppu.aml"
 PPU_PMIF = REPO_ROOT / "examples" / "ppu.pmif.xmi"
 PLANT_SVG = REPO_ROOT / "docs" / "figs" / "ppu-plant.svg"
 QN_SVG = REPO_ROOT / "docs" / "figs" / "ppu-queueing-network.svg"
+ICONS_SVG = REPO_ROOT / "docs" / "figs" / "caex-icons.svg"
+MAPPING_SVG = REPO_ROOT / "docs" / "figs" / "aml2pmif-mapping.svg"
 
 CAEX = "{http://www.dke.de/CAEX/300}"
 XSI_TYPE = "{http://www.w3.org/2001/XMLSchema-instance}type"
@@ -236,62 +241,268 @@ def colours(names: list[str]) -> dict[str, str]:
 
 # ---------------------------------------------------------------- figure 1: the plant
 
-def plant_svg(plant: Plant) -> str:
-    width, box = 1120, (70, 28)
+ICON_BLUE = "#1f5fbf"
+# The roles stand out: the paper (IV-A) matches each PPR role (RoleRequirements, outlined) with a
+# PMIF role (SupportedRoleClass, filled), and aml2pmif.etl finds the elements to map by the latter.
+ROLE_COLOUR = "#a3127f"
+# Where an ExternalInterface sits on its InternalElement's box, by interface name.
+INTERFACE_SIDE = {"FlowIn": "left", "FlowOut": "right", "Exec": "bottom", "Process": "right",
+                  "Product": "left", "Resource": "bottom"}
+# The AutomationML concepts of the legend: (acronym, concept, what it is in this figure).
+CAEX_CONCEPTS = [
+    ("IH", "InstanceHierarchy", "the plant model"),
+    ("IE", "InternalElement", "resource, product, process, step"),
+    ("ExtI", "ExternalInterface", "FlowIn, FlowOut, Exec, Process, ..."),
+    ("IL", "InternalLink", "joins two ExternalInterfaces"),
+    ("Attr", "Attribute", "ArrivalRate, ServiceTime"),
+    ("RR", "RoleRequirements", "PPR role"),
+    ("SRC", "SupportedRoleClass", "PMIF role: enables the mapping"),
+    ("RC", "RoleClass", "defined in the RoleClassLibs"),
+    ("IC", "InterfaceClass", "defined in the InterfaceClassLibs"),
+    ("SUC", "SystemUnitClass", "not used in this model"),
+]
+
+
+def icon(x: float, y: float, acronym: str, size: float = 22) -> str:
+    """The icon of an AutomationML concept: a square with a bold blue border and its acronym."""
+    font = size * {2: 0.5, 3: 0.37}.get(len(acronym), 0.34)
+    border, ground, ink = {"SRC": (ROLE_COLOUR, ROLE_COLOUR, "#ffffff"),
+                           "RR": (ROLE_COLOUR, "#ffffff", ROLE_COLOUR),
+                           }.get(acronym, (ICON_BLUE, "#ffffff", "#000000"))
+    return (f'<rect x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" rx="2" fill="{ground}" '
+            f'stroke="{border}" stroke-width="{size / 14:.2f}"/>'
+            f'<text x="{x + size / 2:.1f}" y="{y + size / 2 + font * 0.36:.1f}" font-size="{font:.1f}" '
+            f'font-weight="900" fill="{ink}" text-anchor="middle">{acronym}</text>')
+
+
+def labelled(x: float, y: float, acronym: str, label: str, size=13, weight="normal",
+             fill="#1a1a1a") -> tuple[list[str], float]:
+    """An icon followed by a label, the icon's top-left corner at (x, y); returns its width."""
+    width = 22 + 6 + 0.62 * size * len(label)
+    return [icon(x, y, acronym), text(x + 28, y + 16, label, size, weight, fill, "start")], width
+
+
+def _roles(element: ET.Element) -> list[tuple[str, str]]:
+    required = [("RR", r.get("RefBaseRoleClassPath").rsplit("/", 1)[1])
+                for r in element.findall(CAEX + "RoleRequirements")]
+    supported = [("SRC", r.get("RefRoleClassPath").rsplit("/", 1)[1])
+                 for r in element.findall(CAEX + "SupportedRoleClass")]
+    return required + supported
+
+
+def _role_row(x: float, y: float, element: ET.Element) -> list[str]:
+    out = []
+    for acronym, role in _roles(element):
+        weight = "bold" if acronym == "SRC" else "normal"
+        svg, width = labelled(x, y, acronym, role, 12, weight, ROLE_COLOUR)
+        out += svg
+        x += width + 8
+    return out
+
+
+def _interface(x: float, y: float, side: str, name: str) -> tuple[list[str], tuple[float, float]]:
+    """An ExtI icon centred on a box edge, its name inside the box; returns the outer end."""
+    svg = [icon(x - 11, y - 11, "ExtI")]
+    if side == "left":
+        svg.append(text(x + 15, y + 4, name, 11, fill="#555555", anchor="start"))
+        return svg, (x - 11, y)
+    if side == "right":
+        svg.append(text(x - 15, y + 4, name, 11, fill="#555555", anchor="end"))
+        return svg, (x + 11, y)
+    svg.append(text(x + 15, y + 15, name, 11, fill="#555555", anchor="start"))
+    return svg, (x, y + 11)
+
+
+def _curve(x1, y1, x2, y2, colour=GREY, dashed=False, arrow_end=True) -> tuple[str, tuple]:
+    """A horizontal-tangent curve between two points; returns it and its midpoint."""
+    bend = max(30.0, abs(x2 - x1) / 2)
+    dash = ' stroke-dasharray="6 4"' if dashed else ""
+    marker = ' marker-end="url(#arrow)"' if arrow_end else ""
+    path = (f'<path d="M{x1:.1f},{y1:.1f} C{x1 + bend:.1f},{y1:.1f} {x2 - bend:.1f},{y2:.1f} '
+            f'{x2:.1f},{y2:.1f}" fill="none" stroke="{colour}" stroke-width="1.6"{dash}{marker}/>')
+    return path, ((x1 + x2) / 2, (y1 + y2) / 2)
+
+
+def _elements(root: ET.Element) -> dict[str, ET.Element]:
+    return {e.get("Name"): e for e in root.iter(CAEX + "InternalElement")}
+
+
+def _resource(x: float, y: float, element: ET.Element) -> tuple[list[str], dict[str, tuple]]:
+    """A resource centred at (x, y); returns it and the outer end of each of its interfaces."""
+    hw, hh = 88, 48
+    svg = [f'<rect x="{x - hw}" y="{y - hh}" width="{2 * hw}" height="{2 * hh}" rx="6" '
+           f'fill="#f4f6f8" stroke="#3c3c3c" stroke-width="1.4"/>']
+    svg += labelled(x - hw + 8, y - hh + 8, "IE", element.get("Name"), 14, "bold")[0]
+    svg += _role_row(x - hw + 8, y - hh + 36, element)
+    ends = {}
+    for interface in element.findall(CAEX + "ExternalInterface"):
+        name = interface.get("Name")
+        side = INTERFACE_SIDE.get(name, "bottom")
+        px, py = {"left": (x - hw, y + hh - 22), "right": (x + hw, y + hh - 22),
+                  "bottom": (x - hw + 40, y + hh)}[side]
+        drawn, ends[name] = _interface(px, py, side, name)
+        svg += drawn
+    return svg, ends
+
+
+def _product(x: float, y: float, product: Product, element: ET.Element,
+             c: str) -> tuple[list[str], tuple[float, float]]:
+    """A product, its top-left corner at (x, y); returns it and the end of its Process interface."""
+    svg = [f'<rect x="{x}" y="{y}" width="220" height="112" rx="6" fill="#ffffff" '
+           f'stroke="{c}" stroke-width="2"/>']
+    svg += labelled(x + 8, y + 8, "IE", product.name, 14, "bold", c)[0]
+    svg += _role_row(x + 8, y + 36, element)
+    svg += labelled(x + 8, y + 64, "Attr", f"ArrivalRate = {product.arrival_rate} 1/s", 12)[0]
+    interface, end = _interface(x + 220, y + 96, "right", "Process")
+    return svg + interface, end
+
+
+def _process(x: float, y: float, width: float, product: Product, steps: list[Step],
+             element: dict[str, ET.Element], c: str) -> tuple[list[str], tuple[float, float]]:
+    """A process holding the given steps; returns it and the end of its Product interface."""
+    svg = [f'<rect x="{x}" y="{y - 6}" width="{width}" height="174" '
+           f'rx="8" fill="{c}" fill-opacity="0.06" stroke="{c}" stroke-width="1.4"/>']
+    interface, end = _interface(x, y + 12, "left", "Product")
+    svg += interface
+    header, w = labelled(x + 74, y + 1, "IE", product.process, 13, "bold", c)
+    svg += header + _role_row(x + 74 + w + 10, y + 1, element[product.process])
+    for j, step in enumerate(steps):
+        sx, sy = x + 14 + j * 146, y + 30
+        svg.append(f'<rect x="{sx}" y="{sy}" width="136" height="94" rx="6" fill="#ffffff" '
+                   f'stroke="{c}" stroke-width="1.2"/>')
+        svg += labelled(sx + 6, sy + 6, "IE", step.name, 12, "bold")[0]
+        svg += _role_row(sx + 6, sy + 32, element[step.name])
+        svg += labelled(sx + 6, sy + 58, "Attr", f"ServiceTime = {fmt(step.service_time)} s",
+                        11)[0]
+        svg += _interface(sx + 24, sy + 94, "bottom", "Resource")[0]
+        svg += labelled(sx + 6, sy + 110, "IL", f"\u2192 {step.resource}.Exec", 12, "bold")[0]
+    return svg, end
+
+
+def plant_svg(plant: Plant, path: Path) -> str:
+    root = ET.parse(path).getroot()
+    element = _elements(root)
+    hierarchy = root.find(CAEX + "InstanceHierarchy")
+    top_element = hierarchy.find(CAEX + "InternalElement")
     colour = colours([p.name for p in plant.products])
-    layer, _ = layers(plant.resources, plant.flows)
-    columns = max(layer.values())
-    dx = 240
-    pos = place(plant.resources, layer, (width - columns * dx) / 2, dx, 190,
-                {1: 0, 2: 120, 3: 80, 4: 70, 5: 60})
+    width = 1240
     body = [text(30, 34, "Plant model: examples/ppu.aml (AutomationML, CAEX 3.0)", 18, "bold",
-                 anchor="start"),
-            text(30, 62, "Resources and material flow (InternalLinks between resources)", 14,
-                 "bold", GREY, "start")]
-    for a, b in plant.flows:
-        offset = 7 if (b, a) in plant.flows else 0
-        body.append(arrow(pos[a], pos[b], box, box, offset)[0])
+                 anchor="start")]
+    x = 30
+    for acronym, name in (("IH", hierarchy.get("Name")), ("IE", top_element.get("Name"))):
+        svg, w = labelled(x, 46, acronym, name, 13)
+        body += svg
+        x += w + 4
+        if acronym == "IH":
+            body.append(text(x, 62, "\u203a", 15, fill=GREY, anchor="start"))
+            x += 16
+    body.append(text(x + 4, 62, "contains the resources, products and processes below", 13,
+                     fill=GREY, anchor="start"))
+    body += [icon(width - 470, 18, "RR"), icon(width - 444, 18, "SRC"),
+             text(width - 414, 34, "PPR role (RR) matched with a PMIF role (SRC)", 13, "bold",
+                  ROLE_COLOUR, "start"),
+             text(width - 414, 52, "aml2pmif.etl finds the elements to map by the PMIF role.", 13,
+                  fill=ROLE_COLOUR, anchor="start")]
+
+    # Resources, their interfaces and the material flow between them.
+    layer, back = layers(plant.resources, plant.flows)
+    dx = 290
+    pos = place(plant.resources, layer, (width - max(layer.values()) * dx) / 2, dx, 330,
+                {1: 0, 2: 150, 3: 130, 4: 120})
+    body.append(text(30, 104, "Resources and the material flow between them", 14, "bold", GREY,
+                     "start"))
+    ends: dict[tuple[str, str], tuple[float, float]] = {}
+    boxes: list[str] = []
     for r in plant.resources:
-        x, y = pos[r]
-        body.append(f'<rect x="{x - box[0]}" y="{y - box[1]}" width="{2 * box[0]}" '
-                    f'height="{2 * box[1]}" rx="8" fill="#f4f6f8" stroke="#3c3c3c" stroke-width="1.4"/>')
-        body.append(text(x, y - 4, r, 14, "bold"))
-        users = [p.name for p in plant.products if any(s.resource == r for s in p.steps)]
-        widths = [14 + 7 * len(name) for name in users]
-        cx = x - (sum(widths) + 6 * (len(users) - 1)) / 2
-        for name, w in zip(users, widths):
-            body.append(f'<circle cx="{cx + 4:.1f}" cy="{y + 13:.1f}" r="4" fill="{colour[name]}"/>')
-            body.append(text(cx + 11, y + 17, name, 11, fill=colour[name], anchor="start"))
-            cx += w + 6
-    top = 350
-    body.append(text(30, top, "Products and their processes: ordered steps, the resource each "
-                     "step uses and its mean service time", 14, "bold", GREY, "start"))
-    for i, p in enumerate(plant.products):
-        y = top + 30 + i * 70
-        body.append(f'<rect x="30" y="{y}" width="120" height="46" rx="8" fill="{colour[p.name]}"/>')
-        body.append(text(90, y + 20, p.name, 15, "bold", "#ffffff"))
-        body.append(text(90, y + 37, f"λ = {p.arrival_rate} /s", 12, fill="#ffffff"))
-        for j, step in enumerate(p.steps):
-            x = 180 + j * 152
-            if j:
-                body.append(f'<line x1="{x - 22}" y1="{y + 23}" x2="{x - 3}" y2="{y + 23}" '
-                            f'stroke="{GREY}" stroke-width="1.6" marker-end="url(#arrow)"/>')
-            else:
-                body.append(f'<line x1="152" y1="{y + 23}" x2="{x - 3}" y2="{y + 23}" '
-                            f'stroke="{GREY}" stroke-width="1.6" marker-end="url(#arrow)"/>')
-            body.append(f'<rect x="{x}" y="{y}" width="130" height="46" rx="8" fill="#ffffff" '
-                        f'stroke="{colour[p.name]}" stroke-width="1.8"/>')
-            body.append(text(x + 65, y + 18, step.name, 11, fill=GREY))
-            body.append(text(x + 65, y + 36, f"{step.resource} · {fmt(step.service_time)} s",
-                             13, "bold"))
-    height = top + 30 + len(plant.products) * 70 + 30
-    body.append(text(30, height - 14, "Generated by scripts/figures.py from examples/ppu.aml. "
-                     "Values are the specification's indicative ones (assumption A-9).", 11, fill=GREY,
+        svg, interfaces = _resource(*pos[r], element[r])
+        boxes += svg
+        ends.update({(r, name): end for name, end in interfaces.items()})
+    links = []
+    for a, b in plant.flows:
+        (x1, y1), (x2, y2) = ends[(a, "FlowOut")], ends[(b, "FlowIn")]
+        if (a, b) in back:
+            lane = 124
+            body.append(f'<path d="M{x1},{y1} H{x1 + 18} V{lane} H{x2 - 26} V{y2 - 8} '
+                        f'Q{x2 - 26},{y2} {x2 - 18},{y2} H{x2}" fill="none" stroke="{GREY}" '
+                        'stroke-width="1.6" marker-end="url(#arrow)"/>')
+            links.append(icon((x1 + x2) / 2 - 11, lane - 11, "IL"))
+        else:
+            path, (mx, my) = _curve(x1, y1, x2, y2)
+            body.append(path)
+            links.append(icon(mx - 11, my - 11, "IL"))
+    body += boxes + links
+
+    # Products, their processes and the ordered steps.
+    top = 560
+    body.append(text(30, top, "Products, their processes and the ordered steps (InternalElements "
+                     "nested in the process)", 14, "bold", GREY, "start"))
+    for k, product in enumerate(plant.products):
+        y = top + 28 + k * 192
+        c = colour[product.name]
+        svg, (px, py) = _product(30, y, product, element[product.name], c)
+        body += svg
+        svg, (qx, qy) = _process(310, y, 24 + len(product.steps) * 146, product, product.steps,
+                                 element, c)
+        body += svg
+        path, (mx, my) = _curve(px, py, qx, qy, c, dashed=True, arrow_end=False)
+        body += [path, icon(mx - 11, my - 11, "IL")]
+
+    # Notation.
+    y = top + 28 + len(plant.products) * 192 + 4
+    body.append(f'<line x1="30" y1="{y}" x2="{width - 30}" y2="{y}" stroke="#d0d0d0"/>')
+    body.append(text(30, y + 30, "Notation", 14, "bold", anchor="start"))
+    for i, (acronym, concept, meaning) in enumerate(CAEX_CONCEPTS):
+        x, yy = 130 + (i % 5) * 222, y + 14 + (i // 5) * 44
+        body += [icon(x, yy, acronym, 28), text(x + 36, yy + 12, concept, 12, "bold", anchor="start"),
+                 text(x + 36, yy + 27, meaning, 11, fill="#555555", anchor="start")]
+    y += 110
+    body.append(f'<path d="M130,{y} H180" stroke="{GREY}" stroke-width="1.6" fill="none" '
+                'marker-end="url(#arrow)"/>')
+    body.append(text(190, y + 4, "IL from FlowOut to FlowIn: material flow", 12, anchor="start"))
+    body.append(f'<path d="M480,{y} H530" stroke="{GREY}" stroke-width="1.6" fill="none" '
+                'stroke-dasharray="6 4"/>')
+    body.append(text(540, y + 4, "IL between a product and its process", 12, anchor="start"))
+    body += labelled(800, y - 15, "IL", "\u2192 X.Exec", 12, "bold")[0]
+    body.append(text(900, y + 4, "IL from a step to the Exec interface of resource X", 12,
                      anchor="start"))
+    height = y + 44
+    body.append(text(30, height - 12, "Generated by scripts/figures.py from examples/ppu.aml. "
+                     "Values are the specification's indicative ones (assumption A-9).", 11,
+                     fill=GREY, anchor="start"))
     return document(width, height, body)
 
 
+def icons_svg() -> str:
+    """The icon set: one row per CAEX concept, icon, name and what it stands for in the plant figure."""
+    width, row = 760, 54
+    body = [text(30, 36, "AutomationML (CAEX 3.0) icons", 18, "bold", anchor="start"),
+            text(30, 60, "Acronyms as in the paper (Fig. 1a and Fig. 2); used by docs/figs/ppu-plant.svg.",
+                 12, fill=GREY, anchor="start")]
+    for i, (acronym, concept, meaning) in enumerate(CAEX_CONCEPTS):
+        y = 80 + i * row
+        body += [icon(40, y, acronym, 40), text(100, y + 18, concept, 14, "bold", anchor="start"),
+                 text(100, y + 36, meaning, 12, fill="#555555", anchor="start")]
+    return document(width, 80 + len(CAEX_CONCEPTS) * row + 20, body)
+
+
 # ---------------------------------------------------------------- figure 2: the queueing network
+
+def _server(x: float, y: float) -> list[str]:
+    """The queue and the server of a PMIF Server, centred at (x, y)."""
+    svg = [f'<path d="M{x - 44},{y - 16} H{x - 6} V{y + 16} H{x - 44}" fill="#ffffff" '
+           f'stroke="#3c3c3c" stroke-width="1.4"/>']
+    for k in (1, 2, 3):
+        svg.append(f'<line x1="{x - 6 - 9 * k}" y1="{y - 16}" x2="{x - 6 - 9 * k}" '
+                   f'y2="{y + 16}" stroke="#9a9a9a" stroke-width="1"/>')
+    svg.append(f'<circle cx="{x + 24}" cy="{y}" r="20" fill="#f4f6f8" stroke="#3c3c3c" '
+               'stroke-width="1.4"/>')
+    return svg
+
+
+def _source_or_sink(x: float, y: float) -> str:
+    return (f'<circle cx="{x}" cy="{y}" r="20" fill="#ffffff" stroke="#3c3c3c" '
+            'stroke-width="1.4" stroke-dasharray="4 3"/>')
+
 
 def network_svg(net: Network, plant: Plant) -> str:
     width = 1120
@@ -321,19 +532,12 @@ def network_svg(net: Network, plant: Plant) -> str:
     for name in names:
         x, y = pos[name]
         if kind[name] == "Server":
-            body.append(f'<path d="M{x - 44},{y - 16} H{x - 6} V{y + 16} H{x - 44}" fill="#ffffff" '
-                        f'stroke="#3c3c3c" stroke-width="1.4"/>')
-            for k in (1, 2, 3):
-                body.append(f'<line x1="{x - 6 - 9 * k}" y1="{y - 16}" x2="{x - 6 - 9 * k}" '
-                            f'y2="{y + 16}" stroke="#9a9a9a" stroke-width="1"/>')
-            body.append(f'<circle cx="{x + 24}" cy="{y}" r="20" fill="#f4f6f8" stroke="#3c3c3c" '
-                        'stroke-width="1.4"/>')
+            body += _server(x, y)
             lines = [(r.workload, f"{r.workload} {fmt(r.service_time)} s"
                       + (f" ×{r.visits}" if r.visits > 1 else ""))
                      for r in net.requests if r.server == name]
         else:
-            body.append(f'<circle cx="{x}" cy="{y}" r="20" fill="#ffffff" stroke="#3c3c3c" '
-                        'stroke-width="1.4" stroke-dasharray="4 3"/>')
+            body.append(_source_or_sink(x, y))
             lines = ([(w, f"{w} λ = {fmt(rate)} /s") for w, rate in net.workloads]
                      if kind[name] == "SourceNode" else [])
         body.append(text(x, y - 28, name, 14, "bold"))
@@ -371,11 +575,126 @@ def network_svg(net: Network, plant: Plant) -> str:
     return document(width, height, body)
 
 
+# ---------------------------------------------------------------- figure 3: the mapping rules
+
+def mapping_svg(plant: Plant, net: Network, path: Path) -> str:
+    """One band per rule of aml2pmif.etl: an element of the plant model and what it becomes."""
+    root = ET.parse(path).getroot()
+    element = _elements(root)
+    colour = colours([p.name for p in plant.products])
+    width, left, right, label_x = 1240, 30, 890, 960
+    server = plant.resources[0]
+    # The request that shows most of Process2ServiceRequests: several steps on one server.
+    request = max(net.requests, key=lambda r: r.visits)
+    product = next(p for p in plant.products if p.name == request.workload)
+    workload, rate = next(w for w in net.workloads if w[0] == product.name)
+    c = colour[product.name]
+    own_steps = [s for s in product.steps if s.resource == request.server]
+    from_node, to_node = plant.flows[0]
+    entry = next(a for a in net.arcs if a[0] == "Source")
+    leave = next(a for a in net.arcs if a[1] == "Sink")
+    body = [text(left, 34, "Mapping rules: AutomationML to PMIF, with examples from the PPU", 18,
+                 "bold", anchor="start"),
+            icon(left, 46, "RR"), icon(left + 26, 46, "SRC"),
+            text(left + 56, 62, "PPR role (RR) matched with a PMIF role (SRC): the rules find the "
+                 "elements to map by the PMIF role", 13, "bold", ROLE_COLOUR, "start"),
+            text(left, 100, "AutomationML (examples/ppu.aml)", 14, "bold", GREY, "start"),
+            text(710, 100, "Rule (aml2pmif.etl)", 14, "bold", GREY),
+            text(840, 100, "PMIF (examples/ppu.pmif.xmi)", 14, "bold", GREY, "start")]
+
+    def band(y: float, height: float, rule: str, condition: str, role=False) -> float:
+        """The separator and the rule arrow of a band; returns the y of its middle."""
+        middle = y + height / 2
+        body.append(f'<line x1="{left}" y1="{y}" x2="{width - 30}" y2="{y}" stroke="#d0d0d0"/>')
+        body.append(f'<path d="M620,{middle} H800" stroke="{GREY}" stroke-width="1.6" fill="none" '
+                    'marker-end="url(#arrow)"/>')
+        body.append(text(710, middle - 10, rule, 13, "bold"))
+        body.append(text(710, middle + 20, condition, 12, fill=ROLE_COLOUR if role else GREY))
+        return middle
+
+    def result(y: float, title: str, lines: list[str], fill="#1a1a1a") -> None:
+        top = y - 8 * len(lines) + 4
+        body.append(text(label_x, top, title, 13, "bold", fill, "start"))
+        for k, line in enumerate(lines):
+            body.append(text(label_x, top + 18 * (k + 1), line, 12, anchor="start"))
+
+    y = band(112, 110, "File2QNM", "the file")
+    body.append(f'<rect x="{left}" y="{y - 34}" width="250" height="68" rx="6" fill="#ffffff" '
+                'stroke="#3c3c3c" stroke-width="1.4"/>')
+    body.append(text(left + 8, y - 12, f"CAEXFile {root.get('FileName')}", 14, "bold",
+                     anchor="start"))
+    body += labelled(left + 8, y, "IH", root.find(CAEX + "InstanceHierarchy").get("Name"), 12)[0]
+    for x, name in ((right - 32, "Source"), (right + 28, "Sink")):
+        body += [_source_or_sink(x, y + 8), text(x, y - 20, name, 13, "bold")]
+    result(y, f"QueuingNetworkModel {Path(root.get('FileName')).stem}",
+           ["SourceNode Source, SinkNode Sink"])
+
+    y = band(222, 140, "IE2Server", 'hasRole("Server")', role=True)
+    body += _resource(left + 99, y - 6, element[server])[0]
+    body += _server(right, y + 8) + [text(right, y - 20, server, 13, "bold")]
+    result(y, f"Server {server}", ["schedulingPolicy = FCFS"])
+
+    y = band(362, 140, "IE2OpenWorkload", 'hasRole("OpenWorkload")', role=True)
+    body += _product(left, y - 56, product, element[product.name], c)[0]
+    body += [_source_or_sink(right, y), text(right, y - 28, "Source", 13, "bold"),
+             text(right, y + 40, f"{workload} λ = {fmt(rate)} /s", 12, "bold", c)]
+    result(y, f"OpenWorkload {workload}",
+           [f"arrivalParameters = {fmt(rate)} (exponential)", "arrivesAt Source, departsAt Sink",
+            f"transit to {product.steps[0].resource}, the first step's server"], c)
+
+    y = band(502, 224, "Process2ServiceRequests", 'hasRole("Process")', role=True)
+    body += _process(left + 11, y - 90, max(390, 24 + len(own_steps) * 146), product, own_steps,
+                     element, c)[0]
+    body.append(text(left + 11, y + 98, f"Drawn: the {len(own_steps)} of {len(product.steps)} steps "
+                     f"that use {request.server}; one ServiceRequest per product and server.", 12,
+                     fill=GREY, anchor="start"))
+    body += _server(right, y) + [
+        text(right, y - 28, request.server, 13, "bold"),
+        text(right, y + 40, f"{workload} {fmt(request.service_time)} s ×{request.visits}", 12,
+             "bold", c)]
+    result(y, f"ServiceRequest {workload}@{request.server}",
+           [f"numberOfVisits = {request.visits} (steps on {request.server})",
+            f"serviceTime = {fmt(request.service_time)} s (mean of these steps)",
+            "transits: " + ", ".join(f"{target} p = {fmt(p)}" for target, p in request.transits)],
+           c)
+
+    y = band(726, 140, "IL2Arc", "both ends on a Server")
+    first, ends_a = _resource(left + 99, y - 6, element[from_node])
+    second, ends_b = _resource(left + 399, y - 6, element[to_node])
+    link, (mx, my) = _curve(*ends_a["FlowOut"], *ends_b["FlowIn"])
+    body += first + second + [link, icon(mx - 11, my - 11, "IL")]
+    a, b = (right, y), (right + 190, y)
+    body += _server(*a) + _server(*b) + [
+        arrow(a, b, (46, 20), (46, 20))[0], text(a[0], y - 28, from_node, 13, "bold"),
+        text(b[0], y - 28, to_node, 13, "bold"),
+        text((a[0] + b[0]) / 2, y + 42, f"Arc {from_node}->{to_node}", 13, "bold")]
+
+    y = band(866, 130, "post block", "after the rules")
+    body.append(text(left, y + 4, "(no AutomationML element: PMIF needs an entry and an exit)", 13,
+                     fill=GREY, anchor="start"))
+    for a, b, (name_a, name_b) in (((852, y), (962, y), entry), ((1082, y), (1192, y), leave)):
+        for (x, _), name in ((a, name_a), (b, name_b)):
+            body += _server(x, y) if name in plant.resources else [_source_or_sink(x, y)]
+            body.append(text(x, y - 28, name, 13, "bold"))
+        half = [(46, 20) if n in plant.resources else (22, 22) for n in (name_a, name_b)]
+        body.append(arrow(a, b, *half, dashed=True)[0])
+        body.append(text((a[0] + b[0]) / 2, y + 42, f"Arc {name_a}->{name_b}", 13, "bold"))
+
+    height = 1030
+    body.append(f'<line x1="{left}" y1="996" x2="{width - 30}" y2="996" stroke="#d0d0d0"/>')
+    body.append(text(left, height - 14, "Generated by scripts/figures.py from examples/ppu.aml and "
+                     "examples/ppu.pmif.xmi. Icons: docs/figs/caex-icons.svg.", 11, fill=GREY,
+                     anchor="start"))
+    return document(width, height, body)
+
+
 # ---------------------------------------------------------------- command line
 
 def figures() -> dict[Path, str]:
-    plant = read_plant(PLANT_AML)
-    return {PLANT_SVG: plant_svg(plant), QN_SVG: network_svg(read_network(PPU_PMIF), plant)}
+    plant, network = read_plant(PLANT_AML), read_network(PPU_PMIF)
+    return {PLANT_SVG: plant_svg(plant, PLANT_AML), ICONS_SVG: icons_svg(),
+            QN_SVG: network_svg(network, plant),
+            MAPPING_SVG: mapping_svg(plant, network, PLANT_AML)}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -35,9 +35,13 @@ specification chose indicative values (assumption A-9 in
 [`spec.md`](specs/001-aml-pmif-jmt-chain/spec.md)).
 
 The plant model gives the stations, the material flow between them and, for each product, the ordered
-steps of its process with the station and the service time of each step:
+steps of its process with the station and the service time of each step. Each icon names the CAEX
+concept of an element; AutomationML defines no graphical notation, so the
+[icon set](docs/figs/caex-icons.svg) is this project's own. Highlighted are the roles that make the
+mapping possible (§IV-A of the paper): `RR` is what the element is in the plant, `SRC` the PMIF
+concept it is matched with.
 
-![PPU plant model: seven stations, the material flow, and the steps of the three products.](docs/figs/ppu-plant.svg)
+![PPU plant model in CAEX icons: seven stations, the material flow, the steps of the three products, and the PPR and PMIF role of each element.](docs/figs/ppu-plant.svg)
 
 Artefact: [`examples/ppu.aml`](examples/ppu.aml).
 
@@ -50,8 +54,9 @@ bottom counts the elements each rule maps:
 
 Artefacts: [`examples/ppu.pmif.xmi`](examples/ppu.pmif.xmi), the queueing network the chain
 generates; [`transformations/aml2pmif.etl`](transformations/aml2pmif.etl), the rules; and
-[`docs/mapping-aml2pmif.md`](docs/mapping-aml2pmif.md), the mapping table. Both figures are drawn by
-[`scripts/figures.py`](scripts/figures.py) from these files; a test fails when either is out of date.
+[`docs/mapping-aml2pmif.md`](docs/mapping-aml2pmif.md), the mapping table with a
+[drawn example of each rule](docs/figs/aml2pmif-mapping.svg). The figures are drawn by
+[`scripts/figures.py`](scripts/figures.py) from these files; a test fails when one is out of date.
 
 Simulated with seed 42:
 
