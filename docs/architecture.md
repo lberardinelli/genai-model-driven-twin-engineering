@@ -13,13 +13,15 @@ analytic acceptance oracle (UC2).
 
 ## Components
 
-The repository owns three parts: the Python chain, which orders the steps and writes the report; the
-Java ETL runner, which executes Epsilon transformations; and the three ETL transformations. The ETL
-engine, the simulator and the CAEX 3.0 and Table metamodels are third-party inputs, fetched or
+The repository owns two components: the Python chain, which orders the steps and writes the report,
+and the Java ETL runner, which executes Epsilon transformations and validates models. The chain calls
+the runner and the simulator through their command lines. The three ETL transformations and the
+metamodels are files that the runner reads, so they are in the table below and not in the figure. The
+ETL engine, the simulator and the CAEX 3.0 and Table metamodels are third-party inputs, fetched or
 committed as listed in [`inputs/README.md`](../inputs/README.md). The PMIF metamodel
 ([`metamodels/pmif.ecore`](../metamodels/pmif.ecore)) is written in this repository after the paper.
 
-![Component view: the chain drives the ETL runner and JMT; Epsilon, JMT and the metamodels are external.](figs/component-L0.svg)
+![Component view: the chain calls the ETL runner and JMT through their command lines; the runner uses the ETL API of Epsilon; Epsilon and JMT are external.](figs/component-L0.svg)
 
 | Part | Location | Role |
 |---|---|---|
@@ -27,6 +29,14 @@ committed as listed in [`inputs/README.md`](../inputs/README.md). The PMIF metam
 | ETL runner | [`runner/`](../runner/) | `etl` and `validate` sub-commands over EMF models |
 | Transformations | [`transformations/`](../transformations/) | aml2pmif, pmif2jsim, results2table |
 | PMIF metamodel | [`metamodels/pmif.ecore`](../metamodels/pmif.ecore) | target of aml2pmif, source of pmif2jsim |
+
+Each interface of the figure is a command line or a library API, with this counterpart in the code:
+
+| Interface | Provided by | Required by |
+|---|---|---|
+| Runner CLI | [`Main.java`](../runner/src/main/java/org/aml2pmif/runner/Main.java), commands `etl` and `validate` ([contract](../specs/001-aml-pmif-jmt-chain/contracts/runner-cli.md)) | [`runner.py`](../src/aml2pmif/runner.py), `run_etl()` and `validate()` |
+| ETL API | Epsilon, class `EtlModule` | [`EtlCommand.java`](../runner/src/main/java/org/aml2pmif/runner/EtlCommand.java) |
+| JMT CLI | JMT, `jmt.commandline.Jmt sim` ([research R-4](../specs/001-aml-pmif-jmt-chain/research.md)) | [`simulate.py`](../src/aml2pmif/simulate.py), `jmt_command()` |
 
 ## Analysing a plant model (UC1)
 

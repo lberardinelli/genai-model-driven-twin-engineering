@@ -6,7 +6,7 @@ levels:
     description: "One command turns a CAEX 3.0 plant model into a PMIF model, a JMT simulation and a per-station report."
 
 layout:
-  gutter: 90
+  gutter: 130
 
 views:
   component:
@@ -30,11 +30,6 @@ components:
     subtitle: "Java 21, runner/"
     cell: [2, 0]
     operations: ["etl(script, models)", "validate(model, metamodel)"]
-  - id: transformations
-    name: "Transformations"
-    subtitle: "transformations/*.etl"
-    cell: [2, 1]
-    parts: ["aml2pmif", "pmif2jsim", "results2table"]
   - id: epsilon
     name: "Epsilon"
     subtitle: "ETL engine, Maven Central"
@@ -44,20 +39,15 @@ components:
     name: "JMT 1.5.0"
     subtitle: "simulator"
     external: true
-    cell: [3, 2]
-  - id: metamodels
-    name: "Metamodels"
-    subtitle: "CAEX 3.0, Table (inputs/)"
-    external: true
     cell: [3, 1]
 
+# The ETL scripts and the metamodels are files the runner reads, not components: they are in the
+# table of docs/architecture.md.
 connectors:
-  - {from: engineer, to: chain, label: "plant model"}
-  - {from: chain, to: runner, label: "steps"}
-  - {from: runner, to: epsilon, kind: interface, label: "ETL API"}
-  - {from: runner, to: transformations, label: "runs"}
-  - {from: chain, to: jmt, label: "model.jsim", via: [[1.5, 2.5]]}
-  - {from: transformations, to: metamodels, label: "conforms to"}
+  - {from: engineer, to: chain, label: "plant model", to_port: ""}
+  - {from: chain, to: runner, kind: interface, label: "Runner CLI", from_port: "", to_port: ""}
+  - {from: runner, to: epsilon, kind: interface, label: "ETL API", from_port: "", to_port: ""}
+  - {from: chain, to: jmt, kind: interface, label: "JMT CLI", from_port: "", to_port: "", via: [[1.5, 1.5]]}
 
 use_cases:
   - id: UC1

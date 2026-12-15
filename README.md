@@ -25,7 +25,7 @@ working, tested software with AI agents, under human direction and with every st
 The git history records every step (see
 [How this repository was built](#how-this-repository-was-built)).
 
-![Component view: the chain drives the ETL runner and JMT; Epsilon, JMT and the metamodels are external.](docs/figs/component-L0.svg)
+![Component view: the chain calls the ETL runner and JMT through their command lines; the runner uses the ETL API of Epsilon; Epsilon and JMT are external.](docs/figs/component-L0.svg)
 
 ## Result on the Pick and Place Unit
 
