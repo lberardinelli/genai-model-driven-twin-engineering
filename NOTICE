@@ -1,0 +1,13 @@
+aml2pmif
+Copyright 2026 Luca Berardinelli
+
+The specification, the code and the tests were written by Claude Code sessions under the
+direction and the continuous review of Luca Berardinelli (README.md, "How this repository
+was built").
+
+Based on: L. Berardinelli, E. Maetzler, T. Mayerhofer, M. Wimmer, "Integrating Performance
+Modeling in Industrial Automation through AutomationML and PMIF", IEEE INDIN 2016,
+doi:10.1109/INDIN.2016.7819190.
+
+This product includes inputs/Table.ecore, the Table metamodel of the ATL Zoo (Eclipse ATL),
+under the Eclipse Public License 2.0.

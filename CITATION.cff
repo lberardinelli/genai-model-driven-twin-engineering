@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "aml2pmif: from AutomationML plant models to performance results, built with AI agents"
+type: software
+authors:
+  - family-names: Berardinelli
+    given-names: Luca
+    orcid: "https://orcid.org/0000-0003-2416-2867"
+repository-code: "https://github.com/lberardinelli/aml2pmif"
+license: Apache-2.0
+abstract: >-
+  A from-zero implementation of the AML2PMIF chain (AutomationML -> PMIF -> JMT), specified
+  with GitHub Spec Kit and implemented by Claude Code sessions under the direction and
+  continuous review of its author, as an example of Applied-AI engineering.
+keywords:
+  - AutomationML
+  - CAEX
+  - PMIF
+  - queueing networks
+  - performance analysis
+  - model-driven engineering
+  - applied AI engineering
+  - AI agents
+  - spec-driven development
+references:
+  - type: conference-paper
+    title: "Integrating Performance Modeling in Industrial Automation through AutomationML and PMIF"
+    authors:
+      - family-names: Berardinelli
+        given-names: Luca
+      - family-names: Maetzler
+        given-names: Emanuel
+      - family-names: Mayerhofer
+        given-names: Tanja
+      - family-names: Wimmer
+        given-names: Manuel
+    collection-title: "2016 IEEE 14th International Conference on Industrial Informatics (INDIN)"
+    publisher:
+      name: IEEE
+    year: 2016
+    start: 383
+    end: 388
+    doi: "10.1109/INDIN.2016.7819190"
