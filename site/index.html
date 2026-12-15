@@ -1,0 +1,198 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Template: scripts/build_site.py fills the double-brace fields from the models and the README. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aml2pmif: which station limits your plant, before you build it?</title>
+<meta name="description" content="Change the demand or the crane of a small plant and see which station limits it. A use case of model-driven digital twin engineering, built with AI agents.">
+<meta name="theme-color" content="#0b1b38">
+<link rel="canonical" href="https://lberardinelli.github.io/aml2pmif/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lberardinelli.github.io/aml2pmif/">
+<meta property="og:title" content="Which station limits your plant, before you build it?">
+<meta property="og:description" content="Make the bottleneck twice as fast and see what the plant gains. A use case of model-driven digital twin engineering, built with AI agents.">
+<meta property="og:image" content="https://lberardinelli.github.io/aml2pmif/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar wrap">
+  <a class="name" href="#main">aml2pmif</a>
+  <nav aria-label="Page">
+    <a class="wide" href="#chain">How it works</a>
+    <a class="wide" href="#built">How it was built</a>
+    <a class="button quiet" href="https://github.com/lberardinelli/aml2pmif">Code on GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero wrap" aria-labelledby="title">
+  <div class="intro">
+    <h1 id="title">Which station limits your plant, before you build it?</h1>
+    <p>aml2pmif answers from the plant’s engineering model. Try it on its example, a small plant that
+    moves, stamps and sorts tanks.</p>
+  </div>
+
+  <div class="answer">
+    <div aria-live="polite">
+      <h2 id="limit">The crane is the limit</h2>
+      <p id="why">At the planned demand it is busy {{CRANE_PERCENT}}% of the time. The plant can handle up to {{CAPACITY}} times the planned demand.</p>
+    </div>
+    <button id="double" class="button" type="button">Double the crane speed</button>
+  </div>
+
+  <div class="plant">
+    <canvas id="stage" role="img" aria-label="Animated plant: tanks move from the stack to the crane, the stamp, the conveyor and three ramps, and queue where a station is busy."></canvas>
+    <button id="pause" class="button quiet" type="button">Pause</button>
+  </div>
+
+  <div class="sliders">
+    <div><label for="demand">Demand <output id="demand-out" for="demand">1× the plan</output></label>
+    <input id="demand" type="range" min="0.5" max="3" step="0.1" value="1"></div>
+    <div><label for="crane">Crane speed <output id="crane-out" for="crane">1×</output></label>
+    <input id="crane" type="range" min="1" max="3" step="0.1" value="1"></div>
+  </div>
+
+  <div class="sr"><table id="numbers"><caption>Share of time each station is busy</caption>
+    <thead><tr><th scope="col">Station</th><th scope="col">Busy</th></tr></thead><tbody></tbody></table></div>
+
+  <p class="note">The tanks follow a small queueing simulation in your browser, and the percentages come
+  from the formula the repository checks its results against. The repository itself simulates with JMT.
+  Demand and service times are indicative values, not measurements from a real plant.</p>
+</section>
+
+<section class="example wrap" aria-labelledby="example-title">
+  <div>
+    <h2 id="example-title">Why the crane?</h2>
+    <p>Every tank passes the crane. Metallic tanks pass it twice, because they also go to the stamp.</p>
+    <p>The conveyor then takes each tank to the ramp of its kind: metallic (MT), white plastic (PWT) or
+    black plastic (PBT).</p>
+    <p class="note">Illustration generated with Gemini, not to scale.</p>
+  </div>
+  <figure>
+    <div class="labelled">
+      <img src="plant-illustration.webp" width="1600" height="922" loading="lazy" alt="Drawing of the example plant: a stack of tanks, an amber crane holding a tank, a stamp, a conveyor, and three ramps with metallic, white and black tanks.">
+      <span style="left:14.8%;top:22.7%">Stack</span>
+      <span style="left:26.2%;top:12.8%">Crane</span>
+      <span style="left:49.3%;top:3.3%">Stamp</span>
+      <span style="left:54.3%;top:79.8%">Conveyor</span>
+      <span style="left:86.2%;top:72.7%">Three ramps</span>
+    </div>
+  </figure>
+</section>
+
+<section id="chain" class="chain" aria-labelledby="chain-title">
+  <div class="wrap">
+    <h2 id="chain-title">Follow the crane from the design to the answer</h2>
+    <p class="lead">Two digital models describe the same plant, and a transformation derives the second
+    from the first. When the design changes, the analysis is generated again.</p>
+
+    <ol class="line">
+      <li>
+        <h3>System design model</h3>
+        <p><strong>Descriptive.</strong> The plant as the engineer designed it, in AutomationML. The
+        crane is a resource of the plant that also plays the role of a server.</p>
+        <pre tabindex="0" aria-label="The crane in examples/ppu.aml"><code>{{AML_CRANE}}</code></pre>
+      </li>
+      <li class="step"><p><strong>AML2PMIF</strong>, a model-to-model transformation, finds the server
+        role and creates a queue.</p></li>
+      <li>
+        <h3>Performance analysis model</h3>
+        <p><strong>Predictive.</strong> How the plant will perform, as a queueing network in PMIF. Each
+        white plastic tank needs the crane for {{PWT_CRANE_TIME}} seconds.</p>
+        <pre tabindex="0" aria-label="The crane in examples/ppu.pmif.xmi"><code>{{PMIF_CRANE}}</code></pre>
+      </li>
+      <li class="step"><p><strong>JMT</strong>, an open-source simulator, runs the queueing network.</p></li>
+      <li>
+        <h3>Result</h3>
+        <p>The crane is busy {{CRANE_SIMULATED}}% of the time, more than any other station.</p>
+      </li>
+      <li class="step back"><p><strong>The engineer</strong> takes the result as feedback, can change the
+        AutomationML model by hand, and runs the chain again.</p></li>
+    </ol>
+
+    <p class="aside">This is model-driven digital twin engineering in the design phase. No plant is
+    connected and no live data is used, so it is not a digital twin yet. “Descriptive” and “predictive”
+    are the model roles of Eramo et al. (2022).
+    <a href="https://github.com/lberardinelli/aml2pmif/blob/main/docs/conceptual-framework.md">Read the conceptual framework</a></p>
+  </div>
+</section>
+
+<section id="built" class="built wrap" aria-labelledby="built-title">
+  <h2 id="built-title">A 2016 paper, rebuilt by AI agents under human direction</h2>
+  <div class="two">
+    <div>
+      <h3>What Luca Berardinelli did</h3>
+      <p>Co-authored the paper. Chose the method, the tools and the test the result must pass.
+      Supervised the agents between runs, and keeps reviewing their work with AI assistance.</p>
+      <h3>What the AI agents did</h3>
+      <p>Claude Code sessions wrote the specification, the plan, the code and the tests from the paper:
+      {{TASKS}} tasks, each in a fresh session, with a history you can read.</p>
+      <p><a href="https://github.com/lberardinelli/aml2pmif#how-this-repository-was-built">Read how it was built, step by step</a></p>
+    </div>
+    <div>
+      <h3>How the result is checked</h3>
+      <p>For every station, the simulated share of busy time must be within 5% of the calculated one.</p>
+      <table>
+        <thead><tr><th scope="col">Station</th><th scope="col">Simulated</th><th scope="col">Calculated</th></tr></thead>
+        <tbody>{{RESULT_ROWS}}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="run" aria-labelledby="run-title">
+  <div class="wrap two">
+    <div>
+      <h2 id="run-title">Run it yourself</h2>
+      <p>You need Linux or WSL 2, Java 21 and Python 3.12. The first script downloads the simulator and
+      the build tool, the second builds and tests everything, the third analyses the plant.</p>
+      <pre tabindex="0" id="commands" aria-label="Commands"><code>git clone https://github.com/lberardinelli/aml2pmif.git
+cd aml2pmif
+scripts/fetch_inputs.sh
+scripts/check.sh
+scripts/run.sh examples/ppu.aml out/ppu</code></pre>
+      <button id="copy" class="button quiet" type="button">Copy commands</button>
+    </div>
+    <div>
+      <h2>Watch the whole use case</h2>
+      <video controls preload="none" poster="poster.png" width="1920" height="1080" aria-label="Silent video with text in English: the use case from the design model to the result">
+        <source src="demo.mp4" type="video/mp4">
+      </video>
+      <p class="note">78 seconds, no sound.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="two">
+    <div>
+      <h2>Sources</h2>
+      <ul>
+        <li>L. Berardinelli, E. Maetzler, T. Mayerhofer, M. Wimmer, <a href="https://doi.org/10.1109/INDIN.2016.7819190">Integrating Performance Modeling in Industrial Automation through AutomationML and PMIF</a>, INDIN 2016</li>
+        <li>R. Eramo et al., <a href="https://doi.org/10.1109/MS.2021.3130755">Conceptualizing Digital Twins</a>, IEEE Software, 2022</li>
+        <li>H. S. Fadhlillah et al., <a href="https://doi.org/10.1145/3822455.3838764">Towards a Methodology for Continuous Model-Driven Digital Twin Engineering</a>, MODELS 2026</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Contact and legal notice</h2>
+      <p>Luca Berardinelli, Vienna, Austria<br>
+      <a href="https://www.linkedin.com/in/lucaberardinelli/">LinkedIn</a>, <a href="https://github.com/lberardinelli">GitHub</a>, <a href="https://orcid.org/0000-0003-2416-2867">ORCID</a></p>
+      <p>This page presents the open-source project aml2pmif. It sets no cookies and loads nothing from
+      other sites. GitHub hosts it and logs visitors’ IP addresses for security.</p>
+      <p>Code under Apache-2.0. Fonts Saira and B612 under the SIL Open Font License.</p>
+    </div>
+  </div>
+</footer>
+<script id="plant-data" type="application/json">{{PLANT_JSON}}</script>
+<script src="plant.js"></script>
+</body>
+</html>

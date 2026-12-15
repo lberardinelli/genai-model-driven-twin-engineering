@@ -18,6 +18,9 @@ engineer, who can change the AutomationML model by hand and run the chain again:
 loop, without a prescriptive model. No plant is connected and no live data is used, so this is not
 yet a digital twin. Definitions and sources: [conceptual framework](docs/conceptual-framework.md).
 
+**[Try the example in your browser](https://lberardinelli.github.io/aml2pmif/)**: double the speed of the crane
+and see which station limits the plant then.
+
 ![Recorded terminal session: one command runs the five steps on the example and prints the utilization of each station.](docs/media/demo.gif)
 
 The whole use case in a [short video](docs/media/demo.mp4) (78 s, silent, with text in English).
@@ -119,6 +122,8 @@ scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
 
 ## Documentation
 
+- [Project page](https://lberardinelli.github.io/aml2pmif/), built from [`site/`](site/) by
+  [`scripts/build_site.py`](scripts/build_site.py).
 - [Conceptual framework](docs/conceptual-framework.md): the two digital models, AML2PMIF and digital
   twin engineering, with sources.
 - [Architecture](docs/architecture.md): use cases, components, the sequence of the five steps.
@@ -184,4 +189,7 @@ Third-party notices:
   extracted from the jar at build time.
 - `CAEX30.ecore` (amlModeling/caex-workbench): fetched, not distributed.
 - Epsilon (Eclipse), EPL-2.0, and Apache Maven, Apache-2.0: fetched by the build.
+- Illustration of the plant on the project page: generated with Gemini.
+- Fonts of the project page, Saira and B612: SIL Open Font License 1.1, committed as subsets with their
+  licences in [`site/fonts/`](site/fonts/).
 - The paper is not part of the repository.

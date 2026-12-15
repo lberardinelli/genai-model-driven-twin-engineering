@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Builds the project page (GitHub Pages) from site/ into build/site.
+
+The numbers and the model excerpts of the page are read from the repository, so they cannot drift:
+- the plant of the interactive example and the calculated utilization: examples/ppu.aml;
+- the excerpts of the Crane: examples/ppu.aml and examples/ppu.pmif.xmi;
+- the simulated utilization: the result table of README.md;
+- the number of tasks: specs/001-aml-pmif-jmt-chain/tasks.md.
+
+Usage: python3 scripts/build_site.py [OUTPUT]
+Standard library only. .github/workflows/pages.yml runs it on every push to main.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sys
+from html import escape
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import figures  # noqa: E402  (scripts/figures.py reads the two models)
+
+REPO_ROOT = figures.REPO_ROOT
+SITE = REPO_ROOT / "site"
+TASKS = REPO_ROOT / "specs" / "001-aml-pmif-jmt-chain" / "tasks.md"
+STATION = "Crane"  # the station the page follows
+WORKLOAD = "PWT"  # the product of the service request in the excerpt
+
+
+def utilization(plant: figures.Plant) -> dict[str, float]:
+    """Calculated share of busy time per station: sum of arrival rate x service time."""
+    share = dict.fromkeys(plant.resources, 0.0)
+    for product in plant.products:
+        for step in product.steps:
+            share[step.resource] += float(product.arrival_rate) * float(step.service_time)
+    return share
+
+
+def simulated(readme: str, stations: list[str]) -> dict[str, float]:
+    """Simulated utilization per station, from the result table of the README."""
+    return {s: float(re.search(rf"^\| {re.escape(s)} \| ([\d.]+) \|", readme, re.MULTILINE)[1])
+            for s in stations}
+
+
+def excerpt(source: str, pattern: str, keep: str, highlight: list[str]) -> str:
+    """The lines of the first match that contain `keep`, as HTML, with some words highlighted."""
+    block = re.search(pattern, source, re.MULTILINE | re.DOTALL)[0].splitlines()
+    lines = [line for line in block if re.search(keep, line)]
+    indent = min(len(line) - len(line.lstrip()) for line in lines)
+    html = escape("\n".join(line[indent:] for line in lines), quote=False)
+    for word in highlight:
+        html = html.replace(word, f"<mark>{word}</mark>")
+    return html
+
+
+def build(output: Path) -> None:
+    plant = figures.read_plant(figures.PLANT_AML)
+    network = figures.read_network(figures.PPU_PMIF)
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    calculated, measured = utilization(plant), simulated(readme, plant.resources)
+    if max(calculated, key=calculated.get) != STATION:
+        raise ValueError(f"the page says that {STATION} is the busiest station, and it is not")
+    request = next(r for r in network.requests if (r.workload, r.server) == (WORKLOAD, STATION))
+    aml = figures.PLANT_AML.read_text(encoding="utf-8")
+    pmif = figures.PPU_PMIF.read_text(encoding="utf-8")
+    fields = {
+        "CRANE_PERCENT": f"{calculated[STATION] * 100:.0f}",
+        "CRANE_SIMULATED": f"{measured[STATION] * 100:.0f}",
+        "CAPACITY": f"{1 / calculated[STATION]:.2f}",
+        "PWT_CRANE_TIME": figures.fmt(request.service_time),
+        "AML_CRANE": excerpt(aml, rf'^ *<InternalElement Name="{STATION}".*?</InternalElement>',
+                             r"InternalElement|RoleClass", [f'"{STATION}"', "Node/Server"]),
+        "PMIF_CRANE": "\n".join([
+            excerpt(pmif, rf'^ *<nodes [^>]*name="{STATION}"/>', "", [f'"{STATION}"', "pmif:Server"]),
+            excerpt(pmif, rf'^ *<serviceRequests name="{WORKLOAD}@{STATION}".*?</serviceRequests>', "",
+                    [f'"{WORKLOAD}@{STATION}"', f'serviceTime="{request.service_time}"'])]),
+        "TASKS": str(len(re.findall(r"^- \[.\] T\d+", TASKS.read_text(encoding="utf-8"),
+                                    re.MULTILINE))),
+        "RESULT_ROWS": "".join(
+            f'<tr{" class=top" if s == STATION else ""}><th scope="row">{escape(s)}</th>'
+            f"<td>{measured[s] * 100:.1f}%</td><td>{calculated[s] * 100:.1f}%</td></tr>"
+            for s in plant.resources),
+        "PLANT_JSON": json.dumps({
+            "stations": plant.resources,
+            "flows": plant.flows,
+            "products": [{"name": p.name, "rate": float(p.arrival_rate),
+                          "steps": [[s.resource, float(s.service_time)] for s in p.steps]}
+                         for p in plant.products]}),
+    }
+    page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda match: fields[match[1]],
+                  (SITE / "index.html").read_text(encoding="utf-8"))
+    shutil.rmtree(output, ignore_errors=True)
+    shutil.copytree(SITE, output)
+    (output / "index.html").write_text(page, encoding="utf-8", newline="\n")
+    shutil.copy(REPO_ROOT / "docs" / "media" / "demo.mp4", output)
+
+
+if __name__ == "__main__":
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO_ROOT / "build" / "site"
+    build(target)
+    print(f"built: {target}")
