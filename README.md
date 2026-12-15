@@ -189,6 +189,9 @@ Third-party notices:
   extracted from the jar at build time.
 - `CAEX30.ecore` (amlModeling/caex-workbench): fetched, not distributed.
 - Epsilon (Eclipse), EPL-2.0, and Apache Maven, Apache-2.0: fetched by the build.
+- Logos on the project page, in [`site/logos/`](site/logos/): trademarks of their owners, unmodified
+  copies from the official sites of AutomationML, Epsilon, JMT, Python, Apache Maven and GitHub Spec
+  Kit. The licence of this repository does not cover them.
 - Illustration of the plant on the project page: generated with Gemini.
 - Fonts of the project page, Saira and B612: SIL Open Font License 1.1, committed as subsets with their
   licences in [`site/fonts/`](site/fonts/).

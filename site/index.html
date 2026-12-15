@@ -5,14 +5,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>aml2pmif: which station limits your plant, before you build it?</title>
-<meta name="description" content="Change the demand or the crane of a small plant and see which station limits it. A use case of model-driven digital twin engineering, built with AI agents.">
+<title>aml2pmif: model-driven digital twin engineering, assisted by AI</title>
+<meta name="description" content="Which station limits your plant, before you build it? A design model becomes a performance model that answers, through a model transformation written by AI agents.">
 <meta name="theme-color" content="#0b1b38">
 <link rel="canonical" href="https://lberardinelli.github.io/aml2pmif/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lberardinelli.github.io/aml2pmif/">
-<meta property="og:title" content="Which station limits your plant, before you build it?">
-<meta property="og:description" content="Make the bottleneck twice as fast and see what the plant gains. A use case of model-driven digital twin engineering, built with AI agents.">
+<meta property="og:title" content="Model-driven digital twin engineering, assisted by AI">
+<meta property="og:description" content="Which station limits your plant, before you build it? Try the example: make the bottleneck twice as fast and see what the plant gains.">
 <meta property="og:image" content="https://lberardinelli.github.io/aml2pmif/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -27,7 +27,8 @@
   <a class="name" href="#main">aml2pmif</a>
   <nav aria-label="Page">
     <a class="wide" href="#chain">How it works</a>
-    <a class="wide" href="#built">How it was built</a>
+    <a class="wide" href="#wall">Technologies</a>
+    <a class="wide" href="#built">AI assistance</a>
     <a class="button quiet" href="https://github.com/lberardinelli/aml2pmif">Code on GitHub</a>
   </nav>
 </header>
@@ -35,9 +36,10 @@
 <main id="main">
 <section class="hero wrap" aria-labelledby="title">
   <div class="intro">
-    <h1 id="title">Which station limits your plant, before you build it?</h1>
-    <p>aml2pmif answers from the plant’s engineering model. Try it on its example, a small plant that
-    moves, stamps and sorts tanks.</p>
+    <h1 id="title">Model-driven digital twin engineering, assisted by AI</h1>
+    <p class="question">Which station limits your plant, before you build it?</p>
+    <p>AI agents can build a model transformation from scratch, extend it or correct it. Here they built
+    one from a research paper, with its tests. Once built, the chain runs on models alone, without AI.</p>
   </div>
 
   <div class="answer">
@@ -66,6 +68,46 @@
   <p class="note">The tanks follow a small queueing simulation in your browser, and the percentages come
   from the formula the repository checks its results against. The repository itself simulates with JMT.
   Demand and service times are indicative values, not measurements from a real plant.</p>
+</section>
+
+<section id="wall" class="wall wrap" aria-labelledby="wall-title">
+  <h2 id="wall-title">Standards and technologies</h2>
+  <div class="groups">
+    <div>
+      <h3>Standards</h3>
+      <ul>
+        <li><a href="https://www.automationml.org/"><strong><img src="logos/automationml.svg" alt="AutomationML" loading="lazy"></strong><span>IEC 62714. The system design model</span></a></li>
+        <li><div><strong>CAEX 3.0</strong><span>IEC 62424. The file format of AutomationML</span></div></li>
+        <li><div><strong>PMIF</strong><span>Performance Model Interchange Format. The queueing network</span></div></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Modelling and simulation</h3>
+      <ul>
+        <li><a href="https://eclipse.dev/epsilon/"><strong><img src="logos/epsilon.svg" alt="" loading="lazy">Eclipse Epsilon</strong><span>Runs the model transformations</span></a></li>
+        <li><a href="https://eclipse.dev/emf/"><strong>Eclipse EMF</strong><span>Holds the metamodels and the models</span></a></li>
+        <li><a href="https://java-modelling-tools.github.io/"><strong><img src="logos/jmt.png" alt="" loading="lazy">JMT</strong><span>Java Modelling Tools. Simulates the plant</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>AI assistance</h3>
+      <ul>
+        <li><a href="https://claude.com/product/claude-code"><strong>Claude Code</strong><span>The agents that wrote the code and the tests</span></a></li>
+        <li><a href="https://github.com/github/spec-kit"><strong><img src="logos/spec-kit.webp" alt="" loading="lazy">GitHub Spec Kit</strong><span>Turns a specification into a plan and tasks</span></a></li>
+        <li><a href="https://gemini.google.com/"><strong>Gemini</strong><span>Drew the plant on this page</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Languages and build</h3>
+      <ul>
+        <li><a href="https://openjdk.org/"><strong>Java 21</strong><span>Hosts the transformation engine</span></a></li>
+        <li><a href="https://www.python.org/"><strong><img src="logos/python.svg" alt="Python" loading="lazy"></strong><span>Connects the steps and runs the tests</span></a></li>
+        <li><a href="https://maven.apache.org/"><strong><img src="logos/maven.svg" alt="Apache Maven" loading="lazy"></strong><span>Builds the Java part</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Names and logos belong to their owners, who do not endorse this project. Eclipse, Eclipse
+  Epsilon and EMF are trademarks of Eclipse Foundation AISBL.</p>
 </section>
 
 <section class="example wrap" aria-labelledby="example-title">
@@ -126,7 +168,16 @@
 </section>
 
 <section id="built" class="built wrap" aria-labelledby="built-title">
-  <h2 id="built-title">A 2016 paper, rebuilt by AI agents under human direction</h2>
+  <h2 id="built-title">AI-assisted model&#8209;driven engineering (MDE)</h2>
+  <p class="lead">In MDE, models and transformations are the working material, as source code is in
+  programming. An AI agent can write and change them, while the engineer decides and checks.</p>
+  <dl>
+    <div><dt>Build from scratch</dt><dd>The agents started AML2PMIF from the mapping described in a 2016
+    paper.</dd></div>
+    <div><dt>Extend</dt><dd>They then added one rule, or one group of input checks, per task.</dd></div>
+    <div><dt>Correct</dt><dd>After each task the tests ran and a code review looked for errors, before the
+    change was committed.</dd></div>
+  </dl>
   <div class="two">
     <div>
       <h3>What Luca Berardinelli did</h3>
