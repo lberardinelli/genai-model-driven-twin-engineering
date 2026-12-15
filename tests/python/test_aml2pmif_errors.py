@@ -180,6 +180,150 @@ def test_e11_link_side_unknown_interface(runner_jar, tmp_path, side):
     assert "unknown interface ID 'Nowhere.FlowIn'" in error.message
 
 
+def _attribute(element, name: str):
+    """The direct child Attribute of `element` named `name` (exactly one)."""
+    found = [a for a in element.findall(_q("Attribute")) if a.get("Name") == name]
+    assert len(found) == 1, f"{element.get('Name')} has {len(found)} attributes named {name}"
+    return found[0]
+
+
+def _set_value(element, name: str, value: str) -> None:
+    _attribute(element, name).find(_q("Value")).text = value
+
+
+def _link(root, name: str):
+    """The internal link named `name` (exactly one)."""
+    found = [l for l in root.iter(_q("InternalLink")) if l.get("Name") == name]
+    assert len(found) == 1, f"the PPU has {len(found)} links named {name}"
+    return found[0]
+
+
+def _remove(element) -> None:
+    element.getparent().remove(element)
+
+
+#: E7 targets: a product with `ArrivalRate` and a process step with `ServiceTime` (A-11).
+NUMERIC_ATTRIBUTES = [("MT", "ArrivalRate"), ("MT_S2", "ServiceTime")]
+
+
+@pytest.mark.parametrize(("element", "attribute"), NUMERIC_ATTRIBUTES)
+def test_e7_attribute_missing(runner_jar, tmp_path, element, attribute):
+    plant = mutate_plant(tmp_path, lambda root: _remove(_attribute(_element(root, element), attribute)))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert f"'{element}'" in error.message
+    assert f"'{attribute}'" in error.message
+    assert "missing" in error.message
+
+
+@pytest.mark.parametrize("empty", [False, True])
+@pytest.mark.parametrize(("element", "attribute"), NUMERIC_ATTRIBUTES)
+def test_e7_attribute_without_value(runner_jar, tmp_path, element, attribute, empty):
+    # No `Value` child, or an empty `<Value></Value>` (EMF loads both as an unset value).
+    def edit(root):
+        value = _attribute(_element(root, element), attribute).find(_q("Value"))
+        if empty:
+            value.text = ""
+        else:
+            _remove(value)
+
+    plant = mutate_plant(tmp_path, edit)
+    error = _transform_fails(plant, tmp_path / "out")
+    assert f"'{element}'" in error.message
+    assert f"'{attribute}'" in error.message
+    assert "missing" in error.message
+
+
+@pytest.mark.parametrize("value", ["abc", "  ", "NaN", "Infinity", "1d", "0x10"])
+@pytest.mark.parametrize(("element", "attribute"), NUMERIC_ATTRIBUTES)
+def test_e7_attribute_non_numeric(runner_jar, tmp_path, element, attribute, value):
+    plant = mutate_plant(tmp_path, lambda root: _set_value(_element(root, element), attribute, value))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert f"'{element}'" in error.message
+    assert f"'{attribute}'" in error.message
+    assert "not a number" in error.message
+
+
+@pytest.mark.parametrize("value", ["0", "0.0", "-0.5"])
+@pytest.mark.parametrize(("element", "attribute"), NUMERIC_ATTRIBUTES)
+def test_e7_attribute_not_positive(runner_jar, tmp_path, element, attribute, value):
+    plant = mutate_plant(tmp_path, lambda root: _set_value(_element(root, element), attribute, value))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert f"'{element}'" in error.message
+    assert f"'{attribute}'" in error.message
+    assert "> 0" in error.message
+    assert f"'{value}'" in error.message
+
+
+@pytest.mark.parametrize(("element", "attribute"), NUMERIC_ATTRIBUTES)
+def test_e7_attribute_out_of_range(runner_jar, tmp_path, element, attribute):
+    # Well-formed but beyond the double range: it would parse to Infinity.
+    plant = mutate_plant(tmp_path, lambda root: _set_value(_element(root, element), attribute, "1e999"))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert f"'{element}'" in error.message
+    assert f"'{attribute}'" in error.message
+    assert "out of range" in error.message
+    assert "'1e999'" in error.message
+
+
+def test_e8_product_without_process(runner_jar, tmp_path):
+    plant = mutate_plant(tmp_path, lambda root: _remove(_link(root, "MT-MT_Process")))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert "'MT'" in error.message
+    assert "no linked process" in error.message
+
+
+def test_e8_process_without_steps(runner_jar, tmp_path):
+    def edit(root):
+        process = _element(root, "MT_Process")
+        for step in process.findall(_q("InternalElement")):
+            _remove(step)
+        for link in [l for l in root.iter(_q("InternalLink")) if l.get("Name").startswith("MT_S")]:
+            _remove(link)  # their step interfaces are gone (E11 otherwise)
+
+    error = _transform_fails(mutate_plant(tmp_path, edit), tmp_path / "out")
+    assert "'MT'" in error.message
+    assert "'MT_Process'" in error.message
+    assert "no steps" in error.message
+
+
+def test_e9_step_linked_to_no_element(runner_jar, tmp_path):
+    plant = mutate_plant(tmp_path, lambda root: _remove(_link(root, "MT_S3-Stamp")))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert "'MT_S3'" in error.message
+    assert "linked to no element" in error.message
+
+
+def test_e9_step_linked_to_non_server(runner_jar, tmp_path):
+    # MT_S3 linked to the product MT instead of the resource Stamp.
+    plant = mutate_plant(tmp_path, lambda root: _link(root, "MT_S3-Stamp").set("RefPartnerSideB", "MT.Process"))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert "'MT_S3'" in error.message
+    assert "'MT'" in error.message
+    assert "not a Server" in error.message
+
+
+def test_e10_consecutive_steps_without_connector(runner_jar, tmp_path):
+    # MT_S2 (Crane) -> MT_S3 (Stamp) loses its connector.
+    plant = mutate_plant(tmp_path, lambda root: _remove(_link(root, "Crane->Stamp")))
+    error = _transform_fails(plant, tmp_path / "out")
+    assert "workload 'MT'" in error.message
+    assert "'Crane'" in error.message
+    assert "'Stamp'" in error.message
+    assert "no connector" in error.message
+
+
+def test_e10_connector_in_wrong_direction(runner_jar, tmp_path):
+    # Connectors are directed A -> B (A-3): Stamp->Crane does not serve Crane -> Stamp.
+    def edit(root):
+        link = _link(root, "Crane->Stamp")
+        link.set("RefPartnerSideA", "Stamp.FlowOut")
+        link.set("RefPartnerSideB", "Crane.FlowIn")
+
+    error = _transform_fails(mutate_plant(tmp_path, edit), tmp_path / "out")
+    assert "workload 'MT'" in error.message
+    assert "from server 'Crane' to server 'Stamp'" in error.message
+
+
 def test_unmodified_copy_transforms(runner_jar, tmp_path):
     # Guard for the helper: a copy without edits passes the checks and writes pmif.xmi.
     plant = mutate_plant(tmp_path, lambda root: None)

@@ -14,6 +14,85 @@ operation checkPlant() {
   checkRolePresent("OpenWorkload");
   checkLinkSides();
   checkUniqueNames();
+  checkNumericAttributes();
+  checkProcesses();
+  checkStepResources();
+  checkConnectors();
+}
+
+// E7, A-11, data-model.md §2 Validation rules (`OpenWorkload.arrivalParameters` > 0,
+// `ServiceRequest.serviceTime` > 0), US1 scenario 5: every product has an `ArrivalRate` and
+// every process step a `ServiceTime` that is a decimal number > 0. The message names the element
+// and the attribute.
+operation checkNumericAttributes() {
+  for (e in plantElements().select(x | x.hasRole("OpenWorkload"))) { checkPositive(e, "ArrivalRate"); }
+  for (e in plantElements().select(x | x.hasRole("ServiceRequest"))) { checkPositive(e, "ServiceTime"); }
+}
+
+// E7, A-11: the attribute `name` of `e` exists, has a value, is a decimal number (xs:double
+// lexical form without the special values INF/NaN) and is > 0.
+operation checkPositive(e : CAEX!InternalElement, name : String) {
+  var a = e.attribute.selectOne(x | x.name == name);
+  if (not a.isDefined()) { throw "element '" + e.name + "': attribute '" + name + "' is missing"; }
+  if (not a.value.isDefined()) { throw "element '" + e.name + "': attribute '" + name + "' is missing its value"; }
+  var text = a.value.trim();
+  // A character class instead of `\.`: no escape sequences needed in the EOL string literal.
+  if (not text.matches("[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?")) {
+    throw "element '" + e.name + "': attribute '" + name + "' is not a number: '" + a.value + "'";
+  }
+  var number = text.asDouble();
+  // A literal beyond the double range (e.g. 1e999) parses to Infinity, which no PMIF rate or time
+  // may carry.
+  if (number.isInfinite()) {
+    throw "element '" + e.name + "': attribute '" + name + "' is out of range: '" + a.value + "'";
+  }
+  if (not (number > 0)) {
+    throw "element '" + e.name + "': attribute '" + name + "' must be > 0, found '" + a.value + "'";
+  }
+}
+
+// E8, §IV-A Product -> Workload, A-2: every product is linked to a process, and that process has
+// at least one step. The message names the product (and the process).
+operation checkProcesses() {
+  for (product in plantElements().select(x | x.hasRole("OpenWorkload"))) {
+    var process = product.processOf();
+    if (not process.isDefined()) { throw "workload '" + product.name + "' has no linked process"; }
+    if (process.steps().isEmpty()) {
+      throw "workload '" + product.name + "': process '" + process.name + "' has no steps";
+    }
+  }
+}
+
+// E9, §IV-A Resource -> Server, A-2: every process step is linked to an element with PMIF role
+// `Server` (the resource it runs on). The message names the step.
+operation checkStepResources() {
+  for (step in plantElements().select(x | x.hasRole("ServiceRequest"))) {
+    if (not step.resourceOf().isDefined()) {
+      var others = step.linked();
+      if (others.isEmpty()) { throw "process step '" + step.name + "' is linked to no element"; }
+      throw "process step '" + step.name + "' is linked to '" + others.first().name + "', which is not a Server";
+    }
+  }
+}
+
+// E10, §III-B, A-3, FR-010: two consecutive steps of a workload's process run on servers joined
+// by a connector from the first to the second (direction side A -> side B), so that every
+// transit of the PMIF model has an arc. The message names the workload and both servers.
+operation checkConnectors() {
+  for (product in plantElements().select(x | x.hasRole("OpenWorkload"))) {
+    var steps = product.processOf().steps();
+    // `0..n` with n < 0 counts down in EOL: a one-step process has no pair to check.
+    if (steps.size() > 1) {
+      for (i in Sequence{0..steps.size() - 2}) {
+        var first = steps.at(i).resourceOf();
+        var second = steps.at(i + 1).resourceOf();
+        if (not CAEX!InternalLink.all.exists(l | owner(l.refPartnerSideA) == first and owner(l.refPartnerSideB) == second)) {
+          throw "workload '" + product.name + "': no connector from server '" + first.name + "' to server '"
+            + second.name + "' between consecutive steps '" + steps.at(i).name + "' and '" + steps.at(i + 1).name + "'";
+        }
+      }
+    }
+  }
 }
 
 // E5, A-7, A-1: the PMIF roles a plant element may carry are `Server`, `OpenWorkload`, `Process`
