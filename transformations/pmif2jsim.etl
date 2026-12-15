@@ -194,7 +194,7 @@ operation valueParameter(classPath : String, name : String, text) {
   return p;
 }
 
-// R-5: a per-class `array="true"` parameter appended to `owner`; filled by `addClass`.
+// FR-013, R-5: a per-class `array="true"` parameter appended to `owner`; filled by `addClass`.
 operation arrayParameter(owner, classPath : String, name : String) {
   var p = parameter(classPath, name);
   p.a_array = "true";
@@ -202,7 +202,7 @@ operation arrayParameter(owner, classPath : String, name : String) {
   return p;
 }
 
-// R-5: appends the `refClass` of workload `w` and its `subParameter` to an array parameter.
+// FR-013, R-5: appends the `refClass` of workload `w` and its `subParameter` to an array parameter.
 operation addClass(p, w, entry) {
   var r = new JSIM!t_refClass;
   r.text = w.name;

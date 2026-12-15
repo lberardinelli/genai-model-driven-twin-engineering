@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Every mapping rule and helper of AML2PMIF cites its source (SC-005, FR-011, Principle I).
+"""Every mapping rule and helper of the chain's transformations cites its source (SC-005, FR-011,
+Principle I): AML2PMIF, its plant checks, PMIF2JSIM and RESULTS2TABLE.
 
 Each top-level `rule`, `operation`, `pre` and `post` of the transformation files is immediately
 preceded by a `//` comment block (annotation lines such as `@lazy` may sit in between) that
@@ -14,7 +15,7 @@ import pytest
 
 from aml2pmif import paths
 
-FILES = ["aml2pmif.etl", "aml2pmif-checks.eol"]
+FILES = ["aml2pmif.etl", "aml2pmif-checks.eol", "pmif2jsim.etl", "results2table.etl"]
 
 DECLARATION = re.compile(r"^(?:rule|operation|pre|post)\b")
 CITATION = re.compile(r"§|\bA-\d+\b|\bFR-\d+\b")
@@ -60,6 +61,15 @@ def test_the_scan_finds_the_known_declarations():
     eol = [line for _, line, _ in _declarations(paths.TRANSFORMATIONS / "aml2pmif-checks.eol")]
     assert any(line.startswith("operation checkPlant()") for line in eol)
     assert any(line.startswith("operation warnPprOnly()") for line in eol)
+    jsim = [line for _, line, _ in _declarations(paths.TRANSFORMATIONS / "pmif2jsim.etl")]
+    for expected in ("pre {", "post {", "rule QNM2Sim", "rule OpenWorkload2UserClass",
+                     "rule Source2Node", "rule Server2Node", "rule Sink2Node", "rule Arc2Connection"):
+        assert expected in jsim, expected
+    assert any(line.startswith("operation addClass(") for line in jsim)
+    table = [line for _, line, _ in _declarations(paths.TRANSFORMATIONS / "results2table.etl")]
+    for expected in ("pre {", "rule QNM2Table", "rule Server2Row"):
+        assert expected in table, expected
+    assert any(line.startswith("operation meanValue(") for line in table)
 
 
 def test_an_uncited_declaration_is_reported(tmp_path):
