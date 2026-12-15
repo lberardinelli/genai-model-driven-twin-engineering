@@ -103,6 +103,25 @@ def read_results(
     return results
 
 
+def jmt_command(out_dir: Path | str, seed: str) -> list[str]:
+    """The JMT command line run with cwd = `out_dir` (research R-4; logged in `run.log`)."""
+    out = Path(out_dir).resolve()
+    return [
+        JAVA,
+        "-Djava.awt.headless=true",
+        f"-Djava.io.tmpdir={out / paths.JMT_DIR / 'tmp'}",
+        f"-Duser.home={out / paths.JMT_DIR / 'home'}",
+        "-cp",
+        # Absolute: JMT runs with cwd = `out_dir`, so a relative `$AML2PMIF_JMT_JAR` would miss.
+        str(paths.jmt_jar().resolve()),
+        "jmt.commandline.Jmt",
+        "sim",
+        paths.JSIM,
+        "-seed",
+        seed,
+    ]
+
+
 def simulate(
     jsim_path: Path | str, out_dir: Path | str, timeout: float = TIMEOUT_SECONDS
 ) -> dict[tuple[str, str], MeasureResult]:
@@ -137,19 +156,7 @@ def simulate(
 
     seed = read_seed(model)
     requested = requested_measures(model)
-    command = [
-        JAVA,
-        "-Djava.awt.headless=true",
-        f"-Djava.io.tmpdir={tmp}",
-        f"-Duser.home={home}",
-        "-cp",
-        str(jar),
-        "jmt.commandline.Jmt",
-        "sim",
-        paths.JSIM,
-        "-seed",
-        seed,
-    ]
+    command = jmt_command(out, seed)
     with stdout_log.open("wb") as stdout, stderr_log.open("wb") as stderr:
         try:
             completed = subprocess.run(
