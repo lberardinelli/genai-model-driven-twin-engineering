@@ -46,7 +46,7 @@ implementation.
 working, tested software with AI agents, under human direction and with every step on record.
 
 - **Human (Luca Berardinelli):** the paper and its domain knowledge; the method (GitHub Spec Kit
-  for the specification, speckit-loop, his own task runner, for the implementation, one fresh
+  for the specification; the loop, a private script, for the implementation, one fresh
   sandboxed session per task); the decisions that bound the agents: stack, inputs, sandbox,
   acceptance oracle, constitution amendments; supervision between runs and a continuous,
   AI-assisted review, both recorded in the history.
@@ -160,7 +160,7 @@ scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
    specify, plan, tasks. The exact prompt of each is in [`docs/prompts/`](docs/prompts/), committed
    with what the session wrote. The specify session took the domain rules from the paper; the
    prompts fix the stack, the inputs and the acceptance test.
-3. **Implementation.** speckit-loop, the maintainers' private task runner (version in
+3. **Implementation.** The loop, a private script (version in
    [`tools/speckit-loop.version`](tools/speckit-loop.version)), ran the 33 tasks of
    [`tasks.md`](specs/001-aml-pmif-jmt-chain/tasks.md) in order, each in a fresh sandboxed
    session: implement the task, run `scripts/check.sh`, review the change with `/code-review`, run
@@ -182,7 +182,7 @@ After the last task, the reviewer's own changes, made with Claude Code outside S
 | Commit | What |
 |---|---|
 | `95ac841` | `scripts/fetch_inputs.sh` fetches and checks the inputs; `inputs/Table.ecore` committed so that a fresh clone builds. |
-| `a7dbe40` | speckit-loop pinned in `tools/speckit-loop.version`; `scripts/dev/rebuild.sh`. |
+| `a7dbe40` | The version of the loop pinned in `tools/speckit-loop.version`; `scripts/dev/rebuild.sh`. |
 | `c647e0f` | README and documentation, with draw.io figures generated from YAML models. |
 | `65d9cf7` | PPU figures drawn from the models, the paper's DOI, `examples/ppu.pmif.xmi` committed. |
 | `ca9078e` | Component view redrawn with ports and interfaces, and the code behind each interface. |
