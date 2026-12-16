@@ -1,5 +1,7 @@
 # Model-driven digital twin engineering, assisted by GenAI
 
+[![DOI 10.5281/zenodo.25284730](https://zenodo.org/badge/DOI/10.5281/zenodo.25284730.svg)](https://doi.org/10.5281/zenodo.25284730)
+
 An incremental use case that combines model-driven engineering (MDE), digital twins (DT) and
 generative AI (GenAI).
 
