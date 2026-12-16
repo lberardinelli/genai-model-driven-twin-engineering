@@ -203,7 +203,8 @@ Python tests, the acceptance test among them), run again outside the sandbox aft
 ## Licences
 
 The code of this repository is under the Apache License 2.0 ([`LICENSE`](LICENSE)).
-Attribution notices: [`NOTICE`](NOTICE). To cite this repository: [`CITATION.cff`](CITATION.cff).
+Attribution notices: [`NOTICE`](NOTICE). To cite this repository:
+[`CITATION.cff`](CITATION.cff), DOI [10.5281/zenodo.25284730](https://doi.org/10.5281/zenodo.25284730) (all versions, archived on Zenodo).
 
 Third-party notices:
 

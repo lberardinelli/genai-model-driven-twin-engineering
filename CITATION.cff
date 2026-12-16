@@ -9,6 +9,7 @@ authors:
 repository-code: "https://github.com/lberardinelli/genai-model-driven-twin-engineering"
 license: Apache-2.0
 version: 1.0.0
+doi: "10.5281/zenodo.25284730" # all versions
 date-released: "2026-12-16"
 abstract: >-
   An incremental use case that combines model-driven engineering, digital twins and generative
