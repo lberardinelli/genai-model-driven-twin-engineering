@@ -26,6 +26,7 @@ import figures  # noqa: E402  (scripts/figures.py reads the two models)
 
 REPO_ROOT = figures.REPO_ROOT
 SITE = REPO_ROOT / "site"
+PAGES = ("index.html", "how-it-was-built.html")  # what the tool does, how AI agents built it
 TASKS = REPO_ROOT / "specs" / "001-aml-pmif-jmt-chain" / "tasks.md"
 STATION = "Crane"  # the station the page follows
 WORKLOAD = "PWT"  # the product of the service request in the excerpt
@@ -109,12 +110,14 @@ def build(output: Path) -> None:
                           "steps": [[s.resource, float(s.service_time)] for s in p.steps]}
                          for p in plant.products]}),
     }
-    page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda match: fields[match[1]],
-                  (SITE / "index.html").read_text(encoding="utf-8"))
     shutil.rmtree(output, ignore_errors=True)
     shutil.copytree(SITE, output)
-    (output / "index.html").write_text(page, encoding="utf-8", newline="\n")
-    shutil.copy(REPO_ROOT / "docs" / "media" / "demo.mp4", output)
+    for name in PAGES:
+        page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda match: fields[match[1]],
+                      (SITE / name).read_text(encoding="utf-8"))
+        (output / name).write_text(page, encoding="utf-8", newline="\n")
+    for video in ("demo.mp4", "how-it-was-built.mp4"):
+        shutil.copy(REPO_ROOT / "docs" / "media" / video, output)
 
 
 if __name__ == "__main__":

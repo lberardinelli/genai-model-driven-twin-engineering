@@ -25,12 +25,11 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar wrap">
   <a class="name" href="#main">MDE, DT and GenAI</a>
-  <nav aria-label="Page">
-    <a class="wide" href="#chain">How it works</a>
-    <a class="wide" href="#wall">Technologies</a>
-    <a class="wide" href="#built">GenAI assistance</a>
-    <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub</a>
+  <nav class="views" aria-label="Pages">
+    <a href="index.html" aria-current="page">Explore the plant</a>
+    <a href="how-it-was-built.html">How AI agents built it</a>
   </nav>
+  <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
 </header>
 
 <main id="main">
@@ -201,26 +200,13 @@
 </section>
 
 <section id="built" class="built wrap" aria-labelledby="built-title">
-  <h2 id="built-title">GenAI-assisted model&#8209;driven engineering (MDE)</h2>
-  <p class="lead">In MDE, models and transformations are the working material, as source code is in
-  programming. An AI agent can write and change them, while the engineer decides and checks. Once built,
-  the chain runs on models alone, without AI.</p>
-  <dl>
-    <div><dt>Build from scratch</dt><dd>The agents started AML2PMIF from the mapping described in a 2016
-    paper.</dd></div>
-    <div><dt>Extend</dt><dd>They then added one rule, or one group of input checks, per task.</dd></div>
-    <div><dt>Correct</dt><dd>After each task the tests ran and a code review looked for errors, before the
-    change was committed.</dd></div>
-  </dl>
   <div class="two">
     <div>
-      <h3>What Luca Berardinelli did</h3>
-      <p>Co-authored the paper. Chose the method, the tools and the test the result must pass.
-      Supervised the agents between runs, and keeps reviewing their work with AI assistance.</p>
-      <h3>What the AI agents did</h3>
-      <p>Claude Code sessions wrote the specification, the plan, the code and the tests from the paper:
-      {{TASKS}} tasks, each in a fresh session, with a history you can read.</p>
-      <p><a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering#how-this-repository-was-built">Read how it was built, step by step</a></p>
+      <h2 id="built-title">GenAI-assisted model&#8209;driven engineering (MDE)</h2>
+      <p class="lead">In MDE, models and transformations are the working material, as source code is in
+      programming. Here AI agents wrote them from a 2016 paper, while the engineer decided and checked.
+      Once built, the chain runs on models alone, without AI.</p>
+      <p><a class="button quiet" href="how-it-was-built.html">How AI agents built it</a></p>
     </div>
     <div>
       <h3>How the result is checked</h3>
@@ -254,6 +240,12 @@ scripts/run.sh examples/ppu.aml out/ppu</code></pre>
       <p class="note">93 seconds, no sound.</p>
     </div>
   </div>
+</section>
+
+<section class="next wrap" aria-labelledby="next-title">
+  <h2 id="next-title">How AI agents built this tool</h2>
+  <p class="lead">One engineer, AI agents and a simple loop turned a research paper into this software.</p>
+  <p><a class="button" href="how-it-was-built.html">Watch the 52-second video</a></p>
 </section>
 </main>
 

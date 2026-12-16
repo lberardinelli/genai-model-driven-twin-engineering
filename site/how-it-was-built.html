@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Template: scripts/build_site.py fills the double-brace fields. The second view of index.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AI agents built the tool</title>
+<meta name="description" content="One engineer, AI agents and a simple loop turn a research paper into working software, one small task at a time.">
+<meta name="theme-color" content="#edf3fa">
+<link rel="canonical" href="https://lberardinelli.github.io/genai-model-driven-twin-engineering/how-it-was-built.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/how-it-was-built.html">
+<meta property="og:title" content="How AI agents built the tool">
+<meta property="og:description" content="One engineer, AI agents and a simple loop turn a research paper into working software, one small task at a time.">
+<meta property="og:image" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/how-it-was-built-poster.png">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="day">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar wrap">
+  <a class="name" href="index.html">MDE, DT and GenAI</a>
+  <nav class="views" aria-label="Pages">
+    <a href="index.html">Explore the plant</a>
+    <a href="how-it-was-built.html" aria-current="page">How AI agents built it</a>
+  </nav>
+  <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="main">
+<section class="story wrap" aria-labelledby="title">
+  <div class="intro">
+    <h1 id="title">How AI agents built the tool</h1>
+    <p class="question">One engineer, AI agents and a simple loop turn a research paper into working software</p>
+  </div>
+  <div>
+    <video controls preload="none" poster="how-it-was-built-poster.png" width="1920" height="1080" aria-label="Silent video with text in English: how AI agents built the tool. The same story is told in the text of this page.">
+      <source src="how-it-was-built.mp4" type="video/mp4">
+    </video>
+    <p class="note">52 seconds, no sound. Plant drawn with Gemini.</p>
+  </div>
+</section>
+
+<section class="roles wrap" aria-labelledby="roles-title">
+  <h2 id="roles-title">The engineer decides, the agents write</h2>
+  <div class="two">
+    <div class="people">
+      <h3>The engineer</h3>
+      <ul>
+        <li>Chooses the method and the limits</li>
+        <li>Sets the goal and the final test</li>
+        <li>Corrects the course when work stops, with AI help</li>
+        <li>Reviews the finished tool, with AI help</li>
+      </ul>
+    </div>
+    <div class="agents">
+      <h3>The AI agents</h3>
+      <ul>
+        <li>Write the specification, the plan and the tasks</li>
+        <li>Write the tests and the code, one task at a time</li>
+        <li>Review each change and fix real problems</li>
+      </ul>
+      <p class="note">Claude Code sessions with Claude Opus 5.5. One session writes, another one reviews.</p>
+    </div>
+  </div>
+</section>
+
+<section id="spec" class="chain" aria-labelledby="spec-title">
+  <div class="wrap">
+    <h2 id="spec-title">Spec-driven development: from paper to {{TASKS}} tasks</h2>
+    <p class="lead">No code yet: first the agents write down what to build, and how. Each document has one
+    fresh agent, which reads what the previous ones wrote.</p>
+    <ol class="line">
+      <li><h3>Paper</h3><p>The source: <a href="https://doi.org/10.1109/INDIN.2016.7819190">the mapping from a
+        plant to a queueing network</a>, published in 2016.</p></li>
+      <li><h3>Rules</h3><p>What always holds. <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/.specify/memory/constitution.md">7 principles</a>;
+        one of them: write the test before the code.</p></li>
+      <li><h3>Specification</h3><p>What to build: <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/specs/001-aml-pmif-jmt-chain/spec.md">from a plant
+        model to the load of each station</a>.</p></li>
+      <li><h3>Plan</h3><p>How to build it: <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/specs/001-aml-pmif-jmt-chain/plan.md">languages, tools and
+        files</a>.</p></li>
+      <li><h3>Tasks</h3><p>In which steps: <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/specs/001-aml-pmif-jmt-chain/tasks.md">{{TASKS}} tasks</a>,
+        each small enough for one fresh agent.</p></li>
+    </ol>
+    <p class="aside">The agents follow the skills of <a href="https://github.com/github/spec-kit">GitHub Spec Kit</a>:
+    text files with instructions for one kind of work.
+    <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/prompts/README.md">Read the exact prompts</a></p>
+  </div>
+</section>
+
+<section id="loop" class="built wrap" aria-labelledby="loop-title">
+  <h2 id="loop-title">The loop: one task at a time</h2>
+  <p class="lead">A small program passes the work to the agents and checks it. It writes no code itself.</p>
+  <ol class="turn">
+    <li>The loop takes the next open task.</li>
+    <li class="agent">A new agent writes the test, then the code.</li>
+    <li>All the tests run.</li>
+    <li class="agent">Another agent reviews the change and fixes real problems.</li>
+    <li>All the tests run again.</li>
+    <li>The task is saved, and the next one starts with a new agent.</li>
+  </ol>
+  <h3 class="stop">When the loop stops, a person steps in</h3>
+  <p>If a task is not done or a test fails, nothing is saved and the loop waits. It stopped twice.</p>
+  <details>
+    <summary>The stop at task 9</summary>
+    <p>An agent started the build program directly. The sandbox, a closed space with limited network access,
+    blocked it, and the loop stopped. The engineer, with AI help, added
+    <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/CLAUDE.md">a short note to the project instructions</a>: run Maven, the build program, only
+    through <code>scripts/check.sh</code>. Task 9 ran again, and it was done.</p>
+    <p>The correction is in the instructions, not in a chat: every new agent reads it before it starts.</p>
+  </details>
+  <details>
+    <summary>The stop after task 4</summary>
+    <p>An agent had saved its task by itself, so the loop found nothing to save. The loop was changed to accept
+    this, and to ask the agents not to save.</p>
+  </details>
+</section>
+
+<section class="chain" aria-labelledby="check-title">
+  <div class="wrap built">
+    <h2 id="check-title">Every step can be checked</h2>
+    <dl>
+      <div><dt>{{TASKS}} of {{TASKS}} tasks done</dt><dd>One at a time, each by a new agent.
+        <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/commits/main">Read the history</a></dd></div>
+      <div><dt>The whole chain is tested</dt><dd>The simulated load of every station must be within 5% of the
+        formula, and it is. <a href="index.html#built">See the numbers</a></dd></div>
+      <div><dt>The review goes on</dt><dd>The engineer keeps reviewing the tool, with AI help, and records every
+        correction. <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering#how-this-repository-was-built">Read it step by step</a></dd></div>
+    </dl>
+    <p><a class="button" href="index.html">Explore the plant</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="two">
+    <div>
+      <h2>Reference</h2>
+      <p>Berardinelli, L., Maetzler, E., Mayerhofer, T., &amp; Wimmer, M. (2016). Integrating performance modeling in industrial automation through AutomationML and PMIF. In <cite>2016 IEEE 14th International Conference on Industrial Informatics (INDIN)</cite> (pp. 383–388). IEEE. <a href="https://doi.org/10.1109/INDIN.2016.7819190">https://doi.org/10.1109/INDIN.2016.7819190</a></p>
+      <p>Product names belong to their owners, who do not endorse this project.</p>
+    </div>
+    <div>
+      <h2>Contact and legal notice</h2>
+      <p>Luca Berardinelli, PhD in Computer Science<br>
+      Vienna, Austria<br>
+      <a href="https://www.linkedin.com/in/lucaberardinelli/">LinkedIn</a>, <a href="https://github.com/lberardinelli">GitHub</a>, <a href="https://orcid.org/0000-0003-2416-2867">ORCID</a></p>
+      <p>This page presents an open-source project. It sets no cookies and loads nothing from
+      other sites. GitHub hosts it and logs visitors’ IP addresses for security.</p>
+      <p>Code under Apache-2.0. Fonts Saira and B612 under the SIL Open Font License.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

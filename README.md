@@ -153,6 +153,9 @@ scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
 
 ## How this repository was built
 
+The same story in a [short video](docs/media/how-it-was-built.mp4) (52 s, silent, with text in English) and
+on the [second view of the project page](https://lberardinelli.github.io/genai-model-driven-twin-engineering/how-it-was-built.html).
+
 1. **Scaffold.** `specify init --integration claude` (GitHub Spec Kit v1.5.0), a Claude Code sandbox
    configuration ([`.claude/settings.json`](.claude/settings.json): no access to other folders,
    network only to Maven Central and PyPI), and the list of inputs.
@@ -194,7 +197,7 @@ After the last task, the reviewer's own changes, made with Claude Code outside S
 **Under continuous review.** The repository is under continuous, AI-assisted review by Luca
 Berardinelli: he inspects the specification, the code, the tests and the history together with
 Claude Code sessions, and every change that comes out of the review is a commit of its own. The
-review is not finished. The checks that passed so far are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 250
+review is not finished. The checks that passed so far are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 251
 Python tests, the acceptance test among them), run again outside the sandbox after the last task.
 
 ## Licences
