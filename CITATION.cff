@@ -9,7 +9,7 @@ authors:
 repository-code: "https://github.com/lberardinelli/genai-model-driven-twin-engineering"
 license: Apache-2.0
 version: 1.0.0
-date-released: "2026-12-15"
+date-released: "2026-12-16"
 abstract: >-
   An incremental use case that combines model-driven engineering, digital twins and generative
   AI. First release, early performance analysis in the design phase: the AML2PMIF
