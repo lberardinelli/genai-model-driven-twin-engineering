@@ -1,21 +1,23 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "aml2pmif: from AutomationML plant models to performance results, built with AI agents"
+title: "Model-driven digital twin engineering, assisted by GenAI"
 type: software
 authors:
   - family-names: Berardinelli
     given-names: Luca
     orcid: "https://orcid.org/0000-0003-2416-2867"
-repository-code: "https://github.com/lberardinelli/aml2pmif"
+repository-code: "https://github.com/lberardinelli/genai-model-driven-twin-engineering"
 license: Apache-2.0
 version: 1.0.0
 date-released: "2026-12-15"
 abstract: >-
-  A use case of model-driven digital twin engineering in the design phase: the AML2PMIF
+  An incremental use case that combines model-driven engineering, digital twins and generative
+  AI. First release, early performance analysis in the design phase: the AML2PMIF
   model-to-model transformation derives a performance analysis model (a queueing network in
   PMIF) from the system design model of a production plant (AutomationML), and JMT simulates
-  it. A from-zero implementation of a 2016 research result, specified with GitHub Spec Kit and implemented by Claude Code sessions under the direction and
-  continuous review of its author, as an example of Applied-AI engineering.
+  it. A from-zero implementation of a 2016 research result, specified with GitHub Spec Kit and
+  implemented by Claude Code sessions under the direction and continuous review of its author, as
+  an example of applied generative AI.
 keywords:
   - AutomationML
   - CAEX
@@ -26,6 +28,7 @@ keywords:
   - digital twin engineering
   - model transformation
   - applied AI engineering
+  - generative AI
   - AI agents
   - spec-driven development
 references:

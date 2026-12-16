@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Publishes the project page, https://lberardinelli.github.io/aml2pmif/, on every push to main.
+# Publishes the project page, https://lberardinelli.github.io/genai-model-driven-twin-engineering/, on every push to main.
 name: Project page
 
 on:

@@ -5,15 +5,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>aml2pmif: model-driven digital twin engineering, assisted by AI</title>
-<meta name="description" content="Which station limits your plant, before you build it? A design model becomes a performance model that answers, through a model transformation written by AI agents.">
+<title>Model-driven digital twin engineering, assisted by GenAI</title>
+<meta name="description" content="An incremental use case that combines model-driven engineering (MDE), digital twins (DT) and generative AI (GenAI). First question: which station limits your plant, before you build it?">
 <meta name="theme-color" content="#0b1b38">
-<link rel="canonical" href="https://lberardinelli.github.io/aml2pmif/">
+<link rel="canonical" href="https://lberardinelli.github.io/genai-model-driven-twin-engineering/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://lberardinelli.github.io/aml2pmif/">
-<meta property="og:title" content="Model-driven digital twin engineering, assisted by AI">
-<meta property="og:description" content="Which station limits your plant, before you build it? Try the example: make the bottleneck twice as fast and see what the plant gains.">
-<meta property="og:image" content="https://lberardinelli.github.io/aml2pmif/social-preview.png">
+<meta property="og:url" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/">
+<meta property="og:title" content="Model-driven digital twin engineering, assisted by GenAI">
+<meta property="og:description" content="Change the plant yourself: double the crane speed and see which station limits the plant, in your browser.">
+<meta property="og:image" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,22 +24,22 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar wrap">
-  <a class="name" href="#main">aml2pmif</a>
+  <a class="name" href="#main">MDE, DT and GenAI</a>
   <nav aria-label="Page">
     <a class="wide" href="#chain">How it works</a>
     <a class="wide" href="#wall">Technologies</a>
-    <a class="wide" href="#built">AI assistance</a>
-    <a class="button quiet" href="https://github.com/lberardinelli/aml2pmif">Code on GitHub</a>
+    <a class="wide" href="#built">GenAI assistance</a>
+    <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub</a>
   </nav>
 </header>
 
 <main id="main">
 <section class="hero wrap" aria-labelledby="title">
   <div class="intro">
-    <h1 id="title">Model-driven digital twin engineering, assisted by AI</h1>
-    <p class="question">Which station limits your plant, before you build it?</p>
-    <p>AI agents can build a model transformation from scratch, extend it or correct it. Here they built
-    one from a research paper, with its tests. Once built, the chain runs on models alone, without AI.</p>
+    <h1 id="title">Model-driven digital twin engineering, assisted by GenAI</h1>
+    <p class="question">An incremental use case that combines model-driven engineering (MDE), digital twins (DT) and generative AI (GenAI)</p>
+    <p>The first release answers one question: which station limits your plant, before you build it?
+    Change the plant yourself: double the crane speed and see.</p>
   </div>
 
   <div class="answer">
@@ -65,8 +65,9 @@
   <div class="sr"><table id="numbers"><caption>Share of time each station is busy</caption>
     <thead><tr><th scope="col">Station</th><th scope="col">Busy</th></tr></thead><tbody></tbody></table></div>
 
-  <p class="note">The tanks follow a small queueing simulation in your browser, and the percentages come
-  from the formula the repository checks its results against. The repository itself simulates with JMT.
+  <p class="note">Computed in your browser: the percentages with the utilization formula, the moving tanks
+  with a small simulation. The repository simulates with JMT, which
+  <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/examples/what-if/README.md">agrees with the formula</a>.
   Demand and service times are indicative values, not measurements from a real plant.</p>
 </section>
 
@@ -90,7 +91,7 @@
       </ul>
     </div>
     <div>
-      <h3>AI assistance</h3>
+      <h3>GenAI assistance</h3>
       <ul>
         <li><a href="https://claude.com/product/claude-code"><strong>Claude Code</strong><span>The agents that wrote the code and the tests</span></a></li>
         <li><a href="https://github.com/github/spec-kit"><strong><img src="logos/spec-kit.webp" alt="" loading="lazy">GitHub Spec Kit</strong><span>Turns a specification into a plan and tasks</span></a></li>
@@ -151,26 +152,59 @@
         white plastic tank needs the crane for {{PWT_CRANE_TIME}} seconds.</p>
         <pre tabindex="0" aria-label="The crane in examples/ppu.pmif.xmi"><code>{{PMIF_CRANE}}</code></pre>
       </li>
-      <li class="step"><p><strong>JMT</strong>, an open-source simulator, runs the queueing network.</p></li>
+      <li class="step"><p><strong>JMT</strong>, an open-source simulator, runs the queueing network. This one
+        can also be solved with formulas.</p></li>
       <li>
         <h3>Result</h3>
         <p>The crane is busy {{CRANE_SIMULATED}}% of the time, more than any other station.</p>
       </li>
       <li class="step back"><p><strong>The engineer</strong> takes the result as feedback, can change the
-        AutomationML model by hand, and runs the chain again.</p></li>
+        AutomationML model by hand, and runs the chain again. This step is manual on purpose, as a
+        starting point for extensions.</p></li>
     </ol>
+
+    <details>
+      <summary>The transformation rules</summary>
+      <p>The mapping is defined in Berardinelli et al. (2016). Examples from the plant:</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Transformation rules"><table>
+        <thead><tr><th scope="col">System design model (AutomationML)</th><th scope="col">Rule</th><th scope="col">Performance analysis model (PMIF)</th></tr></thead>
+        <tbody>
+          <tr><td>Plant model, the file ppu.aml</td><td><code>File2QNM</code></td><td>Queueing network with Source and Sink</td></tr>
+          <tr><td>Stack, a resource with role Server</td><td><code>IE2Server</code></td><td>Server Stack, first come, first served</td></tr>
+          <tr><td>MT, the metallic tank, a product with an arrival rate</td><td><code>IE2OpenWorkload</code></td><td>Open workload MT, Poisson arrivals</td></tr>
+          <tr><td>MT process, 2 of 6 steps on the crane</td><td><code>Process2ServiceRequests</code></td><td>Service request: MT on Crane, 2 visits of 6 s</td></tr>
+          <tr><td>Link from Stack to Crane</td><td><code>IL2Arc</code></td><td>Arc from Stack to Crane</td></tr>
+        </tbody>
+      </table></div>
+      <p><a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/mapping-aml2pmif.md">Read the complete mapping</a></p>
+    </details>
+    <details>
+      <summary>Details for performance analysts</summary>
+      <p><strong>Model.</strong> Open network with three product classes, Poisson arrivals, exponential
+      service times, one server per station, first come, first served, no queue limit.</p>
+      <p><strong>Methods.</strong> The network is in product form (BCMP), so it has an analytic solution with
+      exact mean values. JMT 1.5.0 simulates it without its graphical interface, with 99% confidence and a
+      maximum relative error of 3%.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Results per station"><table class="numbers">
+        <thead><tr><th scope="col">Station</th><th scope="col">Service time (s)</th><th scope="col">Visits/s</th><th scope="col">Utilization, analytic</th><th scope="col">Utilization, JMT</th><th scope="col">Response time (s), analytic</th><th scope="col">Response time (s), JMT</th></tr></thead>
+        <tbody>{{ANALYST_ROWS}}</tbody>
+      </table></div>
+      <p>Response times are per visit. This shows that the analysis is feasible; it is not an exhaustive
+      study. It stays simple on purpose, as a starting point for extensions.</p>
+    </details>
 
     <p class="aside">This is model-driven digital twin engineering in the design phase. No plant is
     connected and no live data is used, so it is not a digital twin yet. “Descriptive” and “predictive”
     are the model roles of Eramo et al. (2022).
-    <a href="https://github.com/lberardinelli/aml2pmif/blob/main/docs/conceptual-framework.md">Read the conceptual framework</a></p>
+    <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/conceptual-framework.md">Read the conceptual framework</a></p>
   </div>
 </section>
 
 <section id="built" class="built wrap" aria-labelledby="built-title">
-  <h2 id="built-title">AI-assisted model&#8209;driven engineering (MDE)</h2>
+  <h2 id="built-title">GenAI-assisted model&#8209;driven engineering (MDE)</h2>
   <p class="lead">In MDE, models and transformations are the working material, as source code is in
-  programming. An AI agent can write and change them, while the engineer decides and checks.</p>
+  programming. An AI agent can write and change them, while the engineer decides and checks. Once built,
+  the chain runs on models alone, without AI.</p>
   <dl>
     <div><dt>Build from scratch</dt><dd>The agents started AML2PMIF from the mapping described in a 2016
     paper.</dd></div>
@@ -186,7 +220,7 @@
       <h3>What the AI agents did</h3>
       <p>Claude Code sessions wrote the specification, the plan, the code and the tests from the paper:
       {{TASKS}} tasks, each in a fresh session, with a history you can read.</p>
-      <p><a href="https://github.com/lberardinelli/aml2pmif#how-this-repository-was-built">Read how it was built, step by step</a></p>
+      <p><a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering#how-this-repository-was-built">Read how it was built, step by step</a></p>
     </div>
     <div>
       <h3>How the result is checked</h3>
@@ -205,8 +239,8 @@
       <h2 id="run-title">Run it yourself</h2>
       <p>You need Linux or WSL 2, Java 21 and Python 3.12. The first script downloads the simulator and
       the build tool, the second builds and tests everything, the third analyses the plant.</p>
-      <pre tabindex="0" id="commands" aria-label="Commands"><code>git clone https://github.com/lberardinelli/aml2pmif.git
-cd aml2pmif
+      <pre tabindex="0" id="commands" aria-label="Commands"><code>git clone https://github.com/lberardinelli/genai-model-driven-twin-engineering.git
+cd genai-model-driven-twin-engineering
 scripts/fetch_inputs.sh
 scripts/check.sh
 scripts/run.sh examples/ppu.aml out/ppu</code></pre>
@@ -217,7 +251,7 @@ scripts/run.sh examples/ppu.aml out/ppu</code></pre>
       <video controls preload="none" poster="poster.png" width="1920" height="1080" aria-label="Silent video with text in English: the use case from the design model to the result">
         <source src="demo.mp4" type="video/mp4">
       </video>
-      <p class="note">78 seconds, no sound.</p>
+      <p class="note">93 seconds, no sound.</p>
     </div>
   </div>
 </section>
@@ -226,18 +260,18 @@ scripts/run.sh examples/ppu.aml out/ppu</code></pre>
 <footer class="wrap">
   <div class="two">
     <div>
-      <h2>Sources</h2>
+      <h2>References</h2>
       <ul>
-        <li>L. Berardinelli, E. Maetzler, T. Mayerhofer, M. Wimmer, <a href="https://doi.org/10.1109/INDIN.2016.7819190">Integrating Performance Modeling in Industrial Automation through AutomationML and PMIF</a>, INDIN 2016</li>
-        <li>R. Eramo et al., <a href="https://doi.org/10.1109/MS.2021.3130755">Conceptualizing Digital Twins</a>, IEEE Software, 2022</li>
-        <li>H. S. Fadhlillah et al., <a href="https://doi.org/10.1145/3822455.3838764">Towards a Methodology for Continuous Model-Driven Digital Twin Engineering</a>, MODELS 2026</li>
+        <li>Berardinelli, L., Maetzler, E., Mayerhofer, T., &amp; Wimmer, M. (2016). Integrating performance modeling in industrial automation through AutomationML and PMIF. In <cite>2016 IEEE 14th International Conference on Industrial Informatics (INDIN)</cite> (pp. 383–388). IEEE. <a href="https://doi.org/10.1109/INDIN.2016.7819190">https://doi.org/10.1109/INDIN.2016.7819190</a></li>
+        <li>Eramo, R., Bordeleau, F., Combemale, B., van den Brand, M., Wimmer, M., &amp; Wortmann, A. (2022). Conceptualizing digital twins. <cite>IEEE Software, 39</cite>(2), 39–46. <a href="https://doi.org/10.1109/MS.2021.3130755">https://doi.org/10.1109/MS.2021.3130755</a></li>
+        <li>Fadhlillah, H. S., Khelladi, D. E., Combemale, B., Muttillo, V., Bruneliere, H., &amp; Berardinelli, L. (2026). Towards a methodology for continuous model-driven digital twin engineering. In <cite>Proceedings of the ACM/IEEE 29th International Conference on Model Driven Engineering Languages and Systems</cite> (pp. 372–378). ACM. <a href="https://doi.org/10.1145/3822455.3838764">https://doi.org/10.1145/3822455.3838764</a></li>
       </ul>
     </div>
     <div>
       <h2>Contact and legal notice</h2>
       <p>Luca Berardinelli, Vienna, Austria<br>
       <a href="https://www.linkedin.com/in/lucaberardinelli/">LinkedIn</a>, <a href="https://github.com/lberardinelli">GitHub</a>, <a href="https://orcid.org/0000-0003-2416-2867">ORCID</a></p>
-      <p>This page presents the open-source project aml2pmif. It sets no cookies and loads nothing from
+      <p>This page presents an open-source project. It sets no cookies and loads nothing from
       other sites. GitHub hosts it and logs visitors’ IP addresses for security.</p>
       <p>Code under Apache-2.0. Fonts Saira and B612 under the SIL Open Font License.</p>
     </div>

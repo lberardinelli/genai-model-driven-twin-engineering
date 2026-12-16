@@ -1,41 +1,46 @@
-# aml2pmif
+# Model-driven digital twin engineering, assisted by GenAI
 
-**Which station limits a production plant, before the plant is built?** One command answers from the
-plant's AutomationML model. It is a use case of **model-driven digital twin engineering**, in the
-design phase.
+An incremental use case that combines model-driven engineering (MDE), digital twins (DT) and
+generative AI (GenAI).
+
+The first release is about early performance analysis: **which station limits a production plant,
+before the plant is built?** One command answers from the plant's AutomationML model.
 
 Two digital models describe the same plant. The **system design model** (AutomationML, AML) says how
 the plant is designed; the **performance analysis model** (a queueing network, QN, in PMIF) predicts
 how it will perform. **AML2PMIF**, a model-to-model transformation, derives the second from the
-first. JMT then simulates it, and the report gives utilization, throughput and response time per
-station.
+first and is the core of the chain. JMT then simulates it, and the report gives utilization,
+throughput and response time per station.
 
 ![The use case in the framework of Eramo et al. 2022: the system design model in AutomationML is the descriptive model; the model-to-model transformation AML2PMIF derives from it the performance analysis model, a queueing network in PMIF, which is the predictive model; JMT simulates it; the results are feedback for the engineer, who can change the AutomationML model by hand. The actual system and its digital shadow are not covered.](docs/figs/conceptual-framework.svg)
 
 The roles are those of Eramo et al., "Conceptualizing Digital Twins" (2022): the system design model
 is *descriptive*, the performance analysis model *predictive*. The results are feedback for the
 engineer, who can change the AutomationML model by hand and run the chain again: this closes the
-loop, without a prescriptive model. No plant is connected and no live data is used, so this is not
-yet a digital twin. Definitions and sources: [conceptual framework](docs/conceptual-framework.md).
+loop, without a prescriptive model. The step is manual on purpose, as a starting point for extensions.
+No plant is connected and no live data is used, so this is not yet a digital twin. Definitions and
+sources: [conceptual framework](docs/conceptual-framework.md).
 
-**[Try the example in your browser](https://lberardinelli.github.io/aml2pmif/)**: double the speed of the crane
-and see which station limits the plant then.
+**[Change the plant yourself](https://lberardinelli.github.io/genai-model-driven-twin-engineering/)**:
+double the crane speed and see which station limits the plant, in your browser.
 
 ![Recorded terminal session: one command runs the five steps on the example and prints the utilization of each station.](docs/media/demo.gif)
 
-The whole use case in a [short video](docs/media/demo.mp4) (78 s, silent, with text in English).
+The whole use case in a [short video](docs/media/demo.mp4) (93 s, silent, with text in English).
 
 ## Where it comes from
 
 The chain is a from-zero implementation of the one described in
 
-> L. Berardinelli, E. Maetzler, T. Mayerhofer, M. Wimmer, "Integrating Performance Modeling in
-> Industrial Automation through AutomationML and PMIF", 2016 IEEE 14th International Conference on
-> Industrial Informatics (INDIN), 2016.
-> [doi:10.1109/INDIN.2016.7819190](https://doi.org/10.1109/INDIN.2016.7819190)
+> Berardinelli, L., Maetzler, E., Mayerhofer, T., & Wimmer, M. (2016). Integrating performance
+> modeling in industrial automation through AutomationML and PMIF. In *2016 IEEE 14th International
+> Conference on Industrial Informatics (INDIN)* (pp. 383–388). IEEE.
+> <https://doi.org/10.1109/INDIN.2016.7819190>
 
 The paper contributes the mapping between AutomationML and PMIF; the digital twin engineering
-framework around it was added in 2026.
+framework around it was added in 2026. This is a use case by one of the authors of the methodology
+paper cited in the [conceptual framework](docs/conceptual-framework.md), not its official
+implementation.
 
 **What this repository shows.** An Applied-AI engineering method: turning a research paper into
 working, tested software with AI agents, under human direction and with every step on record.
@@ -89,21 +94,34 @@ generates; [`transformations/aml2pmif.etl`](transformations/aml2pmif.etl), the r
 [drawn example of each rule](docs/figs/aml2pmif-mapping.svg). The figures are drawn by
 [`scripts/figures.py`](scripts/figures.py) from these files; a test fails when one is out of date.
 
-Simulated with seed 42:
+Simulated with seed 42, next to the analytic solution of the same queueing network; response times
+are in seconds and per visit:
 
-| Station | Simulated utilization | Analytic utilization |
-|---|---:|---:|
-| Stack | 0.1982 | 0.200 |
-| Crane | 0.4191 | 0.420 |
-| Stamp | 0.1955 | 0.200 |
-| Conveyor | 0.3971 | 0.400 |
-| MT Ramp | 0.1989 | 0.200 |
-| PWT Ramp | 0.1489 | 0.150 |
-| PBT Ramp | 0.1486 | 0.150 |
+| Station | Simulated utilization | Analytic utilization | Simulated response time | Analytic response time |
+|---|---:|---:|---:|---:|
+| Stack | 0.1982 | 0.200 | 4.99 | 5.00 |
+| Crane | 0.4191 | 0.420 | 10.34 | 10.34 |
+| Stamp | 0.1955 | 0.200 | 12.38 | 12.50 |
+| Conveyor | 0.3971 | 0.400 | 13.33 | 13.33 |
+| MT Ramp | 0.1989 | 0.200 | 12.39 | 12.50 |
+| PWT Ramp | 0.1489 | 0.150 | 11.88 | 11.76 |
+| PBT Ramp | 0.1486 | 0.150 | 11.78 | 11.76 |
 
 Every station is within 5% of the analytic utilization (sum over products of arrival rate x visits x
 service time), which is the acceptance test of the chain. The Crane, visited twice by metallic tanks,
 is the busiest station.
+
+**For performance analysts.** The model is an open network with three classes, Poisson arrivals,
+exponential service times and one first-come-first-served server per station, without queue limit. All
+classes have the same mean service time at a station, so the network is in product form (BCMP) and can
+be solved both analytically, with exact mean values (response time = service time / (1 - utilization)),
+and by simulation. The chain runs JMT headless, with 99% confidence intervals and a maximum relative
+error of 3%. This shows that the analysis is feasible; it is not an exhaustive study, and it stays simple
+on purpose, as a starting point for extensions.
+
+**What if demand grows?** At 2.3 times the planned demand the Crane is busy 97% of the time; with a
+Crane twice as fast, the Conveyor becomes the limit and the plant gains only 5%. The two cases, with the
+analytic and the JMT results, are in [`examples/what-if/`](examples/what-if/README.md).
 
 ## Quick start
 
@@ -122,8 +140,8 @@ scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
 
 ## Documentation
 
-- [Project page](https://lberardinelli.github.io/aml2pmif/), built from [`site/`](site/) by
-  [`scripts/build_site.py`](scripts/build_site.py).
+- [Project page](https://lberardinelli.github.io/genai-model-driven-twin-engineering/), built
+  from [`site/`](site/) by [`scripts/build_site.py`](scripts/build_site.py).
 - [Conceptual framework](docs/conceptual-framework.md): the two digital models, AML2PMIF and digital
   twin engineering, with sources.
 - [Architecture](docs/architecture.md): use cases, components, the sequence of the five steps.
@@ -170,11 +188,13 @@ After the last task, the reviewer's own changes, made with Claude Code outside S
 | `ca9078e` | Component view redrawn with ports and interfaces, and the code behind each interface. |
 | `6d3dd4d` | Plant figure in CAEX icons with the PPR and PMIF roles highlighted; a figure of the mapping rules. |
 | `4cf9306` | Digital twin engineering framework, terminology of the two digital models, recorded demo and JMT screenshot. |
+| `a3895ac` | Project page built from the models, its workflow and its test. |
+| `09d7dd0` | Page: AI-assisted model-driven engineering, wall of standards and technologies. |
 
 **Under continuous review.** The repository is under continuous, AI-assisted review by Luca
 Berardinelli: he inspects the specification, the code, the tests and the history together with
 Claude Code sessions, and every change that comes out of the review is a commit of its own. The
-review is not finished. The checks that passed so far are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 236
+review is not finished. The checks that passed so far are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 250
 Python tests, the acceptance test among them), run again outside the sandbox after the last task.
 
 ## Licences

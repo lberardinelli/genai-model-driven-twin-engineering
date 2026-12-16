@@ -22,14 +22,16 @@ prescriptive models and applied to it. This example has the first two roles:
 | Prescriptive model | none | |
 
 The feedback loop is closed by a person: the results are feedback for the engineer, who can change
-the AutomationML model by hand and run the chain again.
+the AutomationML model by hand and run the chain again. The step is manual on purpose, as a starting
+point for extensions.
 
 "System design model" and "performance analysis model" are the names this repository uses for its two
 digital models.
 
 **AML2PMIF** is the model-to-model transformation that derives the predictive model from the
 descriptive one; its rules are in [`mapping-aml2pmif.md`](mapping-aml2pmif.md). **aml2pmif**, in
-lower case, is this repository: the whole chain, from the system design model to the report.
+lower case, is the command of this repository that runs the whole chain, from the system design model
+to the report.
 
 ## Why it is digital twin engineering
 
@@ -43,6 +45,8 @@ lower case, is this repository: the whole chain, from the system design model to
   it stays consistent with the design.
 
 ## What it is not
+
+It is a use case by one of the authors of [1], not the official implementation of that methodology.
 
 It is not a digital twin. A digital twin is "continuously updated with real-time data" of its actual
 system and can influence it, and it holds that data in digital shadows [2]. Here there is no actual

@@ -10,7 +10,7 @@ import pytest
 
 from aml2pmif import paths
 
-REPOSITORY_FILE = "https://github.com/lberardinelli/aml2pmif/blob/main/"
+REPOSITORY_FILE = "https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/"
 
 
 @pytest.fixture(scope="module")
@@ -36,7 +36,8 @@ def test_every_field_is_filled(page):
 
 def test_numbers_agree_with_the_readme(page):
     readme = (paths.REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    rows = re.findall(r"^\| ([\w ]+) \| (0\.\d{4}) \| (0\.\d{3}) \|$", readme, re.MULTILINE)
+    rows = re.findall(r"^\| ([\w ]+) \| (0\.\d{4}) \| (0\.\d{3}) \| [\d.]+ \| [\d.]+ \|$", readme,
+                      re.MULTILINE)
     assert len(rows) == 7
     for station, simulated, calculated in rows:
         assert (f'<th scope="row">{station}</th><td>{float(simulated) * 100:.1f}%</td>'
@@ -55,7 +56,7 @@ def test_local_files_exist_and_nothing_loads_from_other_sites(site, page):
     loaded = re.findall(r'(?:src|poster)="([^"]+)"', page)
     loaded += re.findall(r'<link rel="(?:icon|preload|stylesheet)" href="([^"]+)"', page)
     loaded += re.findall(r'url\("([^"]+)"\)', css)
-    loaded.append(re.search(r'og:image" content="https://[^/]+/aml2pmif/([^"]+)"', page)[1])
+    loaded.append(re.search(r'og:image" content="https://[^/]+/genai-model-driven-twin-engineering/([^"]+)"', page)[1])
     for target in loaded:
         assert "//" not in target
         assert (site / target).is_file(), target

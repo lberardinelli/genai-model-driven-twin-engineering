@@ -5,7 +5,7 @@
 The numbers and the model excerpts of the page are read from the repository, so they cannot drift:
 - the plant of the interactive example and the calculated utilization: examples/ppu.aml;
 - the excerpts of the Crane: examples/ppu.aml and examples/ppu.pmif.xmi;
-- the simulated utilization: the result table of README.md;
+- the simulated utilization and response time: the result table of README.md;
 - the number of tasks: specs/001-aml-pmif-jmt-chain/tasks.md.
 
 Usage: python3 scripts/build_site.py [OUTPUT]
@@ -40,10 +40,27 @@ def utilization(plant: figures.Plant) -> dict[str, float]:
     return share
 
 
-def simulated(readme: str, stations: list[str]) -> dict[str, float]:
-    """Simulated utilization per station, from the result table of the README."""
-    return {s: float(re.search(rf"^\| {re.escape(s)} \| ([\d.]+) \|", readme, re.MULTILINE)[1])
-            for s in stations}
+def simulated(readme: str, stations: list[str], column: int) -> dict[str, float]:
+    """One column of the result table of the README: 1 = simulated utilization, 3 = response time."""
+    return {s: float(re.search(rf"^\| {re.escape(s)} (?:\| [\d.]+ ){{{column - 1}}}\| ([\d.]+) \|",
+                               readme, re.MULTILINE)[1]) for s in stations}
+
+
+def analyst_rows(plant: figures.Plant, readme: str) -> str:
+    """Input and results of every station: analytic (product-form network) and simulated."""
+    busy, rows = utilization(plant), []
+    measured, response = (simulated(readme, plant.resources, column) for column in (1, 3))
+    for station in plant.resources:
+        times = {float(s.service_time) for p in plant.products for s in p.steps if s.resource == station}
+        if len(times) != 1:
+            raise ValueError(f"not in product form: the products need {station} for different times")
+        service = times.pop()
+        cells = (f"{service:g}", f"{busy[station] / service:.3f}", f"{busy[station]:.3f}",
+                 f"{measured[station]:.3f}", f"{service / (1 - busy[station]):.1f}",
+                 f"{response[station]:.1f}")
+        rows.append(f'<tr{" class=top" if station == STATION else ""}><th scope="row">{escape(station)}'
+                    f'</th>{"".join(f"<td>{cell}</td>" for cell in cells)}</tr>')
+    return "".join(rows)
 
 
 def excerpt(source: str, pattern: str, keep: str, highlight: list[str]) -> str:
@@ -61,7 +78,7 @@ def build(output: Path) -> None:
     plant = figures.read_plant(figures.PLANT_AML)
     network = figures.read_network(figures.PPU_PMIF)
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    calculated, measured = utilization(plant), simulated(readme, plant.resources)
+    calculated, measured = utilization(plant), simulated(readme, plant.resources, 1)
     if max(calculated, key=calculated.get) != STATION:
         raise ValueError(f"the page says that {STATION} is the busiest station, and it is not")
     request = next(r for r in network.requests if (r.workload, r.server) == (WORKLOAD, STATION))
@@ -84,6 +101,7 @@ def build(output: Path) -> None:
             f'<tr{" class=top" if s == STATION else ""}><th scope="row">{escape(s)}</th>'
             f"<td>{measured[s] * 100:.1f}%</td><td>{calculated[s] * 100:.1f}%</td></tr>"
             for s in plant.resources),
+        "ANALYST_ROWS": analyst_rows(plant, readme),
         "PLANT_JSON": json.dumps({
             "stations": plant.resources,
             "flows": plant.flows,
