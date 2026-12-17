@@ -190,11 +190,15 @@ After the last task, the reviewer's own changes, made with Claude Code outside S
 | `a7dbe40` | The version of the loop pinned in `tools/speckit-loop.version`; `scripts/dev/rebuild.sh`. |
 | `c647e0f` | README and documentation, with draw.io figures generated from YAML models. |
 | `65d9cf7` | PPU figures drawn from the models, the paper's DOI, `examples/ppu.pmif.xmi` committed. |
+| `b12a508` | `NOTICE` and `CITATION.cff`. |
 | `ca9078e` | Component view redrawn with ports and interfaces, and the code behind each interface. |
 | `6d3dd4d` | Plant figure in CAEX icons with the PPR and PMIF roles highlighted; a figure of the mapping rules. |
 | `4cf9306` | Digital twin engineering framework, terminology of the two digital models, recorded demo and JMT screenshot. |
 | `a3895ac` | Project page built from the models, its workflow and its test. |
 | `09d7dd0` | Page: AI-assisted model-driven engineering, wall of standards and technologies. |
+| `e40a8ef` | The repository presented as an incremental use case of MDE, digital twins and GenAI. |
+| `f2a9bbe` | Page: second view, "How AI agents built it", with a 52 s video. |
+| `3cdddf6` | Zenodo DOI in the README, `CITATION.cff` and the project page. |
 
 **Under continuous review.** The repository is under continuous, AI-assisted review by Luca
 Berardinelli: he inspects the specification, the code, the tests and the history together with
