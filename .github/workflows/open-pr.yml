@@ -1,0 +1,23 @@
+# Opens a pull request when the maintainer's publication pushes the branch copybara/export.
+name: Open publication pull request
+on:
+  push:
+    branches: [copybara/export]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head copybara/export --state open --json number --jq length)
+          if [ "$open" = "0" ]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head copybara/export \
+              --title "Publication from the maintainer's working repository" \
+              --body "Commits exported by Copybara. Review them, then merge with Rebase and merge."
+          else
+            echo "A publication pull request is already open: it now shows the new commits."
+          fi
