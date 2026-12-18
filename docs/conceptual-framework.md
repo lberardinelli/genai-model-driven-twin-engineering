@@ -29,9 +29,9 @@ point for extensions.
 digital models.
 
 **AML2PMIF** is the model-to-model transformation that derives the predictive model from the
-descriptive one; its rules are in [`mapping-aml2pmif.md`](mapping-aml2pmif.md). **aml2pmif**, in
-lower case, is the command of this repository that runs the whole chain, from the system design model
-to the report.
+descriptive one; its rules are in [`mapping-aml2pmif.md`](mapping-aml2pmif.md). It is one step of
+the chain: the command `scripts/run.sh` runs the whole chain, from the system design model to the
+report.
 
 ## Why it is digital twin engineering
 

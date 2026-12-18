@@ -44,6 +44,8 @@ framework around it was added in 2026. This is a use case by one of the authors 
 paper cited in the [conceptual framework](docs/conceptual-framework.md), not its official
 implementation.
 
+![The chain as metamodels, transformations and models: the plant model, the queueing network and AML2PMIF come from the 2016 method and are completed here; the JMT simulation, the results table and the report are new in this repository.](docs/figs/mde-view.svg)
+
 **What this repository shows.** An Applied-AI engineering method: turning a research paper into
 working, tested software with AI agents, under human direction and with every step on record.
 
@@ -180,7 +182,7 @@ The supervising session intervened between runs, and the history shows each inte
 
 The pinned runner version is the one after these changes; T001 to T004 ran with an earlier one.
 Maintainers re-run the process with [`scripts/dev/rebuild.sh`](scripts/dev/rebuild.sh); it is not
-needed to build, test or run aml2pmif.
+needed to build, test or run the chain.
 
 After the last task, the reviewer's own changes, made with Claude Code outside Spec Kit:
 

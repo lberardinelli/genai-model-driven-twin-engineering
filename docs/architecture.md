@@ -1,6 +1,6 @@
 # Architecture
 
-The model of every figure is [`diagrams/aml2pmif.model.yaml`](diagrams/aml2pmif.model.yaml); the
+The model of every figure is [`diagrams/genai-model-driven-twin-engineering.model.yaml`](diagrams/genai-model-driven-twin-engineering.model.yaml); the
 `.drawio` files next to it are generated from it, and the SVGs in [`figs/`](figs/) are exported
 from them.
 
