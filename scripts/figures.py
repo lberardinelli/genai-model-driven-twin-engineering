@@ -13,6 +13,8 @@
   from the two models above.
 - docs/figs/conceptual-framework.svg: the use case in terms of digital twin engineering
   (docs/conceptual-framework.md).
+- docs/figs/mde-view.svg: the chain as metamodels, transformations and models, split into what
+  comes from the 2016 paper (AML2PMIF and its two models) and what is new in this repository.
 
 Usage: python3 scripts/figures.py [--check]
   --check writes nothing and exits 1 when a committed figure differs from a fresh drawing.
@@ -37,6 +39,7 @@ QN_SVG = REPO_ROOT / "docs" / "figs" / "ppu-queueing-network.svg"
 ICONS_SVG = REPO_ROOT / "docs" / "figs" / "caex-icons.svg"
 MAPPING_SVG = REPO_ROOT / "docs" / "figs" / "aml2pmif-mapping.svg"
 FRAMEWORK_SVG = REPO_ROOT / "docs" / "figs" / "conceptual-framework.svg"
+MDE_VIEW_SVG = REPO_ROOT / "docs" / "figs" / "mde-view.svg"
 
 CAEX = "{http://www.dke.de/CAEX/300}"
 XSI_TYPE = "{http://www.w3.org/2001/XMLSchema-instance}type"
@@ -749,6 +752,68 @@ def framework_svg(plant: Plant, net: Network) -> str:
     return document(width, 536, body)
 
 
+# ---------------------------------------------------------------- figure 6: paper and repository
+
+def mde_view_svg() -> str:
+    """The chain as metamodels, transformations and models: what comes from the 2016 method
+    (AML2PMIF and its two models) and what is new in this repository."""
+    old, old_fill, new, new_fill = "#1f5fbf", "#e4eefa", "#b0500f", "#fdf1e6"
+    ink = "#16202c"
+    width, height, box, x0 = 1088, 430, 142, 46
+    xs = [x0 + 172 * i + (14 if i > 1 else 0) for i in range(6)]
+
+    def rect(x, y, w, h, fill, colour, stroke, radius=0):
+        return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{fill}" '
+                f'stroke="{colour}" stroke-width="{stroke}"/>')
+
+    def lines(x, y, content, size, fill=ink, weight="normal"):
+        """`content` lines centred vertically on y."""
+        step = size * 1.22
+        top = y - step * (len(content) - 1) / 2 + size * 0.35
+        return [text(x, top + i * step, line, size, weight, fill) for i, line in enumerate(content)]
+
+    def path(points, colour, dashed=False, head=True):
+        dash = ' stroke-dasharray="6 5"' if dashed else ""
+        end = ' marker-end="url(#arrow)"' if head else ""
+        pts = " ".join(f"{x},{y}" for x, y in points)
+        return f'<polyline points="{pts}" fill="none" stroke="{colour}" stroke-width="2"{dash}{end}/>'
+
+    body = [rect(34, 8, xs[1] + box + 12 - 34, 414, old_fill, old, 1.5, 10),
+            rect(xs[2] - 12, 8, xs[5] + box + 24 - xs[2], 414, new_fill, new, 1.5, 10),
+            text((34 + xs[1] + box + 12) / 2, 38, "2016 method, completed here", 18, "bold", old),
+            text((xs[2] + xs[5] + box) / 2, 38, "New in this repository", 18, "bold", new)]
+    for y, name in ((98, "Metamodels"), (212, "Transformations"), (340, "Models")):
+        body.append(f'<text x="15" y="{y + 5}" font-size="15" font-weight="bold" fill="{GREY}" '
+                    f'text-anchor="middle" transform="rotate(-90 15 {y})">{name}</text>')
+    metamodels = [["CAEX 3.0", "metamodel"], ["PMIF", "metamodel"], ["JMT", "XML schema"], None,
+                  ["Table", "metamodel"], None]
+    models = [(["Plant", "model"], "AutomationML"), (["Queueing", "network"], "PMIF"),
+              (["Simulation", "model"], "JMT"), (["Simulation", "results"], "JMT"),
+              (["Results", "table"], "Table"), (["Report"], "Markdown")]
+    for i, x in enumerate(xs):
+        colour, centre = (old if i < 2 else new), x + box / 2
+        title, kind = models[i]
+        body.append(rect(x, 298, box, 92, "#ffffff", colour, 2.5))
+        body += lines(centre, 331 if len(title) == 2 else 334, title, 18, weight="bold")
+        body.append(text(centre, 379, kind, 16, fill=GREY))
+        if metamodels[i]:
+            body.append(rect(x, 66, box, 64, "#ffffff", colour, 2.5))
+            body += lines(centre, 98, metamodels[i], 17)
+            body.append(path([(centre, 298), (centre, 131)], GREY, dashed=True))
+    body.append(text(xs[0] + box / 2 + 8, 163, "conforms to", 14, fill=GREY, anchor="start"))
+    steps = [("aml2pmif", "ETL"), ("pmif2jsim", "ETL"), ("simulate", "JMT"),
+             ("results2table", "ETL"), ("table2report", "Python")]
+    for i, (name, tech) in enumerate(steps):
+        a, b = xs[i] + box / 2, xs[i + 1] + box / 2
+        mid, colour = (a + b) / 2, (old if i == 0 else new)
+        body += [rect(mid - 63, 184, 126, 56, "#ffffff", colour, 2.5, 26),
+                 text(mid, 209, name, 17, "bold", ink), text(mid, 229, tech, 14, fill=GREY),
+                 path([(a + 36, 298), (a + 36, 268), (mid - 14, 268), (mid - 14, 241)], ink,
+                      head=False),
+                 path([(mid + 14, 240), (mid + 14, 268), (b - 36, 268), (b - 36, 297)], ink)]
+    return document(width, height, body)
+
+
 # ---------------------------------------------------------------- command line
 
 def figures() -> dict[Path, str]:
@@ -756,7 +821,7 @@ def figures() -> dict[Path, str]:
     return {PLANT_SVG: plant_svg(plant, PLANT_AML), ICONS_SVG: icons_svg(),
             QN_SVG: network_svg(network, plant),
             MAPPING_SVG: mapping_svg(plant, network, PLANT_AML),
-            FRAMEWORK_SVG: framework_svg(plant, network)}
+            FRAMEWORK_SVG: framework_svg(plant, network), MDE_VIEW_SVG: mde_view_svg()}
 
 
 def main(argv: list[str] | None = None) -> int:

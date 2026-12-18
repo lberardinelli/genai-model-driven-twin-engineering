@@ -1,4 +1,4 @@
-system: "aml2pmif"
+system: "genai-model-driven-twin-engineering"
 
 levels:
   - id: L0
@@ -10,9 +10,9 @@ layout:
 
 views:
   component:
-    question: "What is aml2pmif made of, and what does it take from outside?"
+    question: "What is the chain made of, and what does it take from outside?"
   use_case:
-    question: "Who uses aml2pmif, and to do what?"
+    question: "Who uses the chain, and to do what?"
 
 actors:
   - id: engineer
