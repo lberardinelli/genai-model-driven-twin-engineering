@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-License-Identifier: Apache-2.0
+
+  Default machine catalogue (FR-006, A-3; data-model.md §1.1): for every machine kind of the PPU,
+  a Standard class (Speed 1) and a Fast class (Speed 1.5, Cost 1.6 times the Standard one).
+  Class names replace the spaces of the kind by "_"; the Kind attribute keeps the space, so that
+  it equals the resource name used by lifting (A-4). Speed is dimensionless (Work / Speed gives the
+  service time in s); Cost is in kEUR.
+
+  This document holds only the lib MachineCatalogue: the lifter copies the lib into the model.
+  All numbers are indicative values chosen by the spec, not data of a real plant.
+-->
+<CAEXFile xmlns="http://www.dke.de/CAEX/300" SchemaVersion="3.0" FileName="default-catalogue.aml">
+  <SuperiorStandardVersion>AutomationML 2.10</SuperiorStandardVersion>
+  <SourceDocumentInformation OriginName="momot-plant" OriginID="momot-plant-catalogue" OriginVersion="1.0" LastWritingDateTime="2026-01-01T00:00:00"/>
+
+  <SystemUnitClassLib Name="MachineCatalogue">
+    <SystemUnitClass Name="Stack_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>Stack</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>20</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Stack_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>Stack</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1.5</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>32</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Crane_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>Crane</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>50</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Crane_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>Crane</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1.5</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>80</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Stamp_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>Stamp</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>40</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Stamp_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>Stamp</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1.5</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>64</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Conveyor_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>Conveyor</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>30</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Conveyor_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>Conveyor</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1.5</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>48</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="MT_Ramp_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>MT Ramp</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>10</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="MT_Ramp_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>MT Ramp</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1.5</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>16</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="PWT_Ramp_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>PWT Ramp</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>10</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="PWT_Ramp_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>PWT Ramp</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1.5</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>16</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="PBT_Ramp_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>PBT Ramp</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>10</Value></Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="PBT_Ramp_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string"><Value>PBT Ramp</Value></Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double"><Value>1.5</Value></Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR"><Value>16</Value></Attribute>
+    </SystemUnitClass>
+  </SystemUnitClassLib>
+</CAEXFile>

@@ -1,0 +1,7 @@
+# Third-party inputs (the MOMoT jars) are never committed; only their list is.
+inputs/*
+!inputs/README.md
+.m2/
+build/
+target/
+out/

@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: Apache-2.0
+// The translator of the MOMoT variant (spec.md US3, FR-010…FR-013, research.md R-7,
+// data-model.md §2). Model CAEX: an unbound model with catalogue (inputs/CAEX30.ecore), edited in place.
+//
+// For every step s of the instance hierarchies:
+//   r = owner(link(s.Resource).sideB); c = class(r.RefBaseSystemUnitPath);
+//   s.ServiceTime := s.Work / c.Speed   (xs:double, Unit "s"; added or overwritten).
+// A first pass checks every error of FR-013 (messages of data-model.md §2) before anything is
+// changed; a second pass writes. Work, the catalogue and the class paths are kept (A-5).
+// The CAEX helpers are written in the style of the public aml2pmif-checks.eol, not imported
+// from it (research.md R-7).
+
+// --- first pass: checks (FR-013), nothing changed --------------------------------------------
+
+var elements = plantElements();
+var steps = elements.select(e | e.hasRolePath("PMIFRoleClassLib/ServiceRequest"));
+var resources = elements.select(e | e.hasRolePath("PPRRoleClassLib/Resource"));
+var owners = interfaceOwners(elements);
+
+// data-model.md §1.3 Step `Work`: every step has a Work > 0.
+for (s in steps) { workOf(s); }
+// data-model.md §1.2 Resource `RefBaseSystemUnitPath`, §1.1 `Speed`: every resource has a class
+// of the MachineCatalogue whose Speed is > 0.
+for (r in resources) { speedOf(r); }
+
+var times : Sequence;
+for (s in steps) {
+  var time = workOf(s) / speedOf(resourceOf(s, owners));
+  // Work and Speed are finite and > 0, but their quotient can still overflow to Infinity or
+  // underflow to 0, which the public chain rejects (aml2pmif-checks.eol checkPositive).
+  if (time.isInfinite() or not (time > 0)) {
+    throw "step '" + s.name + "': ServiceTime = Work / Speed is out of range";
+  }
+  times.add(time);
+}
+
+// --- second pass: ServiceTime = Work / Speed (FR-011) ----------------------------------------
+
+var i = 0;
+for (s in steps) {
+  setServiceTime(s, times.at(i));
+  i = i + 1;
+}
+
+// --- operations ------------------------------------------------------------------------------
+
+// data-model.md §1.3, FR-013: the Work of a step; throws if it is missing or not a number > 0.
+operation workOf(s : CAEX!InternalElement) {
+  var a = s.attribute.selectOne(x | x.name == "Work");
+  if (not a.isDefined()) { throw "step '" + s.name + "': attribute 'Work' is missing"; }
+  var w = positiveNumber(a.value);
+  if (not (w > 0)) { throw "step '" + s.name + "': attribute 'Work' must be > 0"; }
+  return w;
+}
+
+// data-model.md §1.1, FR-013: the Speed of the catalogue class of a resource; throws if the class
+// has no Speed > 0.
+operation speedOf(r : CAEX!InternalElement) {
+  var c = classOf(r);
+  var a = c.attribute.selectOne(x | x.name == "Speed");
+  var v = -1;
+  if (a.isDefined()) { v = positiveNumber(a.value); }
+  if (not (v > 0)) { throw "class '" + c.name + "': attribute 'Speed' must be > 0"; }
+  return v;
+}
+
+// data-model.md §1.2, A-2, FR-013: the class of the MachineCatalogue named by the resource's
+// RefBaseSystemUnitPath ("MachineCatalogue/<Class>"); throws if the path is missing or names no
+// class of the catalogue.
+operation classOf(r : CAEX!InternalElement) {
+  var path = r.refBaseSystemUnitPath;
+  if (not path.isDefined() or path.trim() == "") {
+    throw "resource '" + r.name + "': no RefBaseSystemUnitPath";
+  }
+  var prefix = "MachineCatalogue/";
+  if (path.startsWith(prefix)) {
+    var className = path.substring(prefix.length());
+    var lib = CAEX!SystemUnitClassLib.all.selectOne(l | l.name == "MachineCatalogue");
+    if (lib.isDefined()) {
+      var c = lib.systemUnitClass.selectOne(x | x.name == className);
+      if (c.isDefined()) { return c; }
+    }
+  }
+  throw "resource '" + r.name + "': class '" + path + "' not found in MachineCatalogue";
+}
+
+// data-model.md §1.3, §1.4 (step-resource link `step.Resource -> res.Exec`): the element owning
+// side B of the link whose side A is the step's interface `Resource`.
+operation resourceOf(s : CAEX!InternalElement, owners : Map) {
+  var iface = s.externalInterface.selectOne(i | i.name == "Resource");
+  if (iface.isDefined()) {
+    var link = CAEX!InternalLink.all.selectOne(l | l.refPartnerSideA == iface.iD);
+    if (link.isDefined() and owners.containsKey(link.refPartnerSideB)) {
+      return owners.get(link.refPartnerSideB);
+    }
+  }
+  throw "step '" + s.name + "': linked to no resource";
+}
+
+// FR-011, R-7: adds or overwrites the step's ServiceTime (xs:double, Unit "s").
+operation setServiceTime(s : CAEX!InternalElement, time : Any) {
+  var a = s.attribute.selectOne(x | x.name == "ServiceTime");
+  if (not a.isDefined()) {
+    a = new CAEX!Attribute;
+    a.name = "ServiceTime";
+    s.attribute.add(a);
+  }
+  a.attributeDataType = "xs:double";
+  a.unit = "s";
+  a.value = time.toString();
+}
+
+// The number of a decimal text (xs:double lexical form without INF/NaN), or -1.0 if the text is
+// missing, not such a number, or out of the double range.
+operation positiveNumber(text : Any) {
+  if (not text.isDefined()) { return -1; }
+  var t = text.trim();
+  // A character class instead of `\.`: no escape sequences needed in the EOL string literal.
+  if (not t.matches("[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?")) { return -1; }
+  var d = t.asDouble();
+  if (d.isInfinite()) { return -1; }
+  return d;
+}
+
+// Interface ID -> the element owning that external interface, for the plant elements.
+operation interfaceOwners(elements : Sequence) : Map {
+  var owners : Map;
+  for (e in elements) {
+    for (i in e.externalInterface) {
+      if (i.iD.isDefined() and not owners.containsKey(i.iD)) { owners.put(i.iD, e); }
+    }
+  }
+  return owners;
+}
+
+// data-model.md §1.2, §1.3: true if a RoleRequirements or SupportedRoleClass path of the element
+// equals `path`.
+operation CAEX!InternalElement hasRolePath(path : String) : Boolean {
+  return self.roleRequirements.exists(r | r.refBaseRoleClassPath == path)
+    or self.supportedRoleClass.exists(c | c.refRoleClassPath == path);
+}
+
+// data-model.md §1: the internal elements inside an instance hierarchy, in document order.
+operation plantElements() : Sequence {
+  return CAEX!InternalElement.all.select(e | e.inInstanceHierarchy()).asSequence();
+}
+
+// data-model.md §1: true if an InstanceHierarchy contains this element (directly or through
+// other elements); internal elements of system unit classes are templates, not plant elements.
+operation CAEX!InternalElement inInstanceHierarchy() : Boolean {
+  var c = self.eContainer();
+  while (c.isDefined() and not c.isTypeOf(CAEX!InstanceHierarchy)) { c = c.eContainer(); }
+  return c.isDefined();
+}
