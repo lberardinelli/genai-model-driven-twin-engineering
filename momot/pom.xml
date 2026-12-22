@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MOMoT search of plant models (plan.md "Primary Dependencies"; research R-1, R-2, R-4, R-14).
+     Build it only through scripts/check.sh, which writes build/momot-classpath.jar first. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.momot</groupId>
+  <artifactId>momot-plant</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+
+  <name>MOMoT plant search</name>
+  <description>Search of plant models with MOMoT, capacity vs cost.</description>
+
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+    <epsilon.version>2.9.0</epsilon.version>
+    <junit.version>5.14.5</junit.version>
+    <surefire.version>3.7.0</surefire.version>
+    <!-- The public chain, read in place (Principle III). -->
+    <momot.repo.root>${project.basedir}/..</momot.repo.root>
+    <!-- Every temporary file stays under build/tmp (Principle VII). -->
+    <momot.tmpdir>${project.basedir}/build/tmp</momot.tmpdir>
+  </properties>
+
+  <dependencies>
+    <!-- Epsilon from Maven Central; EMF comes once, from the MOMoT folder (research R-1 rule 2).
+         org.eclipse.emf.ecore.change is not in the folder, so it stays from Maven Central (rule 4). -->
+    <dependency>
+      <groupId>org.eclipse.epsilon</groupId>
+      <artifactId>org.eclipse.epsilon.etl.engine</artifactId>
+      <version>${epsilon.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>org.eclipse.emf</groupId>
+          <artifactId>org.eclipse.emf.common</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.eclipse.emf</groupId>
+          <artifactId>org.eclipse.emf.ecore</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.eclipse.emf</groupId>
+          <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.epsilon</groupId>
+      <artifactId>org.eclipse.epsilon.emc.emf</artifactId>
+      <version>${epsilon.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>org.eclipse.emf</groupId>
+          <artifactId>org.eclipse.emf.common</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.eclipse.emf</groupId>
+          <artifactId>org.eclipse.emf.ecore</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.eclipse.emf</groupId>
+          <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Runtime libraries of MOEA Framework 5.1 that the MOMoT folder lacks (commons-text) or holds
+         too old (commons-io 2.4), at the versions of MOEA's pom; before the MOMoT jars
+         (constitution 1.1.0, research R-1). scripts/check.sh leaves the folder's copies of the same
+         libraries out (R-1 rule 3). -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-text</artifactId>
+      <version>1.13.0</version>
+    </dependency>
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
+      <version>2.18.0</version>
+    </dependency>
+
+    <!-- The public runner's own classes, for org.aml2pmif.runner.Metamodels (research R-4). -->
+    <dependency>
+      <groupId>org.aml2pmif</groupId>
+      <artifactId>aml2pmif-runner-original</artifactId>
+      <version>1.0.0-SNAPSHOT</version>
+      <scope>system</scope>
+      <systemPath>${momot.repo.root}/runner/target/original-aml2pmif-runner.jar</systemPath>
+    </dependency>
+    <!-- The MOMoT plugins/ folder, through the Class-Path of a jar written by scripts/check.sh
+         (research R-2). Declared last. -->
+    <dependency>
+      <groupId>org.momot</groupId>
+      <artifactId>momot-classpath</artifactId>
+      <version>a5a5302</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/build/momot-classpath.jar</systemPath>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- The Henshin rules go on the main classpath, next to the resources: CaexModels loads
+         /plant.henshin from there (T004, research R-4). Likewise the translator script:
+         Translator loads /translate.eol (T009, research R-7). -->
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <directory>src/main/henshin</directory>
+      </resource>
+      <resource>
+        <directory>src/main/epsilon</directory>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+        <configuration>
+          <release>21</release>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+        <configuration>
+          <argLine>-Djava.io.tmpdir=${momot.tmpdir}</argLine>
+          <systemPropertyVariables>
+            <momot.repo.root>${momot.repo.root}</momot.repo.root>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- End-to-end tests (*IT) in the same build (research R-14). -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <version>${surefire.version}</version>
+        <configuration>
+          <!-- target/classes, not the packaged jar: like the launchers (-cp target/classes:...),
+               and Lifter reads the default catalogue as a file of the classpath (T011). -->
+          <classesDirectory>${project.build.outputDirectory}</classesDirectory>
+          <argLine>-Djava.io.tmpdir=${momot.tmpdir}</argLine>
+          <systemPropertyVariables>
+            <momot.repo.root>${momot.repo.root}</momot.repo.root>
+          </systemPropertyVariables>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <!-- The classpath of the launchers (research R-2, contracts/optimize-cli.md). -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>classpath-file</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>build-classpath</goal>
+            </goals>
+            <configuration>
+              <outputFile>${project.build.directory}/classpath.txt</outputFile>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,1922 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The rules of the plant search (contracts/henshin-rules.md) on CAEX 3.0
+     (http://www.dke.de/CAEX/300, the in-memory EPackage of the public Metamodels, research R-4).
+     Attribute values are rule parameters only, no script expressions (research R-3): constants
+     (RR_RESOURCE, SRC_SERVER, EXEC, KIND) are set by Java; equal parameters express joins.
+     External interfaces are typed InterfaceClass, the type of SystemUnitClass.externalInterface:
+     the XML loader creates InterfaceClass instances for <ExternalInterface> elements, so a node
+     typed ExternalInterface (its subclass) would never match. -->
+<henshin:Module xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:henshin="http://www.eclipse.org/emf/2011/Henshin"
+    xmi:id="plant" name="plant">
+  <imports href="http://www.dke.de/CAEX/300#/"/>
+
+  <!-- swapModel(r, c, c2) (FR-017): the resource r of class c gets the class c2 of the same kind;
+       c2 differs from c by injective matching. No step is touched. -->
+  <units xsi:type="henshin:Rule" xmi:id="swapModel" name="swapModel" checkDangling="true" injectiveMatching="true">
+    <!-- Node parameters: bound by the caller or left to the match (UNKNOWN: optional input). -->
+    <parameters xmi:id="swapModel.r" name="r"/>
+    <parameters xmi:id="swapModel.c" name="c"/>
+    <parameters xmi:id="swapModel.c2" name="c2"/>
+    <parameters xmi:id="swapModel.RR_RESOURCE" name="RR_RESOURCE" kind="IN"/>
+    <parameters xmi:id="swapModel.SRC_SERVER" name="SRC_SERVER" kind="IN"/>
+    <parameters xmi:id="swapModel.EXEC" name="EXEC" kind="IN"/>
+    <parameters xmi:id="swapModel.KIND" name="KIND" kind="IN"/>
+    <parameters xmi:id="swapModel.rExec" name="rExec" kind="VAR"/>
+    <parameters xmi:id="swapModel.k" name="k" kind="VAR"/>
+
+    <lhs xmi:id="swapModel.lhs" name="Lhs">
+      <nodes xmi:id="swapModel.lhs.r" name="r" outgoing="swapModel.lhs.r-rr swapModel.lhs.r-src swapModel.lhs.r-exec swapModel.lhs.r-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="swapModel.lhs.rr" incoming="swapModel.lhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="swapModel.lhs.rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="swapModel.lhs.src" incoming="swapModel.lhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="swapModel.lhs.src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="swapModel.lhs.exec" incoming="swapModel.lhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="swapModel.lhs.exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="swapModel.lhs.exec.id" value="rExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="swapModel.lhs.c" name="c" incoming="swapModel.lhs.r-c" outgoing="swapModel.lhs.c-kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="swapModel.lhs.cKind" incoming="swapModel.lhs.c-kind">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="swapModel.lhs.cKind.name" value="KIND">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="swapModel.lhs.cKind.value" value="k">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="swapModel.lhs.c2" name="c2" outgoing="swapModel.lhs.c2-kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="swapModel.lhs.c2Kind" incoming="swapModel.lhs.c2-kind">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="swapModel.lhs.c2Kind.name" value="KIND">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="swapModel.lhs.c2Kind.value" value="k">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="swapModel.lhs.r-rr" source="swapModel.lhs.r" target="swapModel.lhs.rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="swapModel.lhs.r-src" source="swapModel.lhs.r" target="swapModel.lhs.src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="swapModel.lhs.r-exec" source="swapModel.lhs.r" target="swapModel.lhs.exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="swapModel.lhs.r-c" source="swapModel.lhs.r" target="swapModel.lhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="swapModel.lhs.c-kind" source="swapModel.lhs.c" target="swapModel.lhs.cKind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+      <edges xmi:id="swapModel.lhs.c2-kind" source="swapModel.lhs.c2" target="swapModel.lhs.c2Kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+    </lhs>
+
+    <rhs xmi:id="swapModel.rhs" name="Rhs">
+      <nodes xmi:id="swapModel.rhs.r" name="r" outgoing="swapModel.rhs.r-rr swapModel.rhs.r-src swapModel.rhs.r-exec swapModel.rhs.r-c2">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="swapModel.rhs.rr" incoming="swapModel.rhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="swapModel.rhs.rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="swapModel.rhs.src" incoming="swapModel.rhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="swapModel.rhs.src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="swapModel.rhs.exec" incoming="swapModel.rhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="swapModel.rhs.exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="swapModel.rhs.exec.id" value="rExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="swapModel.rhs.c" name="c" outgoing="swapModel.rhs.c-kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="swapModel.rhs.cKind" incoming="swapModel.rhs.c-kind">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="swapModel.rhs.cKind.name" value="KIND">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="swapModel.rhs.cKind.value" value="k">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="swapModel.rhs.c2" name="c2" incoming="swapModel.rhs.r-c2" outgoing="swapModel.rhs.c2-kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="swapModel.rhs.c2Kind" incoming="swapModel.rhs.c2-kind">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="swapModel.rhs.c2Kind.name" value="KIND">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="swapModel.rhs.c2Kind.value" value="k">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="swapModel.rhs.r-rr" source="swapModel.rhs.r" target="swapModel.rhs.rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="swapModel.rhs.r-src" source="swapModel.rhs.r" target="swapModel.rhs.src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="swapModel.rhs.r-exec" source="swapModel.rhs.r" target="swapModel.rhs.exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="swapModel.rhs.r-c2" source="swapModel.rhs.r" target="swapModel.rhs.c2">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="swapModel.rhs.c-kind" source="swapModel.rhs.c" target="swapModel.rhs.cKind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+      <edges xmi:id="swapModel.rhs.c2-kind" source="swapModel.rhs.c2" target="swapModel.rhs.c2Kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+    </rhs>
+
+    <mappings xmi:id="swapModel.map.r" origin="swapModel.lhs.r" image="swapModel.rhs.r"/>
+    <mappings xmi:id="swapModel.map.rr" origin="swapModel.lhs.rr" image="swapModel.rhs.rr"/>
+    <mappings xmi:id="swapModel.map.src" origin="swapModel.lhs.src" image="swapModel.rhs.src"/>
+    <mappings xmi:id="swapModel.map.exec" origin="swapModel.lhs.exec" image="swapModel.rhs.exec"/>
+    <mappings xmi:id="swapModel.map.c" origin="swapModel.lhs.c" image="swapModel.rhs.c"/>
+    <mappings xmi:id="swapModel.map.cKind" origin="swapModel.lhs.cKind" image="swapModel.rhs.cKind"/>
+    <mappings xmi:id="swapModel.map.c2" origin="swapModel.lhs.c2" image="swapModel.rhs.c2"/>
+    <mappings xmi:id="swapModel.map.c2Kind" origin="swapModel.lhs.c2Kind" image="swapModel.rhs.c2Kind"/>
+  </units>
+
+  <!-- addTwinOfInput(r) (FR-014, reported addTwin): a twin t of the input resource r (no marker),
+       under r's parent p, of r's class c, with its own interfaces (fresh IDs inId, outId, execId),
+       the roles of a resource and the marker valued with r's ID. The multi-rules copy every layout
+       link into r (copyIn) and out of r (copyOut) to t. No step link: t runs nothing yet.
+       Java sets lName (like inId, outId) on the kernel only; Henshin passes kernel parameter values
+       to the multi-rule parameters of the same name. Every link of one application gets the
+       same provisional name; the Canonicalizer gives the public names (research R-6). -->
+  <units xsi:type="henshin:Rule" xmi:id="addTwinOfInput" name="addTwinOfInput" checkDangling="true" injectiveMatching="true">
+    <parameters xmi:id="addTwinOfInput.r" name="r"/>
+    <parameters xmi:id="addTwinOfInput.RR_RESOURCE" name="RR_RESOURCE" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.SRC_SERVER" name="SRC_SERVER" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.FLOW_IN" name="FLOW_IN" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.FLOW_OUT" name="FLOW_OUT" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.EXEC" name="EXEC" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.MARKER" name="MARKER" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.ARC" name="ARC" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.CONNECTOR" name="CONNECTOR" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.XS_STRING" name="XS_STRING" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.tName" name="tName" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.tId" name="tId" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.inId" name="inId" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.outId" name="outId" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.execId" name="execId" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.lName" name="lName" kind="IN"/>
+    <parameters xmi:id="addTwinOfInput.rIn" name="rIn" kind="VAR"/>
+    <parameters xmi:id="addTwinOfInput.rOut" name="rOut" kind="VAR"/>
+    <parameters xmi:id="addTwinOfInput.origin" name="origin" kind="VAR"/>
+
+    <lhs xmi:id="addTwinOfInput.lhs" name="Lhs">
+      <nodes xmi:id="addTwinOfInput.lhs.p" name="p" outgoing="addTwinOfInput.lhs.p-r">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.lhs.r" name="r" incoming="addTwinOfInput.lhs.p-r" outgoing="addTwinOfInput.lhs.r-rr addTwinOfInput.lhs.r-src addTwinOfInput.lhs.r-in addTwinOfInput.lhs.r-out addTwinOfInput.lhs.r-exec addTwinOfInput.lhs.r-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+        <attributes xmi:id="addTwinOfInput.lhs.r.id" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.lhs.rr" incoming="addTwinOfInput.lhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="addTwinOfInput.lhs.rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.lhs.src" incoming="addTwinOfInput.lhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="addTwinOfInput.lhs.src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.lhs.in" name="in" incoming="addTwinOfInput.lhs.r-in">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.lhs.in.name" value="FLOW_IN">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.lhs.in.id" value="rIn">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.lhs.out" name="out" incoming="addTwinOfInput.lhs.r-out">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.lhs.out.name" value="FLOW_OUT">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.lhs.out.id" value="rOut">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.lhs.exec" incoming="addTwinOfInput.lhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.lhs.exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.lhs.c" name="c" incoming="addTwinOfInput.lhs.r-c">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <edges xmi:id="addTwinOfInput.lhs.p-r" source="addTwinOfInput.lhs.p" target="addTwinOfInput.lhs.r">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalElement"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.lhs.r-rr" source="addTwinOfInput.lhs.r" target="addTwinOfInput.lhs.rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.lhs.r-src" source="addTwinOfInput.lhs.r" target="addTwinOfInput.lhs.src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.lhs.r-in" source="addTwinOfInput.lhs.r" target="addTwinOfInput.lhs.in">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.lhs.r-out" source="addTwinOfInput.lhs.r" target="addTwinOfInput.lhs.out">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.lhs.r-exec" source="addTwinOfInput.lhs.r" target="addTwinOfInput.lhs.exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.lhs.r-c" source="addTwinOfInput.lhs.r" target="addTwinOfInput.lhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <!-- Input pattern: r carries no marker. -->
+      <formula xsi:type="henshin:Not" xmi:id="addTwinOfInput.lhs.nac">
+        <child xsi:type="henshin:NestedCondition" xmi:id="addTwinOfInput.nac">
+          <conclusion xmi:id="addTwinOfInput.nac.graph" name="noMarker">
+            <nodes xmi:id="addTwinOfInput.nac.r" name="r" outgoing="addTwinOfInput.nac.r-m">
+              <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+            </nodes>
+            <nodes xmi:id="addTwinOfInput.nac.m" incoming="addTwinOfInput.nac.r-m">
+              <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+              <attributes xmi:id="addTwinOfInput.nac.m.name" value="MARKER">
+                <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+              </attributes>
+            </nodes>
+            <edges xmi:id="addTwinOfInput.nac.r-m" source="addTwinOfInput.nac.r" target="addTwinOfInput.nac.m">
+              <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+            </edges>
+          </conclusion>
+          <mappings xmi:id="addTwinOfInput.nac.map.r" origin="addTwinOfInput.lhs.r" image="addTwinOfInput.nac.r"/>
+        </child>
+      </formula>
+    </lhs>
+
+    <rhs xmi:id="addTwinOfInput.rhs" name="Rhs">
+      <nodes xmi:id="addTwinOfInput.rhs.p" name="p" outgoing="addTwinOfInput.rhs.p-r addTwinOfInput.rhs.p-t">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.r" name="r" incoming="addTwinOfInput.rhs.p-r" outgoing="addTwinOfInput.rhs.r-rr addTwinOfInput.rhs.r-src addTwinOfInput.rhs.r-in addTwinOfInput.rhs.r-out addTwinOfInput.rhs.r-exec addTwinOfInput.rhs.r-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+        <attributes xmi:id="addTwinOfInput.rhs.r.id" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.rr" incoming="addTwinOfInput.rhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="addTwinOfInput.rhs.rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.src" incoming="addTwinOfInput.rhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="addTwinOfInput.rhs.src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.in" name="in" incoming="addTwinOfInput.rhs.r-in">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.rhs.in.name" value="FLOW_IN">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.in.id" value="rIn">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.out" name="out" incoming="addTwinOfInput.rhs.r-out">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.rhs.out.name" value="FLOW_OUT">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.out.id" value="rOut">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.exec" incoming="addTwinOfInput.rhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.rhs.exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.c" name="c" incoming="addTwinOfInput.rhs.r-c addTwinOfInput.rhs.t-c">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <!-- Created: the twin and its children. -->
+      <nodes xmi:id="addTwinOfInput.rhs.t" name="t" incoming="addTwinOfInput.rhs.p-t" outgoing="addTwinOfInput.rhs.t-rr addTwinOfInput.rhs.t-src addTwinOfInput.rhs.t-in addTwinOfInput.rhs.t-out addTwinOfInput.rhs.t-exec addTwinOfInput.rhs.t-m addTwinOfInput.rhs.t-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+        <attributes xmi:id="addTwinOfInput.rhs.t.name" value="tName">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.t.id" value="tId">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.trr" incoming="addTwinOfInput.rhs.t-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="addTwinOfInput.rhs.trr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.tsrc" incoming="addTwinOfInput.rhs.t-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="addTwinOfInput.rhs.tsrc.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.tin" incoming="addTwinOfInput.rhs.t-in">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.rhs.tin.name" value="FLOW_IN">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.tin.id" value="inId">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.tin.class" value="ARC">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass/refBaseClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.tout" incoming="addTwinOfInput.rhs.t-out">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.rhs.tout.name" value="FLOW_OUT">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.tout.id" value="outId">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.tout.class" value="ARC">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass/refBaseClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.texec" incoming="addTwinOfInput.rhs.t-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfInput.rhs.texec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.texec.id" value="execId">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.texec.class" value="CONNECTOR">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass/refBaseClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfInput.rhs.tm" incoming="addTwinOfInput.rhs.t-m">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="addTwinOfInput.rhs.tm.name" value="MARKER">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.tm.type" value="XS_STRING">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/attributeDataType"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfInput.rhs.tm.value" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="addTwinOfInput.rhs.p-r" source="addTwinOfInput.rhs.p" target="addTwinOfInput.rhs.r">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalElement"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.r-rr" source="addTwinOfInput.rhs.r" target="addTwinOfInput.rhs.rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.r-src" source="addTwinOfInput.rhs.r" target="addTwinOfInput.rhs.src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.r-in" source="addTwinOfInput.rhs.r" target="addTwinOfInput.rhs.in">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.r-out" source="addTwinOfInput.rhs.r" target="addTwinOfInput.rhs.out">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.r-exec" source="addTwinOfInput.rhs.r" target="addTwinOfInput.rhs.exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.r-c" source="addTwinOfInput.rhs.r" target="addTwinOfInput.rhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.p-t" source="addTwinOfInput.rhs.p" target="addTwinOfInput.rhs.t">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalElement"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.t-rr" source="addTwinOfInput.rhs.t" target="addTwinOfInput.rhs.trr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.t-src" source="addTwinOfInput.rhs.t" target="addTwinOfInput.rhs.tsrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.t-in" source="addTwinOfInput.rhs.t" target="addTwinOfInput.rhs.tin">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.t-out" source="addTwinOfInput.rhs.t" target="addTwinOfInput.rhs.tout">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.t-exec" source="addTwinOfInput.rhs.t" target="addTwinOfInput.rhs.texec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.t-m" source="addTwinOfInput.rhs.t" target="addTwinOfInput.rhs.tm">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+      <edges xmi:id="addTwinOfInput.rhs.t-c" source="addTwinOfInput.rhs.t" target="addTwinOfInput.rhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+    </rhs>
+
+    <mappings xmi:id="addTwinOfInput.map.p" origin="addTwinOfInput.lhs.p" image="addTwinOfInput.rhs.p"/>
+    <mappings xmi:id="addTwinOfInput.map.r" origin="addTwinOfInput.lhs.r" image="addTwinOfInput.rhs.r"/>
+    <mappings xmi:id="addTwinOfInput.map.rr" origin="addTwinOfInput.lhs.rr" image="addTwinOfInput.rhs.rr"/>
+    <mappings xmi:id="addTwinOfInput.map.src" origin="addTwinOfInput.lhs.src" image="addTwinOfInput.rhs.src"/>
+    <mappings xmi:id="addTwinOfInput.map.in" origin="addTwinOfInput.lhs.in" image="addTwinOfInput.rhs.in"/>
+    <mappings xmi:id="addTwinOfInput.map.out" origin="addTwinOfInput.lhs.out" image="addTwinOfInput.rhs.out"/>
+    <mappings xmi:id="addTwinOfInput.map.exec" origin="addTwinOfInput.lhs.exec" image="addTwinOfInput.rhs.exec"/>
+    <mappings xmi:id="addTwinOfInput.map.c" origin="addTwinOfInput.lhs.c" image="addTwinOfInput.rhs.c"/>
+
+    <!-- copyIn (for all): every link a -> rIn under p gets a copy a -> inId. The node "in" is r's
+         FlowIn, shared with the kernel: it binds rIn in the multi-match. -->
+    <multiRules xmi:id="addTwinOfInput.copyIn" name="copyIn" checkDangling="true" injectiveMatching="true">
+      <parameters xmi:id="addTwinOfInput.copyIn.inId" name="inId" kind="IN"/>
+      <parameters xmi:id="addTwinOfInput.copyIn.lName" name="lName" kind="IN"/>
+      <parameters xmi:id="addTwinOfInput.copyIn.rIn" name="rIn" kind="VAR"/>
+      <parameters xmi:id="addTwinOfInput.copyIn.a" name="a" kind="VAR"/>
+      <lhs xmi:id="addTwinOfInput.copyIn.lhs" name="Lhs">
+        <nodes xmi:id="addTwinOfInput.copyIn.lhs.p" name="p" outgoing="addTwinOfInput.copyIn.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyIn.lhs.in" name="in">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="addTwinOfInput.copyIn.lhs.in.id" value="rIn">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyIn.lhs.l" name="l" incoming="addTwinOfInput.copyIn.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfInput.copyIn.lhs.l.a" value="a">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfInput.copyIn.lhs.l.b" value="rIn">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="addTwinOfInput.copyIn.lhs.p-l" source="addTwinOfInput.copyIn.lhs.p" target="addTwinOfInput.copyIn.lhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </lhs>
+      <rhs xmi:id="addTwinOfInput.copyIn.rhs" name="Rhs">
+        <nodes xmi:id="addTwinOfInput.copyIn.rhs.p" name="p" outgoing="addTwinOfInput.copyIn.rhs.p-l addTwinOfInput.copyIn.rhs.p-n">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyIn.rhs.in" name="in">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="addTwinOfInput.copyIn.rhs.in.id" value="rIn">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyIn.rhs.l" name="l" incoming="addTwinOfInput.copyIn.rhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfInput.copyIn.rhs.l.a" value="a">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfInput.copyIn.rhs.l.b" value="rIn">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyIn.rhs.n" name="n" incoming="addTwinOfInput.copyIn.rhs.p-n">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfInput.copyIn.rhs.n.name" value="lName">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfInput.copyIn.rhs.n.a" value="a">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfInput.copyIn.rhs.n.b" value="inId">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="addTwinOfInput.copyIn.rhs.p-l" source="addTwinOfInput.copyIn.rhs.p" target="addTwinOfInput.copyIn.rhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+        <edges xmi:id="addTwinOfInput.copyIn.rhs.p-n" source="addTwinOfInput.copyIn.rhs.p" target="addTwinOfInput.copyIn.rhs.n">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </rhs>
+      <mappings xmi:id="addTwinOfInput.copyIn.map.p" origin="addTwinOfInput.copyIn.lhs.p" image="addTwinOfInput.copyIn.rhs.p"/>
+      <mappings xmi:id="addTwinOfInput.copyIn.map.in" origin="addTwinOfInput.copyIn.lhs.in" image="addTwinOfInput.copyIn.rhs.in"/>
+      <mappings xmi:id="addTwinOfInput.copyIn.map.l" origin="addTwinOfInput.copyIn.lhs.l" image="addTwinOfInput.copyIn.rhs.l"/>
+      <multiMappings xmi:id="addTwinOfInput.copyIn.mm.lhs.p" origin="addTwinOfInput.lhs.p" image="addTwinOfInput.copyIn.lhs.p"/>
+      <multiMappings xmi:id="addTwinOfInput.copyIn.mm.rhs.p" origin="addTwinOfInput.rhs.p" image="addTwinOfInput.copyIn.rhs.p"/>
+      <multiMappings xmi:id="addTwinOfInput.copyIn.mm.lhs.in" origin="addTwinOfInput.lhs.in" image="addTwinOfInput.copyIn.lhs.in"/>
+      <multiMappings xmi:id="addTwinOfInput.copyIn.mm.rhs.in" origin="addTwinOfInput.rhs.in" image="addTwinOfInput.copyIn.rhs.in"/>
+    </multiRules>
+
+    <!-- copyOut (for all): every link rOut -> b under p gets a copy outId -> b. -->
+    <multiRules xmi:id="addTwinOfInput.copyOut" name="copyOut" checkDangling="true" injectiveMatching="true">
+      <parameters xmi:id="addTwinOfInput.copyOut.outId" name="outId" kind="IN"/>
+      <parameters xmi:id="addTwinOfInput.copyOut.lName" name="lName" kind="IN"/>
+      <parameters xmi:id="addTwinOfInput.copyOut.rOut" name="rOut" kind="VAR"/>
+      <parameters xmi:id="addTwinOfInput.copyOut.b" name="b" kind="VAR"/>
+      <lhs xmi:id="addTwinOfInput.copyOut.lhs" name="Lhs">
+        <nodes xmi:id="addTwinOfInput.copyOut.lhs.p" name="p" outgoing="addTwinOfInput.copyOut.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyOut.lhs.out" name="out">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="addTwinOfInput.copyOut.lhs.out.id" value="rOut">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyOut.lhs.l" name="l" incoming="addTwinOfInput.copyOut.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfInput.copyOut.lhs.l.a" value="rOut">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfInput.copyOut.lhs.l.b" value="b">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="addTwinOfInput.copyOut.lhs.p-l" source="addTwinOfInput.copyOut.lhs.p" target="addTwinOfInput.copyOut.lhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </lhs>
+      <rhs xmi:id="addTwinOfInput.copyOut.rhs" name="Rhs">
+        <nodes xmi:id="addTwinOfInput.copyOut.rhs.p" name="p" outgoing="addTwinOfInput.copyOut.rhs.p-l addTwinOfInput.copyOut.rhs.p-n">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyOut.rhs.out" name="out">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="addTwinOfInput.copyOut.rhs.out.id" value="rOut">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyOut.rhs.l" name="l" incoming="addTwinOfInput.copyOut.rhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfInput.copyOut.rhs.l.a" value="rOut">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfInput.copyOut.rhs.l.b" value="b">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfInput.copyOut.rhs.n" name="n" incoming="addTwinOfInput.copyOut.rhs.p-n">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfInput.copyOut.rhs.n.name" value="lName">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfInput.copyOut.rhs.n.a" value="outId">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfInput.copyOut.rhs.n.b" value="b">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="addTwinOfInput.copyOut.rhs.p-l" source="addTwinOfInput.copyOut.rhs.p" target="addTwinOfInput.copyOut.rhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+        <edges xmi:id="addTwinOfInput.copyOut.rhs.p-n" source="addTwinOfInput.copyOut.rhs.p" target="addTwinOfInput.copyOut.rhs.n">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </rhs>
+      <mappings xmi:id="addTwinOfInput.copyOut.map.p" origin="addTwinOfInput.copyOut.lhs.p" image="addTwinOfInput.copyOut.rhs.p"/>
+      <mappings xmi:id="addTwinOfInput.copyOut.map.out" origin="addTwinOfInput.copyOut.lhs.out" image="addTwinOfInput.copyOut.rhs.out"/>
+      <mappings xmi:id="addTwinOfInput.copyOut.map.l" origin="addTwinOfInput.copyOut.lhs.l" image="addTwinOfInput.copyOut.rhs.l"/>
+      <multiMappings xmi:id="addTwinOfInput.copyOut.mm.lhs.p" origin="addTwinOfInput.lhs.p" image="addTwinOfInput.copyOut.lhs.p"/>
+      <multiMappings xmi:id="addTwinOfInput.copyOut.mm.rhs.p" origin="addTwinOfInput.rhs.p" image="addTwinOfInput.copyOut.rhs.p"/>
+      <multiMappings xmi:id="addTwinOfInput.copyOut.mm.lhs.out" origin="addTwinOfInput.lhs.out" image="addTwinOfInput.copyOut.lhs.out"/>
+      <multiMappings xmi:id="addTwinOfInput.copyOut.mm.rhs.out" origin="addTwinOfInput.rhs.out" image="addTwinOfInput.copyOut.rhs.out"/>
+    </multiRules>
+  </units>
+
+  <!-- addTwinOfTwin(r) (FR-014, reported addTwin): as addTwinOfInput, but r is a twin T(r, origin)
+       and the new twin's marker copies r's marker value: the ID of the input resource both descend
+       from (research R-6). -->
+  <units xsi:type="henshin:Rule" xmi:id="addTwinOfTwin" name="addTwinOfTwin" checkDangling="true" injectiveMatching="true">
+    <parameters xmi:id="addTwinOfTwin.r" name="r"/>
+    <parameters xmi:id="addTwinOfTwin.RR_RESOURCE" name="RR_RESOURCE" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.SRC_SERVER" name="SRC_SERVER" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.FLOW_IN" name="FLOW_IN" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.FLOW_OUT" name="FLOW_OUT" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.EXEC" name="EXEC" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.MARKER" name="MARKER" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.ARC" name="ARC" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.CONNECTOR" name="CONNECTOR" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.XS_STRING" name="XS_STRING" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.tName" name="tName" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.tId" name="tId" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.inId" name="inId" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.outId" name="outId" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.execId" name="execId" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.lName" name="lName" kind="IN"/>
+    <parameters xmi:id="addTwinOfTwin.rIn" name="rIn" kind="VAR"/>
+    <parameters xmi:id="addTwinOfTwin.rOut" name="rOut" kind="VAR"/>
+    <parameters xmi:id="addTwinOfTwin.origin" name="origin" kind="VAR"/>
+
+    <lhs xmi:id="addTwinOfTwin.lhs" name="Lhs">
+      <nodes xmi:id="addTwinOfTwin.lhs.p" name="p" outgoing="addTwinOfTwin.lhs.p-r">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.lhs.r" name="r" incoming="addTwinOfTwin.lhs.p-r" outgoing="addTwinOfTwin.lhs.r-rr addTwinOfTwin.lhs.r-src addTwinOfTwin.lhs.r-in addTwinOfTwin.lhs.r-out addTwinOfTwin.lhs.r-exec addTwinOfTwin.lhs.r-c addTwinOfTwin.lhs.r-m">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.lhs.rr" incoming="addTwinOfTwin.lhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="addTwinOfTwin.lhs.rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.lhs.src" incoming="addTwinOfTwin.lhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="addTwinOfTwin.lhs.src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.lhs.in" name="in" incoming="addTwinOfTwin.lhs.r-in">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.lhs.in.name" value="FLOW_IN">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.lhs.in.id" value="rIn">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.lhs.out" name="out" incoming="addTwinOfTwin.lhs.r-out">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.lhs.out.name" value="FLOW_OUT">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.lhs.out.id" value="rOut">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.lhs.exec" incoming="addTwinOfTwin.lhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.lhs.exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.lhs.c" name="c" incoming="addTwinOfTwin.lhs.r-c">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <!-- Twin pattern: r's marker, whose value is the origin. -->
+      <nodes xmi:id="addTwinOfTwin.lhs.m" incoming="addTwinOfTwin.lhs.r-m">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="addTwinOfTwin.lhs.m.name" value="MARKER">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.lhs.m.value" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="addTwinOfTwin.lhs.p-r" source="addTwinOfTwin.lhs.p" target="addTwinOfTwin.lhs.r">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalElement"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.lhs.r-rr" source="addTwinOfTwin.lhs.r" target="addTwinOfTwin.lhs.rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.lhs.r-src" source="addTwinOfTwin.lhs.r" target="addTwinOfTwin.lhs.src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.lhs.r-in" source="addTwinOfTwin.lhs.r" target="addTwinOfTwin.lhs.in">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.lhs.r-out" source="addTwinOfTwin.lhs.r" target="addTwinOfTwin.lhs.out">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.lhs.r-exec" source="addTwinOfTwin.lhs.r" target="addTwinOfTwin.lhs.exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.lhs.r-c" source="addTwinOfTwin.lhs.r" target="addTwinOfTwin.lhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.lhs.r-m" source="addTwinOfTwin.lhs.r" target="addTwinOfTwin.lhs.m">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+    </lhs>
+
+    <rhs xmi:id="addTwinOfTwin.rhs" name="Rhs">
+      <nodes xmi:id="addTwinOfTwin.rhs.p" name="p" outgoing="addTwinOfTwin.rhs.p-r addTwinOfTwin.rhs.p-t">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.r" name="r" incoming="addTwinOfTwin.rhs.p-r" outgoing="addTwinOfTwin.rhs.r-rr addTwinOfTwin.rhs.r-src addTwinOfTwin.rhs.r-in addTwinOfTwin.rhs.r-out addTwinOfTwin.rhs.r-exec addTwinOfTwin.rhs.r-c addTwinOfTwin.rhs.r-m">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.rr" incoming="addTwinOfTwin.rhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.src" incoming="addTwinOfTwin.rhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.in" name="in" incoming="addTwinOfTwin.rhs.r-in">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.in.name" value="FLOW_IN">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.in.id" value="rIn">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.out" name="out" incoming="addTwinOfTwin.rhs.r-out">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.out.name" value="FLOW_OUT">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.out.id" value="rOut">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.exec" incoming="addTwinOfTwin.rhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.c" name="c" incoming="addTwinOfTwin.rhs.r-c addTwinOfTwin.rhs.t-c">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.m" incoming="addTwinOfTwin.rhs.r-m">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.m.name" value="MARKER">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.m.value" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <!-- Created: the twin and its children. -->
+      <nodes xmi:id="addTwinOfTwin.rhs.t" name="t" incoming="addTwinOfTwin.rhs.p-t" outgoing="addTwinOfTwin.rhs.t-rr addTwinOfTwin.rhs.t-src addTwinOfTwin.rhs.t-in addTwinOfTwin.rhs.t-out addTwinOfTwin.rhs.t-exec addTwinOfTwin.rhs.t-m addTwinOfTwin.rhs.t-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.t.name" value="tName">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.t.id" value="tId">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.trr" incoming="addTwinOfTwin.rhs.t-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.trr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.tsrc" incoming="addTwinOfTwin.rhs.t-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.tsrc.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.tin" incoming="addTwinOfTwin.rhs.t-in">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.tin.name" value="FLOW_IN">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.tin.id" value="inId">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.tin.class" value="ARC">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass/refBaseClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.tout" incoming="addTwinOfTwin.rhs.t-out">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.tout.name" value="FLOW_OUT">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.tout.id" value="outId">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.tout.class" value="ARC">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass/refBaseClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.texec" incoming="addTwinOfTwin.rhs.t-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.texec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.texec.id" value="execId">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.texec.class" value="CONNECTOR">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass/refBaseClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="addTwinOfTwin.rhs.tm" incoming="addTwinOfTwin.rhs.t-m">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="addTwinOfTwin.rhs.tm.name" value="MARKER">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.tm.type" value="XS_STRING">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/attributeDataType"/>
+        </attributes>
+        <attributes xmi:id="addTwinOfTwin.rhs.tm.value" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="addTwinOfTwin.rhs.p-r" source="addTwinOfTwin.rhs.p" target="addTwinOfTwin.rhs.r">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalElement"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.r-rr" source="addTwinOfTwin.rhs.r" target="addTwinOfTwin.rhs.rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.r-src" source="addTwinOfTwin.rhs.r" target="addTwinOfTwin.rhs.src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.r-in" source="addTwinOfTwin.rhs.r" target="addTwinOfTwin.rhs.in">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.r-out" source="addTwinOfTwin.rhs.r" target="addTwinOfTwin.rhs.out">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.r-exec" source="addTwinOfTwin.rhs.r" target="addTwinOfTwin.rhs.exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.r-c" source="addTwinOfTwin.rhs.r" target="addTwinOfTwin.rhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.r-m" source="addTwinOfTwin.rhs.r" target="addTwinOfTwin.rhs.m">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.p-t" source="addTwinOfTwin.rhs.p" target="addTwinOfTwin.rhs.t">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalElement"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.t-rr" source="addTwinOfTwin.rhs.t" target="addTwinOfTwin.rhs.trr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.t-src" source="addTwinOfTwin.rhs.t" target="addTwinOfTwin.rhs.tsrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.t-in" source="addTwinOfTwin.rhs.t" target="addTwinOfTwin.rhs.tin">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.t-out" source="addTwinOfTwin.rhs.t" target="addTwinOfTwin.rhs.tout">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.t-exec" source="addTwinOfTwin.rhs.t" target="addTwinOfTwin.rhs.texec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.t-m" source="addTwinOfTwin.rhs.t" target="addTwinOfTwin.rhs.tm">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+      <edges xmi:id="addTwinOfTwin.rhs.t-c" source="addTwinOfTwin.rhs.t" target="addTwinOfTwin.rhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+    </rhs>
+
+    <mappings xmi:id="addTwinOfTwin.map.p" origin="addTwinOfTwin.lhs.p" image="addTwinOfTwin.rhs.p"/>
+    <mappings xmi:id="addTwinOfTwin.map.r" origin="addTwinOfTwin.lhs.r" image="addTwinOfTwin.rhs.r"/>
+    <mappings xmi:id="addTwinOfTwin.map.rr" origin="addTwinOfTwin.lhs.rr" image="addTwinOfTwin.rhs.rr"/>
+    <mappings xmi:id="addTwinOfTwin.map.src" origin="addTwinOfTwin.lhs.src" image="addTwinOfTwin.rhs.src"/>
+    <mappings xmi:id="addTwinOfTwin.map.in" origin="addTwinOfTwin.lhs.in" image="addTwinOfTwin.rhs.in"/>
+    <mappings xmi:id="addTwinOfTwin.map.out" origin="addTwinOfTwin.lhs.out" image="addTwinOfTwin.rhs.out"/>
+    <mappings xmi:id="addTwinOfTwin.map.exec" origin="addTwinOfTwin.lhs.exec" image="addTwinOfTwin.rhs.exec"/>
+    <mappings xmi:id="addTwinOfTwin.map.c" origin="addTwinOfTwin.lhs.c" image="addTwinOfTwin.rhs.c"/>
+    <mappings xmi:id="addTwinOfTwin.map.m" origin="addTwinOfTwin.lhs.m" image="addTwinOfTwin.rhs.m"/>
+
+    <!-- copyIn (for all): every link a -> rIn under p gets a copy a -> inId. -->
+    <multiRules xmi:id="addTwinOfTwin.copyIn" name="copyIn" checkDangling="true" injectiveMatching="true">
+      <parameters xmi:id="addTwinOfTwin.copyIn.inId" name="inId" kind="IN"/>
+      <parameters xmi:id="addTwinOfTwin.copyIn.lName" name="lName" kind="IN"/>
+      <parameters xmi:id="addTwinOfTwin.copyIn.rIn" name="rIn" kind="VAR"/>
+      <parameters xmi:id="addTwinOfTwin.copyIn.a" name="a" kind="VAR"/>
+      <lhs xmi:id="addTwinOfTwin.copyIn.lhs" name="Lhs">
+        <nodes xmi:id="addTwinOfTwin.copyIn.lhs.p" name="p" outgoing="addTwinOfTwin.copyIn.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyIn.lhs.in" name="in">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="addTwinOfTwin.copyIn.lhs.in.id" value="rIn">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyIn.lhs.l" name="l" incoming="addTwinOfTwin.copyIn.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfTwin.copyIn.lhs.l.a" value="a">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfTwin.copyIn.lhs.l.b" value="rIn">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="addTwinOfTwin.copyIn.lhs.p-l" source="addTwinOfTwin.copyIn.lhs.p" target="addTwinOfTwin.copyIn.lhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </lhs>
+      <rhs xmi:id="addTwinOfTwin.copyIn.rhs" name="Rhs">
+        <nodes xmi:id="addTwinOfTwin.copyIn.rhs.p" name="p" outgoing="addTwinOfTwin.copyIn.rhs.p-l addTwinOfTwin.copyIn.rhs.p-n">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyIn.rhs.in" name="in">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="addTwinOfTwin.copyIn.rhs.in.id" value="rIn">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyIn.rhs.l" name="l" incoming="addTwinOfTwin.copyIn.rhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfTwin.copyIn.rhs.l.a" value="a">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfTwin.copyIn.rhs.l.b" value="rIn">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyIn.rhs.n" name="n" incoming="addTwinOfTwin.copyIn.rhs.p-n">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfTwin.copyIn.rhs.n.name" value="lName">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfTwin.copyIn.rhs.n.a" value="a">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfTwin.copyIn.rhs.n.b" value="inId">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="addTwinOfTwin.copyIn.rhs.p-l" source="addTwinOfTwin.copyIn.rhs.p" target="addTwinOfTwin.copyIn.rhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+        <edges xmi:id="addTwinOfTwin.copyIn.rhs.p-n" source="addTwinOfTwin.copyIn.rhs.p" target="addTwinOfTwin.copyIn.rhs.n">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </rhs>
+      <mappings xmi:id="addTwinOfTwin.copyIn.map.p" origin="addTwinOfTwin.copyIn.lhs.p" image="addTwinOfTwin.copyIn.rhs.p"/>
+      <mappings xmi:id="addTwinOfTwin.copyIn.map.in" origin="addTwinOfTwin.copyIn.lhs.in" image="addTwinOfTwin.copyIn.rhs.in"/>
+      <mappings xmi:id="addTwinOfTwin.copyIn.map.l" origin="addTwinOfTwin.copyIn.lhs.l" image="addTwinOfTwin.copyIn.rhs.l"/>
+      <multiMappings xmi:id="addTwinOfTwin.copyIn.mm.lhs.p" origin="addTwinOfTwin.lhs.p" image="addTwinOfTwin.copyIn.lhs.p"/>
+      <multiMappings xmi:id="addTwinOfTwin.copyIn.mm.rhs.p" origin="addTwinOfTwin.rhs.p" image="addTwinOfTwin.copyIn.rhs.p"/>
+      <multiMappings xmi:id="addTwinOfTwin.copyIn.mm.lhs.in" origin="addTwinOfTwin.lhs.in" image="addTwinOfTwin.copyIn.lhs.in"/>
+      <multiMappings xmi:id="addTwinOfTwin.copyIn.mm.rhs.in" origin="addTwinOfTwin.rhs.in" image="addTwinOfTwin.copyIn.rhs.in"/>
+    </multiRules>
+
+    <!-- copyOut (for all): every link rOut -> b under p gets a copy outId -> b. -->
+    <multiRules xmi:id="addTwinOfTwin.copyOut" name="copyOut" checkDangling="true" injectiveMatching="true">
+      <parameters xmi:id="addTwinOfTwin.copyOut.outId" name="outId" kind="IN"/>
+      <parameters xmi:id="addTwinOfTwin.copyOut.lName" name="lName" kind="IN"/>
+      <parameters xmi:id="addTwinOfTwin.copyOut.rOut" name="rOut" kind="VAR"/>
+      <parameters xmi:id="addTwinOfTwin.copyOut.b" name="b" kind="VAR"/>
+      <lhs xmi:id="addTwinOfTwin.copyOut.lhs" name="Lhs">
+        <nodes xmi:id="addTwinOfTwin.copyOut.lhs.p" name="p" outgoing="addTwinOfTwin.copyOut.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyOut.lhs.out" name="out">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="addTwinOfTwin.copyOut.lhs.out.id" value="rOut">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyOut.lhs.l" name="l" incoming="addTwinOfTwin.copyOut.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfTwin.copyOut.lhs.l.a" value="rOut">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfTwin.copyOut.lhs.l.b" value="b">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="addTwinOfTwin.copyOut.lhs.p-l" source="addTwinOfTwin.copyOut.lhs.p" target="addTwinOfTwin.copyOut.lhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </lhs>
+      <rhs xmi:id="addTwinOfTwin.copyOut.rhs" name="Rhs">
+        <nodes xmi:id="addTwinOfTwin.copyOut.rhs.p" name="p" outgoing="addTwinOfTwin.copyOut.rhs.p-l addTwinOfTwin.copyOut.rhs.p-n">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyOut.rhs.out" name="out">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="addTwinOfTwin.copyOut.rhs.out.id" value="rOut">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyOut.rhs.l" name="l" incoming="addTwinOfTwin.copyOut.rhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfTwin.copyOut.rhs.l.a" value="rOut">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfTwin.copyOut.rhs.l.b" value="b">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="addTwinOfTwin.copyOut.rhs.n" name="n" incoming="addTwinOfTwin.copyOut.rhs.p-n">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="addTwinOfTwin.copyOut.rhs.n.name" value="lName">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfTwin.copyOut.rhs.n.a" value="outId">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+          <attributes xmi:id="addTwinOfTwin.copyOut.rhs.n.b" value="b">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="addTwinOfTwin.copyOut.rhs.p-l" source="addTwinOfTwin.copyOut.rhs.p" target="addTwinOfTwin.copyOut.rhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+        <edges xmi:id="addTwinOfTwin.copyOut.rhs.p-n" source="addTwinOfTwin.copyOut.rhs.p" target="addTwinOfTwin.copyOut.rhs.n">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </rhs>
+      <mappings xmi:id="addTwinOfTwin.copyOut.map.p" origin="addTwinOfTwin.copyOut.lhs.p" image="addTwinOfTwin.copyOut.rhs.p"/>
+      <mappings xmi:id="addTwinOfTwin.copyOut.map.out" origin="addTwinOfTwin.copyOut.lhs.out" image="addTwinOfTwin.copyOut.rhs.out"/>
+      <mappings xmi:id="addTwinOfTwin.copyOut.map.l" origin="addTwinOfTwin.copyOut.lhs.l" image="addTwinOfTwin.copyOut.rhs.l"/>
+      <multiMappings xmi:id="addTwinOfTwin.copyOut.mm.lhs.p" origin="addTwinOfTwin.lhs.p" image="addTwinOfTwin.copyOut.lhs.p"/>
+      <multiMappings xmi:id="addTwinOfTwin.copyOut.mm.rhs.p" origin="addTwinOfTwin.rhs.p" image="addTwinOfTwin.copyOut.rhs.p"/>
+      <multiMappings xmi:id="addTwinOfTwin.copyOut.mm.lhs.out" origin="addTwinOfTwin.lhs.out" image="addTwinOfTwin.copyOut.lhs.out"/>
+      <multiMappings xmi:id="addTwinOfTwin.copyOut.mm.rhs.out" origin="addTwinOfTwin.rhs.out" image="addTwinOfTwin.copyOut.rhs.out"/>
+    </multiRules>
+  </units>
+
+  <!-- removeTwin(t) (FR-015): deletes the twin t (it carries the marker, so an input resource never
+       matches: US5 scenario 3, decision 2), its roles, its three interfaces, its marker and its class
+       edge; o is the input resource whose ID is the marker value, oExec its Exec. The multi-rules
+       move every step link on t's Exec to oExec (moveSteps) and delete every layout link into t's
+       FlowIn (dropIn) and out of t's FlowOut (dropOut). Each multi-rule shares the kernel's
+       interface node it reads, which binds tExec, tIn, tOut in the multi-match. Every node t owns is
+       in the kernel LHS, so the kernel's checkDangling only refuses a twin with extra content. The
+       multi-rules have checkDangling="false": the shared interface node is deleted by the kernel, so
+       it is deleted in the multi-rule too, and its container edge from t (in the kernel only) would
+       otherwise make every multi-match dangling. They delete nothing else but links, whose only
+       edge, the containment from p, is in their LHS. -->
+  <units xsi:type="henshin:Rule" xmi:id="removeTwin" name="removeTwin" checkDangling="true" injectiveMatching="true">
+    <parameters xmi:id="removeTwin.t" name="t"/>
+    <parameters xmi:id="removeTwin.RR_RESOURCE" name="RR_RESOURCE" kind="IN"/>
+    <parameters xmi:id="removeTwin.SRC_SERVER" name="SRC_SERVER" kind="IN"/>
+    <parameters xmi:id="removeTwin.FLOW_IN" name="FLOW_IN" kind="IN"/>
+    <parameters xmi:id="removeTwin.FLOW_OUT" name="FLOW_OUT" kind="IN"/>
+    <parameters xmi:id="removeTwin.EXEC" name="EXEC" kind="IN"/>
+    <parameters xmi:id="removeTwin.MARKER" name="MARKER" kind="IN"/>
+    <parameters xmi:id="removeTwin.origin" name="origin" kind="VAR"/>
+    <parameters xmi:id="removeTwin.tIn" name="tIn" kind="VAR"/>
+    <parameters xmi:id="removeTwin.tOut" name="tOut" kind="VAR"/>
+    <parameters xmi:id="removeTwin.tExec" name="tExec" kind="VAR"/>
+    <parameters xmi:id="removeTwin.oExec" name="oExec" kind="VAR"/>
+
+    <lhs xmi:id="removeTwin.lhs" name="Lhs">
+      <nodes xmi:id="removeTwin.lhs.p" name="p" outgoing="removeTwin.lhs.p-t">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="removeTwin.lhs.t" name="t" incoming="removeTwin.lhs.p-t" outgoing="removeTwin.lhs.t-rr removeTwin.lhs.t-src removeTwin.lhs.t-in removeTwin.lhs.t-out removeTwin.lhs.t-exec removeTwin.lhs.t-m removeTwin.lhs.t-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="removeTwin.lhs.rr" incoming="removeTwin.lhs.t-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="removeTwin.lhs.rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="removeTwin.lhs.src" incoming="removeTwin.lhs.t-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="removeTwin.lhs.src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="removeTwin.lhs.in" name="in" incoming="removeTwin.lhs.t-in">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="removeTwin.lhs.in.name" value="FLOW_IN">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="removeTwin.lhs.in.id" value="tIn">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="removeTwin.lhs.out" name="out" incoming="removeTwin.lhs.t-out">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="removeTwin.lhs.out.name" value="FLOW_OUT">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="removeTwin.lhs.out.id" value="tOut">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="removeTwin.lhs.exec" name="exec" incoming="removeTwin.lhs.t-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="removeTwin.lhs.exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="removeTwin.lhs.exec.id" value="tExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <!-- Twin pattern: t's marker, whose value is the ID of its input resource. -->
+      <nodes xmi:id="removeTwin.lhs.m" incoming="removeTwin.lhs.t-m">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="removeTwin.lhs.m.name" value="MARKER">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="removeTwin.lhs.m.value" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="removeTwin.lhs.c" name="c" incoming="removeTwin.lhs.t-c">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <!-- The input resource the twin descends from, and its Exec. -->
+      <nodes xmi:id="removeTwin.lhs.o" name="o" outgoing="removeTwin.lhs.o-exec">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+        <attributes xmi:id="removeTwin.lhs.o.id" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="removeTwin.lhs.oexec" name="oexec" incoming="removeTwin.lhs.o-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="removeTwin.lhs.oexec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="removeTwin.lhs.oexec.id" value="oExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="removeTwin.lhs.p-t" source="removeTwin.lhs.p" target="removeTwin.lhs.t">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalElement"/>
+      </edges>
+      <edges xmi:id="removeTwin.lhs.t-rr" source="removeTwin.lhs.t" target="removeTwin.lhs.rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="removeTwin.lhs.t-src" source="removeTwin.lhs.t" target="removeTwin.lhs.src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="removeTwin.lhs.t-in" source="removeTwin.lhs.t" target="removeTwin.lhs.in">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="removeTwin.lhs.t-out" source="removeTwin.lhs.t" target="removeTwin.lhs.out">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="removeTwin.lhs.t-exec" source="removeTwin.lhs.t" target="removeTwin.lhs.exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="removeTwin.lhs.t-m" source="removeTwin.lhs.t" target="removeTwin.lhs.m">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+      <edges xmi:id="removeTwin.lhs.t-c" source="removeTwin.lhs.t" target="removeTwin.lhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="removeTwin.lhs.o-exec" source="removeTwin.lhs.o" target="removeTwin.lhs.oexec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+    </lhs>
+
+    <!-- Preserved: p, c, o and its Exec. Everything of t is deleted. -->
+    <rhs xmi:id="removeTwin.rhs" name="Rhs">
+      <nodes xmi:id="removeTwin.rhs.p" name="p">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="removeTwin.rhs.c" name="c">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="removeTwin.rhs.o" name="o" outgoing="removeTwin.rhs.o-exec">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+        <attributes xmi:id="removeTwin.rhs.o.id" value="origin">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="removeTwin.rhs.oexec" name="oexec" incoming="removeTwin.rhs.o-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="removeTwin.rhs.oexec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="removeTwin.rhs.oexec.id" value="oExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="removeTwin.rhs.o-exec" source="removeTwin.rhs.o" target="removeTwin.rhs.oexec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+    </rhs>
+
+    <mappings xmi:id="removeTwin.map.p" origin="removeTwin.lhs.p" image="removeTwin.rhs.p"/>
+    <mappings xmi:id="removeTwin.map.c" origin="removeTwin.lhs.c" image="removeTwin.rhs.c"/>
+    <mappings xmi:id="removeTwin.map.o" origin="removeTwin.lhs.o" image="removeTwin.rhs.o"/>
+    <mappings xmi:id="removeTwin.map.oexec" origin="removeTwin.lhs.oexec" image="removeTwin.rhs.oexec"/>
+
+    <!-- moveSteps (for all): every link l under p with side B = tExec gets side B = oExec. -->
+    <multiRules xmi:id="removeTwin.moveSteps" name="moveSteps" checkDangling="false" injectiveMatching="true">
+      <parameters xmi:id="removeTwin.moveSteps.tExec" name="tExec" kind="VAR"/>
+      <parameters xmi:id="removeTwin.moveSteps.oExec" name="oExec" kind="VAR"/>
+      <lhs xmi:id="removeTwin.moveSteps.lhs" name="Lhs">
+        <nodes xmi:id="removeTwin.moveSteps.lhs.p" name="p" outgoing="removeTwin.moveSteps.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="removeTwin.moveSteps.lhs.exec" name="exec">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="removeTwin.moveSteps.lhs.exec.id" value="tExec">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="removeTwin.moveSteps.lhs.oexec" name="oexec">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="removeTwin.moveSteps.lhs.oexec.id" value="oExec">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="removeTwin.moveSteps.lhs.l" name="l" incoming="removeTwin.moveSteps.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="removeTwin.moveSteps.lhs.l.b" value="tExec">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="removeTwin.moveSteps.lhs.p-l" source="removeTwin.moveSteps.lhs.p" target="removeTwin.moveSteps.lhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </lhs>
+      <rhs xmi:id="removeTwin.moveSteps.rhs" name="Rhs">
+        <nodes xmi:id="removeTwin.moveSteps.rhs.p" name="p" outgoing="removeTwin.moveSteps.rhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="removeTwin.moveSteps.rhs.oexec" name="oexec">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="removeTwin.moveSteps.rhs.oexec.id" value="oExec">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="removeTwin.moveSteps.rhs.l" name="l" incoming="removeTwin.moveSteps.rhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="removeTwin.moveSteps.rhs.l.b" value="oExec">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="removeTwin.moveSteps.rhs.p-l" source="removeTwin.moveSteps.rhs.p" target="removeTwin.moveSteps.rhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </rhs>
+      <mappings xmi:id="removeTwin.moveSteps.map.p" origin="removeTwin.moveSteps.lhs.p" image="removeTwin.moveSteps.rhs.p"/>
+      <mappings xmi:id="removeTwin.moveSteps.map.oexec" origin="removeTwin.moveSteps.lhs.oexec" image="removeTwin.moveSteps.rhs.oexec"/>
+      <mappings xmi:id="removeTwin.moveSteps.map.l" origin="removeTwin.moveSteps.lhs.l" image="removeTwin.moveSteps.rhs.l"/>
+      <multiMappings xmi:id="removeTwin.moveSteps.mm.lhs.p" origin="removeTwin.lhs.p" image="removeTwin.moveSteps.lhs.p"/>
+      <multiMappings xmi:id="removeTwin.moveSteps.mm.rhs.p" origin="removeTwin.rhs.p" image="removeTwin.moveSteps.rhs.p"/>
+      <multiMappings xmi:id="removeTwin.moveSteps.mm.lhs.exec" origin="removeTwin.lhs.exec" image="removeTwin.moveSteps.lhs.exec"/>
+      <multiMappings xmi:id="removeTwin.moveSteps.mm.lhs.oexec" origin="removeTwin.lhs.oexec" image="removeTwin.moveSteps.lhs.oexec"/>
+      <multiMappings xmi:id="removeTwin.moveSteps.mm.rhs.oexec" origin="removeTwin.rhs.oexec" image="removeTwin.moveSteps.rhs.oexec"/>
+    </multiRules>
+
+    <!-- dropIn (for all): every link l under p with side B = tIn is deleted. -->
+    <multiRules xmi:id="removeTwin.dropIn" name="dropIn" checkDangling="false" injectiveMatching="true">
+      <parameters xmi:id="removeTwin.dropIn.tIn" name="tIn" kind="VAR"/>
+      <lhs xmi:id="removeTwin.dropIn.lhs" name="Lhs">
+        <nodes xmi:id="removeTwin.dropIn.lhs.p" name="p" outgoing="removeTwin.dropIn.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="removeTwin.dropIn.lhs.in" name="in">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="removeTwin.dropIn.lhs.in.id" value="tIn">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="removeTwin.dropIn.lhs.l" name="l" incoming="removeTwin.dropIn.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="removeTwin.dropIn.lhs.l.b" value="tIn">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="removeTwin.dropIn.lhs.p-l" source="removeTwin.dropIn.lhs.p" target="removeTwin.dropIn.lhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </lhs>
+      <rhs xmi:id="removeTwin.dropIn.rhs" name="Rhs">
+        <nodes xmi:id="removeTwin.dropIn.rhs.p" name="p">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+      </rhs>
+      <mappings xmi:id="removeTwin.dropIn.map.p" origin="removeTwin.dropIn.lhs.p" image="removeTwin.dropIn.rhs.p"/>
+      <multiMappings xmi:id="removeTwin.dropIn.mm.lhs.p" origin="removeTwin.lhs.p" image="removeTwin.dropIn.lhs.p"/>
+      <multiMappings xmi:id="removeTwin.dropIn.mm.rhs.p" origin="removeTwin.rhs.p" image="removeTwin.dropIn.rhs.p"/>
+      <multiMappings xmi:id="removeTwin.dropIn.mm.lhs.in" origin="removeTwin.lhs.in" image="removeTwin.dropIn.lhs.in"/>
+    </multiRules>
+
+    <!-- dropOut (for all): every link l under p with side A = tOut is deleted. -->
+    <multiRules xmi:id="removeTwin.dropOut" name="dropOut" checkDangling="false" injectiveMatching="true">
+      <parameters xmi:id="removeTwin.dropOut.tOut" name="tOut" kind="VAR"/>
+      <lhs xmi:id="removeTwin.dropOut.lhs" name="Lhs">
+        <nodes xmi:id="removeTwin.dropOut.lhs.p" name="p" outgoing="removeTwin.dropOut.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+        <nodes xmi:id="removeTwin.dropOut.lhs.out" name="out">
+          <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+          <attributes xmi:id="removeTwin.dropOut.lhs.out.id" value="tOut">
+            <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+          </attributes>
+        </nodes>
+        <nodes xmi:id="removeTwin.dropOut.lhs.l" name="l" incoming="removeTwin.dropOut.lhs.p-l">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+          <attributes xmi:id="removeTwin.dropOut.lhs.l.a" value="tOut">
+            <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+          </attributes>
+        </nodes>
+        <edges xmi:id="removeTwin.dropOut.lhs.p-l" source="removeTwin.dropOut.lhs.p" target="removeTwin.dropOut.lhs.l">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/internalLink"/>
+        </edges>
+      </lhs>
+      <rhs xmi:id="removeTwin.dropOut.rhs" name="Rhs">
+        <nodes xmi:id="removeTwin.dropOut.rhs.p" name="p">
+          <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+        </nodes>
+      </rhs>
+      <mappings xmi:id="removeTwin.dropOut.map.p" origin="removeTwin.dropOut.lhs.p" image="removeTwin.dropOut.rhs.p"/>
+      <multiMappings xmi:id="removeTwin.dropOut.mm.lhs.p" origin="removeTwin.lhs.p" image="removeTwin.dropOut.lhs.p"/>
+      <multiMappings xmi:id="removeTwin.dropOut.mm.rhs.p" origin="removeTwin.rhs.p" image="removeTwin.dropOut.rhs.p"/>
+      <multiMappings xmi:id="removeTwin.dropOut.mm.lhs.out" origin="removeTwin.lhs.out" image="removeTwin.dropOut.lhs.out"/>
+    </multiRules>
+  </units>
+
+  <!-- reassignStepSameClass(s, r, r2) (FR-016, reported reassignStep): the step s (supported role
+       SRC_STEP) runs on the resource r through the link l (side A = the iD sRes of an interface of
+       s, side B = rExec, r's Exec); the rule sets side B to r2Exec, the Exec of the resource r2 of
+       the same class c. r2 differs from r by injective matching, so the rule never applies with
+       r = r2; a resource of another class of the same kind (after a swapModel) is the business of
+       reassignStepOtherClass, and one of another kind is no target of either rule. Only side B of l changes: the routing follows from it (FR-018). The
+       step's interface is matched by its iD alone: a step has the one interface Resource. -->
+  <units xsi:type="henshin:Rule" xmi:id="reassignStepSameClass" name="reassignStepSameClass" checkDangling="true" injectiveMatching="true">
+    <parameters xmi:id="reassignStepSameClass.s" name="s"/>
+    <parameters xmi:id="reassignStepSameClass.r" name="r"/>
+    <parameters xmi:id="reassignStepSameClass.r2" name="r2"/>
+    <parameters xmi:id="reassignStepSameClass.RR_RESOURCE" name="RR_RESOURCE" kind="IN"/>
+    <parameters xmi:id="reassignStepSameClass.SRC_SERVER" name="SRC_SERVER" kind="IN"/>
+    <parameters xmi:id="reassignStepSameClass.SRC_STEP" name="SRC_STEP" kind="IN"/>
+    <parameters xmi:id="reassignStepSameClass.EXEC" name="EXEC" kind="IN"/>
+    <parameters xmi:id="reassignStepSameClass.sRes" name="sRes" kind="VAR"/>
+    <parameters xmi:id="reassignStepSameClass.rExec" name="rExec" kind="VAR"/>
+    <parameters xmi:id="reassignStepSameClass.r2Exec" name="r2Exec" kind="VAR"/>
+
+    <lhs xmi:id="reassignStepSameClass.lhs" name="Lhs">
+      <!-- The step, its role and its interface. -->
+      <nodes xmi:id="reassignStepSameClass.lhs.s" name="s" outgoing="reassignStepSameClass.lhs.s-src reassignStepSameClass.lhs.s-res">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.ssrc" incoming="reassignStepSameClass.lhs.s-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.ssrc.path" value="SRC_STEP">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.sres" incoming="reassignStepSameClass.lhs.s-res">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.sres.id" value="sRes">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <!-- The step link sRes -> rExec. -->
+      <nodes xmi:id="reassignStepSameClass.lhs.l" name="l">
+        <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.l.a" value="sRes">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+        </attributes>
+        <attributes xmi:id="reassignStepSameClass.lhs.l.b" value="rExec">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+        </attributes>
+      </nodes>
+      <!-- R(r) of class c. -->
+      <nodes xmi:id="reassignStepSameClass.lhs.r" name="r" outgoing="reassignStepSameClass.lhs.r-rr reassignStepSameClass.lhs.r-src reassignStepSameClass.lhs.r-exec reassignStepSameClass.lhs.r-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.rrr" incoming="reassignStepSameClass.lhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.rrr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.rsrc" incoming="reassignStepSameClass.lhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.rsrc.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.rexec" incoming="reassignStepSameClass.lhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.rexec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepSameClass.lhs.rexec.id" value="rExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.c" name="c" incoming="reassignStepSameClass.lhs.r-c reassignStepSameClass.lhs.r2-c">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <!-- R(r2) of the same class c. -->
+      <nodes xmi:id="reassignStepSameClass.lhs.r2" name="r2" outgoing="reassignStepSameClass.lhs.r2-rr reassignStepSameClass.lhs.r2-src reassignStepSameClass.lhs.r2-exec reassignStepSameClass.lhs.r2-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.r2rr" incoming="reassignStepSameClass.lhs.r2-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.r2rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.r2src" incoming="reassignStepSameClass.lhs.r2-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.r2src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.lhs.r2exec" incoming="reassignStepSameClass.lhs.r2-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepSameClass.lhs.r2exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepSameClass.lhs.r2exec.id" value="r2Exec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="reassignStepSameClass.lhs.s-src" source="reassignStepSameClass.lhs.s" target="reassignStepSameClass.lhs.ssrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.s-res" source="reassignStepSameClass.lhs.s" target="reassignStepSameClass.lhs.sres">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.r-rr" source="reassignStepSameClass.lhs.r" target="reassignStepSameClass.lhs.rrr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.r-src" source="reassignStepSameClass.lhs.r" target="reassignStepSameClass.lhs.rsrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.r-exec" source="reassignStepSameClass.lhs.r" target="reassignStepSameClass.lhs.rexec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.r-c" source="reassignStepSameClass.lhs.r" target="reassignStepSameClass.lhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.r2-rr" source="reassignStepSameClass.lhs.r2" target="reassignStepSameClass.lhs.r2rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.r2-src" source="reassignStepSameClass.lhs.r2" target="reassignStepSameClass.lhs.r2src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.r2-exec" source="reassignStepSameClass.lhs.r2" target="reassignStepSameClass.lhs.r2exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.lhs.r2-c" source="reassignStepSameClass.lhs.r2" target="reassignStepSameClass.lhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+    </lhs>
+
+    <!-- Everything preserved; only l's side B becomes r2Exec. -->
+    <rhs xmi:id="reassignStepSameClass.rhs" name="Rhs">
+      <nodes xmi:id="reassignStepSameClass.rhs.s" name="s" outgoing="reassignStepSameClass.rhs.s-src reassignStepSameClass.rhs.s-res">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.ssrc" incoming="reassignStepSameClass.rhs.s-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.ssrc.path" value="SRC_STEP">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.sres" incoming="reassignStepSameClass.rhs.s-res">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.sres.id" value="sRes">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.l" name="l">
+        <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.l.a" value="sRes">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+        </attributes>
+        <attributes xmi:id="reassignStepSameClass.rhs.l.b" value="r2Exec">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.r" name="r" outgoing="reassignStepSameClass.rhs.r-rr reassignStepSameClass.rhs.r-src reassignStepSameClass.rhs.r-exec reassignStepSameClass.rhs.r-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.rrr" incoming="reassignStepSameClass.rhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.rrr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.rsrc" incoming="reassignStepSameClass.rhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.rsrc.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.rexec" incoming="reassignStepSameClass.rhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.rexec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepSameClass.rhs.rexec.id" value="rExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.c" name="c" incoming="reassignStepSameClass.rhs.r-c reassignStepSameClass.rhs.r2-c">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.r2" name="r2" outgoing="reassignStepSameClass.rhs.r2-rr reassignStepSameClass.rhs.r2-src reassignStepSameClass.rhs.r2-exec reassignStepSameClass.rhs.r2-c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.r2rr" incoming="reassignStepSameClass.rhs.r2-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.r2rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.r2src" incoming="reassignStepSameClass.rhs.r2-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.r2src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepSameClass.rhs.r2exec" incoming="reassignStepSameClass.rhs.r2-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepSameClass.rhs.r2exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepSameClass.rhs.r2exec.id" value="r2Exec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="reassignStepSameClass.rhs.s-src" source="reassignStepSameClass.rhs.s" target="reassignStepSameClass.rhs.ssrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.s-res" source="reassignStepSameClass.rhs.s" target="reassignStepSameClass.rhs.sres">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.r-rr" source="reassignStepSameClass.rhs.r" target="reassignStepSameClass.rhs.rrr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.r-src" source="reassignStepSameClass.rhs.r" target="reassignStepSameClass.rhs.rsrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.r-exec" source="reassignStepSameClass.rhs.r" target="reassignStepSameClass.rhs.rexec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.r-c" source="reassignStepSameClass.rhs.r" target="reassignStepSameClass.rhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.r2-rr" source="reassignStepSameClass.rhs.r2" target="reassignStepSameClass.rhs.r2rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.r2-src" source="reassignStepSameClass.rhs.r2" target="reassignStepSameClass.rhs.r2src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.r2-exec" source="reassignStepSameClass.rhs.r2" target="reassignStepSameClass.rhs.r2exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepSameClass.rhs.r2-c" source="reassignStepSameClass.rhs.r2" target="reassignStepSameClass.rhs.c">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+    </rhs>
+
+    <mappings xmi:id="reassignStepSameClass.map.s" origin="reassignStepSameClass.lhs.s" image="reassignStepSameClass.rhs.s"/>
+    <mappings xmi:id="reassignStepSameClass.map.ssrc" origin="reassignStepSameClass.lhs.ssrc" image="reassignStepSameClass.rhs.ssrc"/>
+    <mappings xmi:id="reassignStepSameClass.map.sres" origin="reassignStepSameClass.lhs.sres" image="reassignStepSameClass.rhs.sres"/>
+    <mappings xmi:id="reassignStepSameClass.map.l" origin="reassignStepSameClass.lhs.l" image="reassignStepSameClass.rhs.l"/>
+    <mappings xmi:id="reassignStepSameClass.map.r" origin="reassignStepSameClass.lhs.r" image="reassignStepSameClass.rhs.r"/>
+    <mappings xmi:id="reassignStepSameClass.map.rrr" origin="reassignStepSameClass.lhs.rrr" image="reassignStepSameClass.rhs.rrr"/>
+    <mappings xmi:id="reassignStepSameClass.map.rsrc" origin="reassignStepSameClass.lhs.rsrc" image="reassignStepSameClass.rhs.rsrc"/>
+    <mappings xmi:id="reassignStepSameClass.map.rexec" origin="reassignStepSameClass.lhs.rexec" image="reassignStepSameClass.rhs.rexec"/>
+    <mappings xmi:id="reassignStepSameClass.map.c" origin="reassignStepSameClass.lhs.c" image="reassignStepSameClass.rhs.c"/>
+    <mappings xmi:id="reassignStepSameClass.map.r2" origin="reassignStepSameClass.lhs.r2" image="reassignStepSameClass.rhs.r2"/>
+    <mappings xmi:id="reassignStepSameClass.map.r2rr" origin="reassignStepSameClass.lhs.r2rr" image="reassignStepSameClass.rhs.r2rr"/>
+    <mappings xmi:id="reassignStepSameClass.map.r2src" origin="reassignStepSameClass.lhs.r2src" image="reassignStepSameClass.rhs.r2src"/>
+    <mappings xmi:id="reassignStepSameClass.map.r2exec" origin="reassignStepSameClass.lhs.r2exec" image="reassignStepSameClass.rhs.r2exec"/>
+  </units>
+
+  <!-- reassignStepOtherClass(s, r, r2) (FR-016, reported reassignStep): as reassignStepSameClass,
+       but r is of class c1 and r2 of class c2, two classes with the same Kind k (c1 differs from c2
+       by injective matching): the target of a step after a swapModel of either resource. -->
+  <units xsi:type="henshin:Rule" xmi:id="reassignStepOtherClass" name="reassignStepOtherClass" checkDangling="true" injectiveMatching="true">
+    <parameters xmi:id="reassignStepOtherClass.s" name="s"/>
+    <parameters xmi:id="reassignStepOtherClass.r" name="r"/>
+    <parameters xmi:id="reassignStepOtherClass.r2" name="r2"/>
+    <parameters xmi:id="reassignStepOtherClass.RR_RESOURCE" name="RR_RESOURCE" kind="IN"/>
+    <parameters xmi:id="reassignStepOtherClass.SRC_SERVER" name="SRC_SERVER" kind="IN"/>
+    <parameters xmi:id="reassignStepOtherClass.SRC_STEP" name="SRC_STEP" kind="IN"/>
+    <parameters xmi:id="reassignStepOtherClass.EXEC" name="EXEC" kind="IN"/>
+    <parameters xmi:id="reassignStepOtherClass.KIND" name="KIND" kind="IN"/>
+    <parameters xmi:id="reassignStepOtherClass.sRes" name="sRes" kind="VAR"/>
+    <parameters xmi:id="reassignStepOtherClass.rExec" name="rExec" kind="VAR"/>
+    <parameters xmi:id="reassignStepOtherClass.r2Exec" name="r2Exec" kind="VAR"/>
+    <parameters xmi:id="reassignStepOtherClass.k" name="k" kind="VAR"/>
+
+    <lhs xmi:id="reassignStepOtherClass.lhs" name="Lhs">
+      <nodes xmi:id="reassignStepOtherClass.lhs.s" name="s" outgoing="reassignStepOtherClass.lhs.s-src reassignStepOtherClass.lhs.s-res">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.ssrc" incoming="reassignStepOtherClass.lhs.s-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.ssrc.path" value="SRC_STEP">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.sres" incoming="reassignStepOtherClass.lhs.s-res">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.sres.id" value="sRes">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.l" name="l">
+        <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.l.a" value="sRes">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.lhs.l.b" value="rExec">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.r" name="r" outgoing="reassignStepOtherClass.lhs.r-rr reassignStepOtherClass.lhs.r-src reassignStepOtherClass.lhs.r-exec reassignStepOtherClass.lhs.r-c1">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.rrr" incoming="reassignStepOtherClass.lhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.rrr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.rsrc" incoming="reassignStepOtherClass.lhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.rsrc.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.rexec" incoming="reassignStepOtherClass.lhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.rexec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.lhs.rexec.id" value="rExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.c1" name="c1" incoming="reassignStepOtherClass.lhs.r-c1" outgoing="reassignStepOtherClass.lhs.c1-kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.c1Kind" incoming="reassignStepOtherClass.lhs.c1-kind">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.c1Kind.name" value="KIND">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.lhs.c1Kind.value" value="k">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.r2" name="r2" outgoing="reassignStepOtherClass.lhs.r2-rr reassignStepOtherClass.lhs.r2-src reassignStepOtherClass.lhs.r2-exec reassignStepOtherClass.lhs.r2-c2">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.r2rr" incoming="reassignStepOtherClass.lhs.r2-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.r2rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.r2src" incoming="reassignStepOtherClass.lhs.r2-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.r2src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.r2exec" incoming="reassignStepOtherClass.lhs.r2-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.r2exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.lhs.r2exec.id" value="r2Exec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.c2" name="c2" incoming="reassignStepOtherClass.lhs.r2-c2" outgoing="reassignStepOtherClass.lhs.c2-kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.lhs.c2Kind" incoming="reassignStepOtherClass.lhs.c2-kind">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="reassignStepOtherClass.lhs.c2Kind.name" value="KIND">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.lhs.c2Kind.value" value="k">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="reassignStepOtherClass.lhs.s-src" source="reassignStepOtherClass.lhs.s" target="reassignStepOtherClass.lhs.ssrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.s-res" source="reassignStepOtherClass.lhs.s" target="reassignStepOtherClass.lhs.sres">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.r-rr" source="reassignStepOtherClass.lhs.r" target="reassignStepOtherClass.lhs.rrr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.r-src" source="reassignStepOtherClass.lhs.r" target="reassignStepOtherClass.lhs.rsrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.r-exec" source="reassignStepOtherClass.lhs.r" target="reassignStepOtherClass.lhs.rexec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.r-c1" source="reassignStepOtherClass.lhs.r" target="reassignStepOtherClass.lhs.c1">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.c1-kind" source="reassignStepOtherClass.lhs.c1" target="reassignStepOtherClass.lhs.c1Kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.r2-rr" source="reassignStepOtherClass.lhs.r2" target="reassignStepOtherClass.lhs.r2rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.r2-src" source="reassignStepOtherClass.lhs.r2" target="reassignStepOtherClass.lhs.r2src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.r2-exec" source="reassignStepOtherClass.lhs.r2" target="reassignStepOtherClass.lhs.r2exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.r2-c2" source="reassignStepOtherClass.lhs.r2" target="reassignStepOtherClass.lhs.c2">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.lhs.c2-kind" source="reassignStepOtherClass.lhs.c2" target="reassignStepOtherClass.lhs.c2Kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+    </lhs>
+
+    <!-- Everything preserved; only l's side B becomes r2Exec. -->
+    <rhs xmi:id="reassignStepOtherClass.rhs" name="Rhs">
+      <nodes xmi:id="reassignStepOtherClass.rhs.s" name="s" outgoing="reassignStepOtherClass.rhs.s-src reassignStepOtherClass.rhs.s-res">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.ssrc" incoming="reassignStepOtherClass.rhs.s-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.ssrc.path" value="SRC_STEP">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.sres" incoming="reassignStepOtherClass.rhs.s-res">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.sres.id" value="sRes">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.l" name="l">
+        <type href="http://www.dke.de/CAEX/300#//InternalLink"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.l.a" value="sRes">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideA"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.rhs.l.b" value="r2Exec">
+          <type href="http://www.dke.de/CAEX/300#//InternalLink/refPartnerSideB"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.r" name="r" outgoing="reassignStepOtherClass.rhs.r-rr reassignStepOtherClass.rhs.r-src reassignStepOtherClass.rhs.r-exec reassignStepOtherClass.rhs.r-c1">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.rrr" incoming="reassignStepOtherClass.rhs.r-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.rrr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.rsrc" incoming="reassignStepOtherClass.rhs.r-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.rsrc.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.rexec" incoming="reassignStepOtherClass.rhs.r-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.rexec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.rhs.rexec.id" value="rExec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.c1" name="c1" incoming="reassignStepOtherClass.rhs.r-c1" outgoing="reassignStepOtherClass.rhs.c1-kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.c1Kind" incoming="reassignStepOtherClass.rhs.c1-kind">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.c1Kind.name" value="KIND">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.rhs.c1Kind.value" value="k">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.r2" name="r2" outgoing="reassignStepOtherClass.rhs.r2-rr reassignStepOtherClass.rhs.r2-src reassignStepOtherClass.rhs.r2-exec reassignStepOtherClass.rhs.r2-c2">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.r2rr" incoming="reassignStepOtherClass.rhs.r2-rr">
+        <type href="http://www.dke.de/CAEX/300#//RoleRequirements"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.r2rr.path" value="RR_RESOURCE">
+          <type href="http://www.dke.de/CAEX/300#//RoleRequirements/refBaseRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.r2src" incoming="reassignStepOtherClass.rhs.r2-src">
+        <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.r2src.path" value="SRC_SERVER">
+          <type href="http://www.dke.de/CAEX/300#//SupportedRoleClass/refRoleClassPath"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.r2exec" incoming="reassignStepOtherClass.rhs.r2-exec">
+        <type href="http://www.dke.de/CAEX/300#//InterfaceClass"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.r2exec.name" value="EXEC">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.rhs.r2exec.id" value="r2Exec">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/iD"/>
+        </attributes>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.c2" name="c2" incoming="reassignStepOtherClass.rhs.r2-c2" outgoing="reassignStepOtherClass.rhs.c2-kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass"/>
+      </nodes>
+      <nodes xmi:id="reassignStepOtherClass.rhs.c2Kind" incoming="reassignStepOtherClass.rhs.c2-kind">
+        <type href="http://www.dke.de/CAEX/300#//Attribute"/>
+        <attributes xmi:id="reassignStepOtherClass.rhs.c2Kind.name" value="KIND">
+          <type href="http://www.dke.de/CAEX/300#//CAEXObject/name"/>
+        </attributes>
+        <attributes xmi:id="reassignStepOtherClass.rhs.c2Kind.value" value="k">
+          <type href="http://www.dke.de/CAEX/300#//Attribute/value"/>
+        </attributes>
+      </nodes>
+      <edges xmi:id="reassignStepOtherClass.rhs.s-src" source="reassignStepOtherClass.rhs.s" target="reassignStepOtherClass.rhs.ssrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.s-res" source="reassignStepOtherClass.rhs.s" target="reassignStepOtherClass.rhs.sres">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.r-rr" source="reassignStepOtherClass.rhs.r" target="reassignStepOtherClass.rhs.rrr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.r-src" source="reassignStepOtherClass.rhs.r" target="reassignStepOtherClass.rhs.rsrc">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.r-exec" source="reassignStepOtherClass.rhs.r" target="reassignStepOtherClass.rhs.rexec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.r-c1" source="reassignStepOtherClass.rhs.r" target="reassignStepOtherClass.rhs.c1">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.c1-kind" source="reassignStepOtherClass.rhs.c1" target="reassignStepOtherClass.rhs.c1Kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.r2-rr" source="reassignStepOtherClass.rhs.r2" target="reassignStepOtherClass.rhs.r2rr">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/roleRequirements"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.r2-src" source="reassignStepOtherClass.rhs.r2" target="reassignStepOtherClass.rhs.r2src">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/supportedRoleClass"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.r2-exec" source="reassignStepOtherClass.rhs.r2" target="reassignStepOtherClass.rhs.r2exec">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/externalInterface"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.r2-c2" source="reassignStepOtherClass.rhs.r2" target="reassignStepOtherClass.rhs.c2">
+        <type href="http://www.dke.de/CAEX/300#//InternalElement/baseSystemUnit"/>
+      </edges>
+      <edges xmi:id="reassignStepOtherClass.rhs.c2-kind" source="reassignStepOtherClass.rhs.c2" target="reassignStepOtherClass.rhs.c2Kind">
+        <type href="http://www.dke.de/CAEX/300#//SystemUnitClass/attribute"/>
+      </edges>
+    </rhs>
+
+    <mappings xmi:id="reassignStepOtherClass.map.s" origin="reassignStepOtherClass.lhs.s" image="reassignStepOtherClass.rhs.s"/>
+    <mappings xmi:id="reassignStepOtherClass.map.ssrc" origin="reassignStepOtherClass.lhs.ssrc" image="reassignStepOtherClass.rhs.ssrc"/>
+    <mappings xmi:id="reassignStepOtherClass.map.sres" origin="reassignStepOtherClass.lhs.sres" image="reassignStepOtherClass.rhs.sres"/>
+    <mappings xmi:id="reassignStepOtherClass.map.l" origin="reassignStepOtherClass.lhs.l" image="reassignStepOtherClass.rhs.l"/>
+    <mappings xmi:id="reassignStepOtherClass.map.r" origin="reassignStepOtherClass.lhs.r" image="reassignStepOtherClass.rhs.r"/>
+    <mappings xmi:id="reassignStepOtherClass.map.rrr" origin="reassignStepOtherClass.lhs.rrr" image="reassignStepOtherClass.rhs.rrr"/>
+    <mappings xmi:id="reassignStepOtherClass.map.rsrc" origin="reassignStepOtherClass.lhs.rsrc" image="reassignStepOtherClass.rhs.rsrc"/>
+    <mappings xmi:id="reassignStepOtherClass.map.rexec" origin="reassignStepOtherClass.lhs.rexec" image="reassignStepOtherClass.rhs.rexec"/>
+    <mappings xmi:id="reassignStepOtherClass.map.c1" origin="reassignStepOtherClass.lhs.c1" image="reassignStepOtherClass.rhs.c1"/>
+    <mappings xmi:id="reassignStepOtherClass.map.c1Kind" origin="reassignStepOtherClass.lhs.c1Kind" image="reassignStepOtherClass.rhs.c1Kind"/>
+    <mappings xmi:id="reassignStepOtherClass.map.r2" origin="reassignStepOtherClass.lhs.r2" image="reassignStepOtherClass.rhs.r2"/>
+    <mappings xmi:id="reassignStepOtherClass.map.r2rr" origin="reassignStepOtherClass.lhs.r2rr" image="reassignStepOtherClass.rhs.r2rr"/>
+    <mappings xmi:id="reassignStepOtherClass.map.r2src" origin="reassignStepOtherClass.lhs.r2src" image="reassignStepOtherClass.rhs.r2src"/>
+    <mappings xmi:id="reassignStepOtherClass.map.r2exec" origin="reassignStepOtherClass.lhs.r2exec" image="reassignStepOtherClass.rhs.r2exec"/>
+    <mappings xmi:id="reassignStepOtherClass.map.c2" origin="reassignStepOtherClass.lhs.c2" image="reassignStepOtherClass.rhs.c2"/>
+    <mappings xmi:id="reassignStepOtherClass.map.c2Kind" origin="reassignStepOtherClass.lhs.c2Kind" image="reassignStepOtherClass.rhs.c2Kind"/>
+  </units>
+</henshin:Module>
