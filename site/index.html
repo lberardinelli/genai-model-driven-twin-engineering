@@ -1,18 +1,18 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Template: scripts/build_site.py fills the double-brace fields from the models and the README. -->
+<!-- Template: scripts/build_site.py fills the double-brace fields. The start page: the plant, the engineer behind the tool, and three paths. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Model-driven digital twin engineering, assisted by GenAI</title>
+<title>Model Driven Digital Twin Engineering, assisted by GenAI</title>
 <meta name="description" content="An incremental use case that combines model-driven engineering (MDE), digital twins (DT) and generative AI (GenAI). First question: which station limits your plant, before you build it?">
 <meta name="theme-color" content="#0b1b38">
 <link rel="canonical" href="https://lberardinelli.github.io/genai-model-driven-twin-engineering/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/">
-<meta property="og:title" content="Model-driven digital twin engineering, assisted by GenAI">
-<meta property="og:description" content="Change the plant yourself: double the crane speed and see which station limits the plant, in your browser.">
+<meta property="og:title" content="Model Driven Digital Twin Engineering, assisted by GenAI">
+<meta property="og:description" content="Three paths through one small plant: model-driven engineering, performance analysis, and how AI agents built the tool.">
 <meta property="og:image" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,211 +20,121 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="paths.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar wrap">
-  <a class="name" href="#main">MDE, DT and GenAI</a>
+  <a class="name" href="index.html">Model Driven Digital Twin Engineering</a>
   <nav class="views" aria-label="Pages">
-    <a href="index.html" aria-current="page">Explore the plant</a>
+    <a href="index.html" aria-current="page">Start</a>
+    <a href="model-driven.html">Model-driven engineering</a>
+    <a href="performance.html">Performance</a>
     <a href="how-it-was-built.html">How AI agents built it</a>
   </nav>
   <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
 </header>
 
 <main id="main">
-<section class="hero wrap" aria-labelledby="title">
+<section class="cover wrap" aria-labelledby="title">
   <div class="intro">
-    <h1 id="title">Model-driven digital twin engineering, assisted by GenAI</h1>
-    <p class="question">An incremental use case that combines model-driven engineering (MDE), digital twins (DT) and generative AI (GenAI)</p>
-    <p>The first release answers one question: which station limits your plant, before you build it?
-    Change the plant yourself: double the crane speed and see.</p>
-  </div>
-
-  <div class="answer">
-    <div aria-live="polite">
-      <h2 id="limit">The crane is the limit</h2>
-      <p id="why">At the planned demand it is busy {{CRANE_PERCENT}}% of the time. The plant can handle up to {{CAPACITY}} times the planned demand.</p>
+    <h1 id="title">Model Driven Digital Twin Engineering, assisted by GenAI</h1>
+    <p class="question">One small plant, one question: which station limits it, before you build it?</p>
+    <p>An incremental use case that combines model-driven engineering, digital twins and generative AI.</p>
+    <div class="answer">
+      <h2>The crane is the limit</h2>
+      <p>At the planned demand it is busy {{CRANE_PERCENT}}% of the time. The plant can handle up to {{CAPACITY}} times the planned demand.</p>
+      <a class="button" href="performance.html#try">Change the plant yourself</a>
     </div>
-    <button id="double" class="button" type="button">Double the crane speed</button>
-  </div>
-
-  <div class="plant">
-    <canvas id="stage" role="img" aria-label="Animated plant: tanks move from the stack to the crane, the stamp, the conveyor and three ramps, and queue where a station is busy."></canvas>
-    <button id="pause" class="button quiet" type="button">Pause</button>
-  </div>
-
-  <div class="sliders">
-    <div><label for="demand">Demand <output id="demand-out" for="demand">1× the plan</output></label>
-    <input id="demand" type="range" min="0.5" max="3" step="0.1" value="1"></div>
-    <div><label for="crane">Crane speed <output id="crane-out" for="crane">1×</output></label>
-    <input id="crane" type="range" min="1" max="3" step="0.1" value="1"></div>
-  </div>
-
-  <div class="sr"><table id="numbers"><caption>Share of time each station is busy</caption>
-    <thead><tr><th scope="col">Station</th><th scope="col">Busy</th></tr></thead><tbody></tbody></table></div>
-
-  <p class="note">Computed in your browser: the percentages with the utilization formula, the moving tanks
-  with a small simulation. The repository simulates with JMT, which
-  <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/examples/what-if/README.md">agrees with the formula</a>.
-  Demand and service times are indicative values, not measurements from a real plant.</p>
-</section>
-
-<section id="wall" class="wall wrap" aria-labelledby="wall-title">
-  <h2 id="wall-title">Standards and technologies</h2>
-  <div class="groups">
-    <div>
-      <h3>Standards</h3>
-      <ul>
-        <li><a href="https://www.automationml.org/"><strong><img src="logos/automationml.svg" alt="AutomationML" loading="lazy"></strong><span>IEC 62714. The system design model</span></a></li>
-        <li><div><strong>CAEX 3.0</strong><span>IEC 62424. The file format of AutomationML</span></div></li>
-        <li><div><strong>PMIF</strong><span>Performance Model Interchange Format. The queueing network</span></div></li>
-      </ul>
-    </div>
-    <div>
-      <h3>Modelling and simulation</h3>
-      <ul>
-        <li><a href="https://eclipse.dev/epsilon/"><strong><img src="logos/epsilon.svg" alt="" loading="lazy">Eclipse Epsilon</strong><span>Runs the model transformations</span></a></li>
-        <li><a href="https://eclipse.dev/emf/"><strong>Eclipse EMF</strong><span>Holds the metamodels and the models</span></a></li>
-        <li><a href="https://java-modelling-tools.github.io/"><strong><img src="logos/jmt.png" alt="" loading="lazy">JMT</strong><span>Java Modelling Tools. Simulates the plant</span></a></li>
-      </ul>
-    </div>
-    <div>
-      <h3>GenAI assistance</h3>
-      <ul>
-        <li><a href="https://claude.com/product/claude-code"><strong>Claude Code</strong><span>The agents that wrote the code and the tests</span></a></li>
-        <li><a href="https://github.com/github/spec-kit"><strong><img src="logos/spec-kit.webp" alt="" loading="lazy">GitHub Spec Kit</strong><span>Turns a specification into a plan and tasks</span></a></li>
-        <li><a href="https://gemini.google.com/"><strong>Gemini</strong><span>Drew the plant on this page</span></a></li>
-      </ul>
-    </div>
-    <div>
-      <h3>Languages and build</h3>
-      <ul>
-        <li><a href="https://openjdk.org/"><strong>Java 21</strong><span>Hosts the transformation engine</span></a></li>
-        <li><a href="https://www.python.org/"><strong><img src="logos/python.svg" alt="Python" loading="lazy"></strong><span>Connects the steps and runs the tests</span></a></li>
-        <li><a href="https://maven.apache.org/"><strong><img src="logos/maven.svg" alt="Apache Maven" loading="lazy"></strong><span>Builds the Java part</span></a></li>
-      </ul>
-    </div>
-  </div>
-  <p class="note">Names and logos belong to their owners, who do not endorse this project. Eclipse, Eclipse
-  Epsilon and EMF are trademarks of Eclipse Foundation AISBL.</p>
-</section>
-
-<section class="example wrap" aria-labelledby="example-title">
-  <div>
-    <h2 id="example-title">Why the crane?</h2>
-    <p>Every tank passes the crane. Metallic tanks pass it twice, because they also go to the stamp.</p>
-    <p>The conveyor then takes each tank to the ramp of its kind: metallic (MT), white plastic (PWT) or
-    black plastic (PBT).</p>
-    <p class="note">Illustration generated with Gemini, not to scale.</p>
   </div>
   <figure>
     <div class="labelled">
-      <img src="plant-illustration.webp" width="1600" height="922" loading="lazy" alt="Drawing of the example plant: a stack of tanks, an amber crane holding a tank, a stamp, a conveyor, and three ramps with metallic, white and black tanks.">
+      <img src="plant-illustration.webp" width="1600" height="922" alt="Drawing of the example plant: a stack of tanks, an amber crane holding a tank, a stamp, a conveyor, and three ramps with metallic, white and black tanks.">
       <span style="left:14.8%;top:22.7%">Stack</span>
       <span style="left:26.2%;top:12.8%">Crane</span>
       <span style="left:49.3%;top:3.3%">Stamp</span>
       <span style="left:54.3%;top:79.8%">Conveyor</span>
       <span style="left:86.2%;top:72.7%">Three ramps</span>
     </div>
+    <figcaption class="note">Illustration generated with Gemini, not to scale.</figcaption>
   </figure>
 </section>
 
-<section id="chain" class="chain" aria-labelledby="chain-title">
+<section class="team day" aria-labelledby="team-title">
   <div class="wrap">
-    <h2 id="chain-title">Follow the crane from the design to the answer</h2>
-    <p class="lead">Two digital models describe the same plant, and a transformation derives the second
-    from the first. When the design changes, the analysis is generated again.</p>
-
-    <ol class="line">
-      <li>
-        <h3>System design model</h3>
-        <p><strong>Descriptive.</strong> The plant as the engineer designed it, in AutomationML. The
-        crane is a resource of the plant that also plays the role of a server.</p>
-        <pre tabindex="0" aria-label="The crane in examples/ppu.aml"><code>{{AML_CRANE}}</code></pre>
-      </li>
-      <li class="step"><p><strong>AML2PMIF</strong>, a model-to-model transformation, finds the server
-        role and creates a queue.</p></li>
-      <li>
-        <h3>Performance analysis model</h3>
-        <p><strong>Predictive.</strong> How the plant will perform, as a queueing network in PMIF. Each
-        white plastic tank needs the crane for {{PWT_CRANE_TIME}} seconds.</p>
-        <pre tabindex="0" aria-label="The crane in examples/ppu.pmif.xmi"><code>{{PMIF_CRANE}}</code></pre>
-      </li>
-      <li class="step"><p><strong>JMT</strong>, an open-source simulator, runs the queueing network. This one
-        can also be solved with formulas.</p></li>
-      <li>
-        <h3>Result</h3>
-        <p>The crane is busy {{CRANE_SIMULATED}}% of the time, more than any other station.</p>
-      </li>
-      <li class="step back"><p><strong>The engineer</strong> takes the result as feedback, can change the
-        AutomationML model by hand, and runs the chain again. This step is manual on purpose, as a
-        starting point for extensions.</p></li>
-    </ol>
-
-    <details>
-      <summary>The transformation rules</summary>
-      <p>The mapping is defined in Berardinelli et al. (2016). Examples from the plant:</p>
-      <div class="scroll" tabindex="0" role="region" aria-label="Transformation rules"><table>
-        <thead><tr><th scope="col">System design model (AutomationML)</th><th scope="col">Rule</th><th scope="col">Performance analysis model (PMIF)</th></tr></thead>
-        <tbody>
-          <tr><td>Plant model, the file ppu.aml</td><td><code>File2QNM</code></td><td>Queueing network with Source and Sink</td></tr>
-          <tr><td>Stack, a resource with role Server</td><td><code>IE2Server</code></td><td>Server Stack, first come, first served</td></tr>
-          <tr><td>MT, the metallic tank, a product with an arrival rate</td><td><code>IE2OpenWorkload</code></td><td>Open workload MT, Poisson arrivals</td></tr>
-          <tr><td>MT process, 2 of 6 steps on the crane</td><td><code>Process2ServiceRequests</code></td><td>Service request: MT on Crane, 2 visits of 6 s</td></tr>
-          <tr><td>Link from Stack to Crane</td><td><code>IL2Arc</code></td><td>Arc from Stack to Crane</td></tr>
-        </tbody>
-      </table></div>
-      <p><a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/mapping-aml2pmif.md">Read the complete mapping</a></p>
-    </details>
-    <details>
-      <summary>Details for performance analysts</summary>
-      <p><strong>Model.</strong> Open network with three product classes, Poisson arrivals, exponential
-      service times, one server per station, first come, first served, no queue limit.</p>
-      <p><strong>Methods.</strong> The network is in product form (BCMP), so it has an analytic solution with
-      exact mean values. JMT 1.5.0 simulates it without its graphical interface, with 99% confidence and a
-      maximum relative error of 3%.</p>
-      <div class="scroll" tabindex="0" role="region" aria-label="Results per station"><table class="numbers">
-        <thead><tr><th scope="col">Station</th><th scope="col">Service time (s)</th><th scope="col">Visits/s</th><th scope="col">Utilization, analytic</th><th scope="col">Utilization, JMT</th><th scope="col">Response time (s), analytic</th><th scope="col">Response time (s), JMT</th></tr></thead>
-        <tbody>{{ANALYST_ROWS}}</tbody>
-      </table></div>
-      <p>Response times are per visit. This shows that the analysis is feasible; it is not an exhaustive
-      study. It stays simple on purpose, as a starting point for extensions.</p>
-    </details>
-
-    <p class="aside">This is model-driven digital twin engineering in the design phase. No plant is
-    connected and no live data is used, so it is not a digital twin yet. “Descriptive” and “predictive”
-    are the model roles of Eramo et al. (2022).
-    <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/conceptual-framework.md">Read the conceptual framework</a></p>
-  </div>
-</section>
-
-<section id="built" class="built wrap" aria-labelledby="built-title">
-  <div class="two">
+    <figure>
+      <img src="team-engineer.webp" width="1315" height="736" alt="Drawing of an engineer at his desk with a coffee; his monitors show code, a diagram and the production plant with its stack, crane, stamp and conveyor.">
+      <figcaption class="note">Illustration generated with Gemini.</figcaption>
+    </figure>
     <div>
-      <h2 id="built-title">GenAI-assisted model&#8209;driven engineering (MDE)</h2>
-      <p class="lead">In MDE, models and transformations are the working material, as source code is in
-      programming. Here AI agents wrote them from a 2016 paper, while the engineer decided and checked.
-      Once built, the chain runs on models alone, without AI.</p>
-      <p><a class="button quiet" href="how-it-was-built.html">How AI agents built it</a></p>
-    </div>
-    <div>
-      <h3>How the result is checked</h3>
-      <p>For every station, the simulated share of busy time must be within 5% of the calculated one.</p>
-      <table>
-        <thead><tr><th scope="col">Station</th><th scope="col">Simulated</th><th scope="col">Calculated</th></tr></thead>
-        <tbody>{{RESULT_ROWS}}</tbody>
-      </table>
+      <p class="kind">GenAI</p>
+      <h2 id="team-title">Behind the tool: the author of the 2016 paper, ten years later</h2>
+      <p class="lead">I co-authored the paper in 2016 and rebuilt its idea in 2026 with AI agents that I build myself,
+      to extend what I can do alone. One person, three roles:</p>
+      <ul class="roles">
+        <li><strong>MDE expert</strong>: my research field.</li>
+        <li><strong>Performance analyst</strong>: from my earlier research. The aim is to show that the analysis can be
+          automated with existing open-source tools such as JMT; the choice of tools and the depth of the analysis
+          serve that proof of feasibility.</li>
+        <li><strong>GenAI engineer</strong>: GenAI cuts across application domains; here I combine it with Model Driven Digital Twin
+          Engineering.</li>
+      </ul>
+      <p>The agents wrote the code and the tests; I decided. They extend my skills, but they do not replace working
+      with experts.</p>
+      <a class="button" href="how-it-was-built.html">How AI agents built it</a>
     </div>
   </div>
 </section>
 
-<section class="run" aria-labelledby="run-title">
+<section class="paths wrap" aria-labelledby="paths-title">
+  <h2 id="paths-title">Three paths through the same plant</h2>
+  <p class="lead">Each path answers one question. In each one a tool or an AI agent does the work, and an expert decides.</p>
+  <ul class="cards">
+    <li class="card">
+      <p class="kind">Model-driven engineering</p>
+      <h3>How does the design model become the analysis model, with nothing copied by hand?</h3>
+      <ul class="who">
+        <li class="tool"><strong>The transformation works</strong>It reads the AutomationML model of the plant and writes a queueing network.</li>
+        <li class="person"><strong>The MDE expert decides</strong>What the design says, and whether the network still means the same plant.</li>
+      </ul>
+      <p class="figure"><b>{{RULES}} rules</b><span>from the plant to the queueing network</span></p>
+      <ul class="techs" aria-label="Technologies of this path"><li><a href="https://www.automationml.org/"><img src="logos/automationml.svg" alt="AutomationML"></a></li><li><a href="https://eclipse.dev/epsilon/"><img src="logos/epsilon.svg" alt=""><span>Eclipse Epsilon</span></a></li><li><a href="https://eclipse.dev/emf/"><span>Eclipse EMF</span></a></li><li><a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/mapping-aml2pmif.md"><span>PMIF</span></a></li></ul>
+      <a class="button quiet" href="model-driven.html">Follow the model</a>
+    </li>
+    <li class="card">
+      <p class="kind">Performance</p>
+      <h3>Which station limits the plant when demand grows?</h3>
+      <ul class="who">
+        <li class="tool"><strong>The simulator works</strong>JMT runs the queueing network; a formula gives the same answer.</li>
+        <li class="person"><strong>The performance analyst decides</strong>Is the demand realistic? What should change in the design?</li>
+      </ul>
+      <p class="figure"><b>{{CRANE_PERCENT}}%</b><span>the crane is busy, more than any other station</span></p>
+      <ul class="techs" aria-label="Technologies of this path"><li><a href="https://java-modelling-tools.github.io/"><img src="logos/jmt.png" alt=""><span>JMT</span></a></li><li><a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/mapping-aml2pmif.md"><span>PMIF</span></a></li><li><a href="https://www.python.org/"><img src="logos/python.svg" alt="Python"></a></li></ul>
+      <a class="button quiet" href="performance.html">See the result</a>
+    </li>
+    <li class="card day">
+      <p class="kind">GenAI</p>
+      <h3>How did AI agents turn a 2016 paper into this tool?</h3>
+      <ul class="who">
+        <li class="tool"><strong>The agents write</strong>The specification, the tasks, the tests and the code; another agent reviews.</li>
+        <li class="person"><strong>The GenAI engineer decides</strong>The method, the limits and the final test, and steps in when work stops.</li>
+      </ul>
+      <p class="figure"><b>{{TASKS}} of {{TASKS}}</b><span>tasks done, each by a new agent</span></p>
+      <ul class="techs" aria-label="Technologies of this path"><li><a href="https://github.com/github/spec-kit"><img src="logos/spec-kit.webp" alt=""><span>GitHub Spec Kit</span></a></li><li><a href="https://claude.com/product/claude-code"><span>Claude Code</span></a></li><li><a href="https://gemini.google.com/"><span>Gemini</span></a></li></ul>
+      <a class="button quiet" href="how-it-was-built.html">How AI agents built it</a>
+    </li>
+  </ul>
+</section>
+
+<section class="run release" aria-labelledby="run-title">
   <div class="wrap two">
     <div>
-      <h2 id="run-title">Run it yourself</h2>
-      <p>You need Linux or WSL 2, Java 21 and Python 3.12. The first script downloads the simulator and
-      the build tool, the second builds and tests everything, the third analyses the plant.</p>
+      <h2 id="run-title">Release 1.0.0: Early performance analysis</h2>
+      <ul class="facts">
+        <li><b>Open source</b>, Apache-2.0, every step on record in the history.</li>
+        <li><b>Citable</b>: <a href="https://doi.org/10.5281/zenodo.25284730">doi.org/10.5281/zenodo.25284730</a></li>
+        <li><b>Runs on</b> Linux or WSL 2, with Java 21 and Python 3.12.</li>
+      </ul>
       <pre tabindex="0" id="commands" aria-label="Commands"><code>git clone https://github.com/lberardinelli/genai-model-driven-twin-engineering.git
 cd genai-model-driven-twin-engineering
 scripts/fetch_inputs.sh
@@ -241,12 +151,6 @@ scripts/run.sh examples/ppu.aml out/ppu</code></pre>
     </div>
   </div>
 </section>
-
-<section class="next wrap" aria-labelledby="next-title">
-  <h2 id="next-title">How AI agents built this tool</h2>
-  <p class="lead">One engineer, AI agents and a simple loop turned a research paper into this software.</p>
-  <p><a class="button" href="how-it-was-built.html">Watch the 52-second video</a></p>
-</section>
 </main>
 
 <footer class="wrap">
@@ -260,18 +164,25 @@ scripts/run.sh examples/ppu.aml out/ppu</code></pre>
       </ul>
     </div>
     <div>
-      <h2>Contact and legal notice</h2>
+      <h2 id="legal">Contact and legal notice</h2>
       <p>Luca Berardinelli, PhD in Computer Science<br>
       Vienna, Austria<br>
       <a href="https://www.linkedin.com/in/lucaberardinelli/">LinkedIn</a>, <a href="https://github.com/lberardinelli">GitHub</a>, <a href="https://orcid.org/0000-0003-2416-2867">ORCID</a></p>
       <p>This page presents an open-source project. It sets no cookies and loads nothing from
       other sites. GitHub hosts it and logs visitors’ IP addresses for security.</p>
-      <p>To cite this software: <a href="https://doi.org/10.5281/zenodo.25284730">https://doi.org/10.5281/zenodo.25284730</a></p>
       <p>Code under Apache-2.0. Fonts Saira and B612 under the SIL Open Font License.</p>
     </div>
   </div>
 </footer>
-<script id="plant-data" type="application/json">{{PLANT_JSON}}</script>
-<script src="plant.js"></script>
+<script>
+{
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("commands").textContent); copy.textContent = "Copied"; }
+    catch { copy.textContent = "Select the text to copy it"; }
+    setTimeout(() => { copy.textContent = "Copy commands"; }, 2000);
+  });
+}
+</script>
 </body>
 </html>

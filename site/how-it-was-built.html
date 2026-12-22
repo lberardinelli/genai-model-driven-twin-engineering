@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Template: scripts/build_site.py fills the double-brace fields. The second view of index.html. -->
+<!-- Template: scripts/build_site.py fills the double-brace fields. The GenAI path. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -20,23 +20,34 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="paths.css">
 </head>
 <body class="day">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar wrap">
-  <a class="name" href="index.html">MDE, DT and GenAI</a>
+  <a class="name" href="index.html">Model Driven Digital Twin Engineering</a>
   <nav class="views" aria-label="Pages">
-    <a href="index.html">Explore the plant</a>
+    <a href="index.html">Start</a>
+    <a href="model-driven.html">Model-driven engineering</a>
+    <a href="performance.html">Performance</a>
     <a href="how-it-was-built.html" aria-current="page">How AI agents built it</a>
   </nav>
   <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
 </header>
 
 <main id="main">
-<section class="story wrap" aria-labelledby="title">
-  <div class="intro">
-    <h1 id="title">How AI agents built the tool</h1>
-    <p class="question">One engineer, AI agents and a simple loop turn a research paper into working software</p>
+<section class="path-head wrap" aria-labelledby="title">
+  <div>
+    <p class="kind">Path: GenAI</p>
+    <h1 id="title">How did AI agents turn a 2016 paper into this tool?</h1>
+    <ul class="who">
+      <li class="tool"><strong>The agents write</strong>The specification, the plan, the tasks, the tests and the
+        code, one task at a time. Another agent reviews each change.</li>
+      <li class="person"><strong>The GenAI engineer decides</strong>The method, the limits and the final test, and
+        steps in when the work stops.</li>
+    </ul>
+    <p class="figure"><b>{{TASKS}} of {{TASKS}}</b><span>tasks done, each by a new agent. Once built, the chain runs on models alone, without AI.</span></p>
+    <p class="download"><a class="button ghost" href="genai-slides.pdf" download>Download the slides (PDF, 6 slides)</a></p>
   </div>
   <div>
     <video controls preload="none" poster="how-it-was-built-poster.png" width="1920" height="1080" aria-label="Silent video with text in English: how AI agents built the tool. The same story is told in the text of this page.">
@@ -48,6 +59,11 @@
 
 <section class="roles wrap" aria-labelledby="roles-title">
   <h2 id="roles-title">The engineer decides, the agents write</h2>
+  <figure class="scene">
+    <img src="scene-genai-roles.webp" width="1820" height="810" loading="lazy" alt="Use case diagram, Building the tool with GenAI. The engineer chooses the method and the limits, sets the goal and the final test, corrects the course when work stops and reviews the finished tool. The writing agent writes the specification, plan and tasks, and the tests and code one task at a time. The reviewing agent reviews each change and fixes real problems.">
+    <figcaption class="note">From the video at the top of this page.</figcaption>
+  </figure>
+<details class="as-text"><summary>Read it as text</summary>
   <div class="two">
     <div class="people">
       <h3>The engineer</h3>
@@ -68,13 +84,19 @@
       <p class="note">Claude Code sessions with Claude Opus 5.5. One session writes, another one reviews.</p>
     </div>
   </div>
-</section>
+
+</details></section>
 
 <section id="spec" class="chain" aria-labelledby="spec-title">
   <div class="wrap">
     <h2 id="spec-title">Spec-driven development: from paper to {{TASKS}} tasks</h2>
     <p class="lead">No code yet: first the agents write down what to build, and how. Each document has one
     fresh agent, which reads what the previous ones wrote.</p>
+  <figure class="scene">
+    <img src="scene-genai-spec.webp" width="1820" height="580" loading="lazy" alt="From paper to 33 tasks: paper, the mapping from a plant to a queueing network; rules, 7 principles such as write the test before the code; specification, from a plant model to the load of each station; plan, languages, tools and files; tasks, 33 tasks, each small enough for one fresh agent. One fresh agent for each document, and each agent reads what the previous ones wrote.">
+    <figcaption class="note">From the video at the top of this page.</figcaption>
+  </figure>
+<details class="as-text"><summary>Read it as text</summary>
     <ol class="line">
       <li><h3>Paper</h3><p>The source: <a href="https://doi.org/10.1109/INDIN.2016.7819190">the mapping from a
         plant to a queueing network</a>, published in 2016.</p></li>
@@ -87,6 +109,7 @@
       <li><h3>Tasks</h3><p>In which steps: <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/specs/001-aml-pmif-jmt-chain/tasks.md">{{TASKS}} tasks</a>,
         each small enough for one fresh agent.</p></li>
     </ol>
+</details>
     <p class="aside">The agents follow the skills of <a href="https://github.com/github/spec-kit">GitHub Spec Kit</a>:
     text files with instructions for one kind of work.
     <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/prompts/README.md">Read the exact prompts</a></p>
@@ -96,6 +119,11 @@
 <section id="loop" class="built wrap" aria-labelledby="loop-title">
   <h2 id="loop-title">The loop: one task at a time</h2>
   <p class="lead">A small program passes the work to the agents and checks it. It writes no code itself.</p>
+  <figure class="scene wide">
+    <img src="scene-genai-loop.webp" width="1820" height="790" loading="lazy" alt="Process diagram with four lanes, engineer, loop, writing agent and reviewing agent. The loop takes the next open task; the writing agent writes the test, then the code; the loop runs all the tests; on a failure it stops and the engineer finds the cause, corrects it and restarts; on a pass the reviewing agent reviews the change and fixes real problems; the loop runs all the tests again and saves the task; the next task starts with a new agent; when all 33 are done, the engineer reviews the finished tool.">
+    <figcaption class="note">From the video at the top of this page.</figcaption>
+  </figure>
+<details class="as-text"><summary>Read it as text</summary>
   <ol class="turn">
     <li>The loop takes the next open task.</li>
     <li class="agent">A new agent writes the test, then the code.</li>
@@ -104,8 +132,13 @@
     <li>All the tests run again.</li>
     <li>The task is saved, and the next one starts with a new agent.</li>
   </ol>
+</details>
   <h3 class="stop">When the loop stops, a person steps in</h3>
   <p>If a task is not done or a test fails, nothing is saved and the loop waits. It stopped twice.</p>
+  <figure class="scene">
+    <img src="scene-genai-stops.webp" width="1820" height="740" loading="lazy" alt="The stop at task 9, which had to be built in a closed space: an agent takes a shortcut and starts the build program directly; the sandbox blocks it, because agents have limited network access; the loop stops, the task is not done and nothing is saved; the engineer, with AI help, corrects it with a short note in the project instructions: run Maven only through scripts/check.sh. Task 9 runs again, and it is done. Every new agent reads the correction before it starts.">
+    <figcaption class="note">From the video at the top of this page.</figcaption>
+  </figure>
   <details>
     <summary>The stop at task 9</summary>
     <p>An agent started the build program directly. The sandbox, a closed space with limited network access,
@@ -124,17 +157,31 @@
 <section class="chain" aria-labelledby="check-title">
   <div class="wrap built">
     <h2 id="check-title">Every step can be checked</h2>
+  <figure class="scene">
+    <img src="scene-genai-checks.webp" width="1820" height="410" loading="lazy" alt="What the method leaves behind, besides the tool: 33 of 33 tasks done, one at a time, each by a new agent; tests run twice, before and after the review of every task; 2 stops, each one solved by a person with AI help; every step saved, prompts, tasks and changes are in the project history. The final test checks the whole chain: the simulated load of every station is within 5% of the formula.">
+    <figcaption class="note">From the video at the top of this page.</figcaption>
+  </figure>
+<details class="as-text"><summary>Read it as text</summary>
     <dl>
       <div><dt>{{TASKS}} of {{TASKS}} tasks done</dt><dd>One at a time, each by a new agent.
         <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/commits/main">Read the history</a></dd></div>
       <div><dt>The whole chain is tested</dt><dd>The simulated load of every station must be within 5% of the
-        formula, and it is. <a href="index.html#built">See the numbers</a></dd></div>
+        formula, and it is. <a href="performance.html#check">See the numbers</a></dd></div>
       <div><dt>The review goes on</dt><dd>The engineer keeps reviewing the tool, with AI help, and records every
         correction. <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering#how-this-repository-was-built">Read it step by step</a></dd></div>
     </dl>
-    <p><a class="button" href="index.html">Explore the plant</a></p>
+</details>
   </div>
 </section>
+
+<nav class="others wrap" aria-labelledby="others-title">
+  <h2 id="others-title">Other paths through the same plant</h2>
+  <ul>
+    <li><a class="button quiet" href="model-driven.html">Model-driven engineering</a></li>
+    <li><a class="button quiet" href="performance.html">Performance</a></li>
+    <li><a class="button quiet" href="how-it-was-built.html" aria-current="page">How AI agents built it</a></li>
+  </ul>
+</nav>
 </main>
 
 <footer class="wrap">

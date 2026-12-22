@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Template: scripts/build_site.py fills the double-brace fields. The performance path. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance path: which station limits the plant?</title>
+<meta name="description" content="Which station limits a small production plant when demand grows: the queueing network simulated with JMT, the formula that agrees with it, and a plant you can change in your browser.">
+<meta name="theme-color" content="#0b1b38">
+<link rel="canonical" href="https://lberardinelli.github.io/genai-model-driven-twin-engineering/performance.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/performance.html">
+<meta property="og:title" content="Performance path: which station limits the plant?">
+<meta property="og:description" content="Change the plant yourself: double the crane speed and see which station limits the plant, in your browser.">
+<meta property="og:image" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="paths.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar wrap">
+  <a class="name" href="index.html">Model Driven Digital Twin Engineering</a>
+  <nav class="views" aria-label="Pages">
+    <a href="index.html">Start</a>
+    <a href="model-driven.html">Model-driven engineering</a>
+    <a href="performance.html" aria-current="page">Performance</a>
+    <a href="how-it-was-built.html">How AI agents built it</a>
+  </nav>
+  <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="main">
+<section class="path-head wrap" aria-labelledby="title">
+  <div>
+    <p class="kind">Path: Performance</p>
+    <h1 id="title">Which station limits the plant when demand grows?</h1>
+    <p class="scope">This path shows feasibility: the analysis is automated by reusing open-source tools (JMT).
+    The tools and the depth of the analysis were chosen for that, not for a complete performance study.</p>
+    <ul class="who">
+      <li class="tool"><strong>The simulator works</strong>JMT, an open-source simulator, runs the queueing network.
+        The network can also be solved with formulas, and both give the same answer.</li>
+      <li class="person"><strong>The performance analyst decides</strong>Is the planned demand realistic? Which station should
+        change in the design, and by how much?</li>
+    </ul>
+    <p class="figure"><b>{{CRANE_PERCENT}}%</b><span>the crane is busy at the planned demand. The plant can take up to {{CAPACITY}} times that demand.</span></p>
+    <p class="download"><a class="button ghost" href="performance-slides.pdf" download>Download the slides (PDF, 10 slides)</a></p>
+  </div>
+  <figure style="margin:0">
+    <div class="labelled">
+      <img src="plant-illustration.webp" width="1600" height="922" alt="Drawing of the example plant: a stack of tanks, an amber crane holding a tank, a stamp, a conveyor, and three ramps with metallic, white and black tanks.">
+      <span style="left:14.8%;top:22.7%">Stack</span>
+      <span style="left:26.2%;top:12.8%">Crane</span>
+      <span style="left:49.3%;top:3.3%">Stamp</span>
+      <span style="left:54.3%;top:79.8%">Conveyor</span>
+      <span style="left:86.2%;top:72.7%">Three ramps</span>
+    </div>
+    <figcaption class="note" style="margin-top:.6rem">Illustration generated with Gemini, not to scale.</figcaption>
+  </figure>
+</section>
+
+<section class="loop wrap" aria-labelledby="loop-title">
+  <h2 id="loop-title">The engineer closes the loop</h2>
+  <p class="lead">The transformation and the simulator run on their own. The results go back to the engineer, who decides
+  whether to change the design model by hand and run the chain again.</p>
+  <figure>
+    <img src="scene-loop.webp" width="1820" height="720" alt="From the video: the system design model, descriptive, in AutomationML, becomes through AML2PMIF the performance analysis model, predictive, a queueing network; JMT gives the result per station. The result goes back as feedback to the engineer, who can change the design by hand. Manual on purpose: a starting point for extensions.">
+    <figcaption class="note">From the video on the start page.</figcaption>
+  </figure>
+</section>
+
+<section id="try" class="hero wrap" aria-labelledby="try-title" style="padding-top:0">
+  <div class="intro">
+    <h2 id="try-title">Change the plant yourself</h2>
+    <p>Move the demand, or make the crane faster, and see which station becomes the limit.</p>
+  </div>
+  <div class="answer">
+    <div aria-live="polite">
+      <h2 id="limit">The crane is the limit</h2>
+      <p id="why">At the planned demand it is busy {{CRANE_PERCENT}}% of the time. The plant can handle up to {{CAPACITY}} times the planned demand.</p>
+    </div>
+    <button id="double" class="button" type="button">Double the crane speed</button>
+  </div>
+
+  <div class="plant">
+    <canvas id="stage" role="img" aria-label="Animated plant: tanks move from the stack to the crane, the stamp, the conveyor and three ramps, and queue where a station is busy."></canvas>
+    <button id="pause" class="button quiet" type="button">Pause</button>
+  </div>
+
+  <div class="sliders">
+    <div><label for="demand">Demand <output id="demand-out" for="demand">1× the plan</output></label>
+    <input id="demand" type="range" min="0.5" max="3" step="0.1" value="1"></div>
+    <div><label for="crane">Crane speed <output id="crane-out" for="crane">1×</output></label>
+    <input id="crane" type="range" min="1" max="3" step="0.1" value="1"></div>
+  </div>
+
+  <div class="sr"><table id="numbers"><caption>Share of time each station is busy</caption>
+    <thead><tr><th scope="col">Station</th><th scope="col">Busy</th></tr></thead><tbody></tbody></table></div>
+
+  <p class="note">Computed in your browser: the percentages with the utilization formula, the moving tanks
+  with a small simulation. Demand and service times are indicative values, not measurements from a real plant.</p>
+</section>
+
+<section class="example wrap" aria-labelledby="why-title">
+  <div>
+    <h2 id="why-title">Why the crane?</h2>
+    <p>Every tank passes the crane. Metallic tanks pass it twice, because they also go to the stamp.</p>
+    <p>The conveyor then takes each tank to the ramp of its kind: metallic (MT), white plastic (PWT) or
+    black plastic (PBT).</p>
+  </div>
+  <figure class="scene beside">
+      <img src="scene-bars.webp" width="1820" height="810" loading="lazy" alt="From the video: share of time each station is busy in the JMT simulation. Crane 42%, conveyor 40%, MT ramp, stack and stamp 20%, PWT ramp and PBT ramp 15%. Demand and service times are indicative values, not data from a real plant.">
+  </figure>
+</section>
+
+<section id="check" class="chain" aria-labelledby="check-title">
+  <div class="wrap built">
+    <div class="two">
+      <div>
+        <h2 id="check-title">The simulation agrees with the formula</h2>
+        <p class="lead">For every station, the simulated share of busy time must be within 5% of the calculated
+        one. It is, so the chain can be trusted on this plant.</p>
+        <p class="note">Demand and service times are indicative values, not measurements from a real plant.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Station</th><th scope="col">Simulated</th><th scope="col">Calculated</th></tr></thead>
+        <tbody>{{RESULT_ROWS}}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-block:3rem 1rem" aria-labelledby="more-title">
+  <h2 id="more-title" class="sr">More detail</h2>
+  <details>
+    <summary>Details for performance analysts</summary>
+    <p><strong>Model.</strong> Open network with three product classes, Poisson arrivals, exponential
+    service times, one server per station, first come, first served, no queue limit.</p>
+    <p><strong>Methods.</strong> The network is in product form (BCMP), so it has an analytic solution with
+    exact mean values. JMT 1.5.0 simulates it without its graphical interface, with 99% confidence and a
+    maximum relative error of 3%.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Results per station"><table class="numbers">
+      <thead><tr><th scope="col">Station</th><th scope="col">Service time (s)</th><th scope="col">Visits/s</th><th scope="col">Utilization, analytic</th><th scope="col">Utilization, JMT</th><th scope="col">Response time (s), analytic</th><th scope="col">Response time (s), JMT</th></tr></thead>
+      <tbody>{{ANALYST_ROWS}}</tbody>
+    </table></div>
+    <p>Response times are per visit. This shows that the analysis is feasible; it is not an exhaustive
+    study. It stays simple on purpose, as a starting point for extensions.</p>
+  </details>
+  <details>
+    <summary>Try other demands with JMT</summary>
+    <p>The repository runs JMT on two what-if cases and checks that it
+    <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/examples/what-if/README.md">agrees with the formula</a>.</p>
+  </details>
+</section>
+
+<nav class="others wrap" aria-labelledby="others-title">
+  <h2 id="others-title">Other paths through the same plant</h2>
+  <ul>
+    <li><a class="button quiet" href="model-driven.html">Model-driven engineering</a></li>
+    <li><a class="button quiet" href="performance.html" aria-current="page">Performance</a></li>
+    <li><a class="button quiet" href="how-it-was-built.html">How AI agents built it</a></li>
+  </ul>
+</nav>
+</main>
+
+<footer class="wrap">
+  <p>Berardinelli, L., Maetzler, E., Mayerhofer, T., &amp; Wimmer, M. (2016). Integrating performance modeling in industrial automation through AutomationML and PMIF. In <cite>2016 IEEE 14th International Conference on Industrial Informatics (INDIN)</cite> (pp. 383–388). IEEE. <a href="https://doi.org/10.1109/INDIN.2016.7819190">https://doi.org/10.1109/INDIN.2016.7819190</a></p>
+  <p>Luca Berardinelli, Vienna, Austria. <a href="index.html#legal">Contact and legal notice on the start page</a>.</p>
+</footer>
+<script id="plant-data" type="application/json">{{PLANT_JSON}}</script>
+<script src="plant.js"></script>
+</body>
+</html>
