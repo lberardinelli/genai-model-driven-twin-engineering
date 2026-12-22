@@ -7,7 +7,7 @@ Figures: drawio, svg
 ## Additions
 - `docs/mapping-aml2pmif.md` relates the concepts of each transformation step and names the rule
   that implements each row.
-- `docs/conceptual-framework.md` places the use case in model-driven digital twin engineering.
+- `docs/conceptual-framework.md` places the use case in Model Driven Digital Twin Engineering.
 
 ## Adjustments
 - The paper is published; the mapping rules cite its sections instead of deferring to it.

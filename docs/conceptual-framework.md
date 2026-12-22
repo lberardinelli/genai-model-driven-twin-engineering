@@ -1,6 +1,6 @@
 # Conceptual framework
 
-This repository is a use case of **model-driven digital twin engineering** [1], in the design phase
+This repository is a use case of **Model Driven Digital Twin Engineering** [1], in the design phase
 of the plant. Its models are classified with the conceptual framework for digital twins of Eramo et
 al. [2]. The paper it implements (INDIN 2016) contributes the mapping between AutomationML and PMIF
 and does not mention digital twins; this framework was added in 2026.

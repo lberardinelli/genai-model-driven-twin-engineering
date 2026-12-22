@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Model-driven digital twin engineering, assisted by GenAI"
+title: "Model Driven Digital Twin Engineering, assisted by GenAI"
 type: software
 authors:
   - family-names: Berardinelli
