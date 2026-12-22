@@ -1,4 +1,4 @@
-# Model-driven digital twin engineering, assisted by GenAI
+# Model Driven Digital Twin Engineering, assisted by GenAI
 
 [![DOI 10.5281/zenodo.25284730](https://zenodo.org/badge/DOI/10.5281/zenodo.25284730.svg)](https://doi.org/10.5281/zenodo.25284730)
 
