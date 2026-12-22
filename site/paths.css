@@ -1,0 +1,123 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The start page as three paths, and the opening of each path page.
+   The schema of each path comes from the learning-path slides: a question, what the tool does,
+   what a person decides, one number. Flow colour = tool or agent, lamp colour = person. */
+
+.views { flex-wrap: wrap; column-gap: 1.4rem; row-gap: 0; }
+
+/* the three paths of the start page */
+.paths { padding-block: 0 4.5rem; }
+.paths > h2 { max-width: 26ch; }
+.paths > .lead { color: var(--mist); margin-bottom: 2rem; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+.card { display: flex; flex-direction: column; gap: 1rem; background: var(--deck); border-radius: 6px; padding: 1.4rem 1.3rem 1.3rem; }
+.card .kind { font: 650 1.05rem/1.2 "Saira", "Arial Narrow", sans-serif; color: var(--mist); margin: 0; }
+.card h3 { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.55rem); margin: 0; }
+.card .button { margin-top: auto; justify-content: center; }
+
+/* the schema shared by the cards and the path pages */
+.who { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.who li { position: relative; padding-left: 1.6rem; color: var(--mist); font-size: .95rem; }
+.who li::before { content: ""; position: absolute; left: 0; top: .35em; width: 14px; height: 14px; }
+.who .tool::before { background: var(--flow); border-radius: 2px; }
+.who .person::before { background: var(--lamp); border-radius: 50%; }
+.who strong { display: block; color: var(--light); }
+.who .tool strong { color: var(--flow); }
+.who .person strong { color: var(--lamp); }
+.figure { border-top: 1px solid var(--rule); padding-top: .9rem; }
+.figure b { display: block; font: 650 clamp(2.2rem, 1.8rem + 1.6vw, 3rem)/1 "Saira", "Arial Narrow", sans-serif; color: var(--lamp); }
+.figure span { color: var(--mist); font-size: .9rem; }
+
+/* the opening of a path page */
+.path-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: clamp(.6rem, 3vw, 2.2rem) 4rem; }
+.path-head .kind { font: 650 1.15rem/1.2 "Saira", "Arial Narrow", sans-serif; color: var(--mist); margin: 0 0 .6rem; }
+.path-head h1 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.2rem); margin-bottom: 1.6rem; }
+.path-head .who { margin-bottom: 1.4rem; }
+.path-head .who li { font-size: 1rem; }
+
+/* the chain as a picture, on the model-driven path */
+.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; align-content: center; }
+.flow li { background: var(--deck); border-left: 5px solid var(--light); border-radius: 4px; padding: .9rem 1.1rem; }
+.flow li.t { background: none; border-left-color: var(--flow); padding-block: .2rem; color: var(--flow); font-weight: 700; }
+.flow li.p { border-left-color: var(--lamp); }
+.flow b { display: block; font: 650 1.25rem/1.2 "Saira", "Arial Narrow", sans-serif; }
+.flow span { color: var(--mist); font-size: .9rem; }
+
+/* the row of paths at the end of a path page */
+.others { padding-block: 3rem 1rem; border-top: 1px solid var(--rule); }
+.others h2 { font-size: 1.4rem; }
+.others ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .8rem; }
+.others [aria-current] { border-color: var(--lamp); color: var(--lamp); }
+
+/* the release band of the start page */
+.release .facts { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .5rem; }
+.release .facts b { color: var(--light); }
+.release .facts li { color: var(--mist); }
+
+
+@media (min-width: 760px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .path-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 3.5rem; align-items: center; }
+}
+
+/* the technologies of a path: small light tiles, as on the wall of standards */
+.techs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.techs a { display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; padding: .2rem .6rem; background: #f1f6ff; color: #233d66; border-radius: 4px; text-decoration: none; font-size: .8rem; line-height: 1.2; }
+.techs a:hover { background: #fff; }
+.techs a:hover span { text-decoration: underline; }
+.techs a:focus-visible { outline-color: #b35c00; }
+.techs img { height: 20px; width: auto; max-width: 6rem; }
+/* a card that leads to the day page takes its colours */
+.card.day { background: var(--deck); }
+.card.day .techs a { background: #fff; box-shadow: 0 0 0 1px var(--rule); }
+.card .techs { margin-top: auto; }
+.card .techs + .button { margin-top: 0; }
+.techs img[alt]:not([alt=""]) { height: 18px; }
+
+/* the opening of the start page: the plant as the picture, its result beside the title */
+.cover { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: clamp(.6rem, 3vw, 2.2rem) 4rem; }
+.cover figure { margin: 0; }
+.cover .answer { margin-top: 2rem; border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+.cover .answer p { min-height: 0; }
+.cover .answer .button { width: auto; }
+.cover .note { margin-top: .6rem; }
+/* the GenAI band of the start page, in the colours of its page */
+.team { padding-block: clamp(3rem, 7vw, 5rem); margin-bottom: 4.5rem; }
+.team .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: center; }
+.team figure { margin: 0; }
+.team img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.team .note { margin-top: .6rem; }
+.team .roles { margin: 0 0 1rem; padding-left: 1.2rem; }
+.team .roles li { margin-bottom: .5rem; }
+.team .roles strong { color: var(--light); }
+.path-head .scope { font-size: .95rem; opacity: .85; border-left: 3px solid var(--lamp); padding-left: .8rem; margin: 0 0 1.2rem; }
+.team .kind { font: 650 1.15rem/1.2 "Saira", "Arial Narrow", sans-serif; color: var(--mist); margin: 0 0 .6rem; }
+@media (min-width: 900px) {
+  .cover { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); column-gap: 3rem; align-items: center; }
+  .team .wrap { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 3.5rem; }
+}
+
+/* the feedback loop figure of the README, on a white card */
+.loop { padding-block: 1rem 3rem; }
+.loop figure { margin: 1.2rem 0 0; }
+.loop img { display: block; width: 100%; height: auto; }
+
+/* scenes of the video, reused as figures: same night background as the page */
+.scene { margin: 1.5rem 0; }
+.scene img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.scene-title { margin-top: 2rem; }
+.loop img { border: 1px solid var(--rule); border-radius: 6px; }
+
+/* the text of a figure, folded under it */
+details.as-text { margin: 0 0 2rem; }
+details.as-text > summary { cursor: pointer; font-weight: 600; margin-bottom: .8rem; }
+
+/* download of the slides, under the number of the path */
+.download { margin: 1.2rem 0 0; }
+.button.ghost { background: transparent; color: var(--lamp); border: 2px solid var(--lamp); }
+.button.ghost:hover { background: var(--lamp); color: var(--night); }
+
+/* video scenes at the scale of the page text: simple scenes stay narrow, dense ones use the full width */
+.scene img, .loop img { max-width: 820px; }
+.scene.wide img, .scene.beside img { max-width: none; }
+.scene.beside { margin: 0; }

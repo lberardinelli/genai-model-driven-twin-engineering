@@ -711,7 +711,7 @@ def framework_svg(plant: Plant, net: Network) -> str:
         (910, 112, 150, 160, "Results", "per station", GREY,
          ["utilization", "throughput", "response time"]),
     ]
-    body = [text(30, 34, "Model-driven digital twin engineering, design phase: the PPU use case", 20,
+    body = [text(30, 34, "Model Driven Digital Twin Engineering, design phase: the PPU use case", 20,
                  "bold", anchor="start"),
             f'<rect x="20" y="56" width="{width - 40}" height="364" rx="10" fill="#f5f8fc" '
             f'stroke="{GREY}" stroke-width="1.4"/>',

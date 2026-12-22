@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Template: scripts/build_site.py fills the double-brace fields. The model-driven engineering path. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model-driven engineering path: from design model to queueing network</title>
+<meta name="description" content="How the AutomationML design model of a small plant becomes a queueing network through the AML2PMIF model transformation, with nothing copied by hand.">
+<meta name="theme-color" content="#0b1b38">
+<link rel="canonical" href="https://lberardinelli.github.io/genai-model-driven-twin-engineering/model-driven.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/model-driven.html">
+<meta property="og:title" content="Model-driven engineering path: from design model to queueing network">
+<meta property="og:description" content="Five transformation rules turn the design model of a plant into a queueing network.">
+<meta property="og:image" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="paths.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar wrap">
+  <a class="name" href="index.html">Model Driven Digital Twin Engineering</a>
+  <nav class="views" aria-label="Pages">
+    <a href="index.html">Start</a>
+    <a href="model-driven.html" aria-current="page">Model-driven engineering</a>
+    <a href="performance.html">Performance</a>
+    <a href="how-it-was-built.html">How AI agents built it</a>
+  </nav>
+  <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="main">
+<section class="path-head wrap" aria-labelledby="title">
+  <div>
+    <p class="kind">Path: Model-driven engineering</p>
+    <h1 id="title">How does the design model become the analysis model, with nothing copied by hand?</h1>
+    <ul class="who">
+      <li class="tool"><strong>The transformation works</strong>AML2PMIF reads the AutomationML model of the plant
+        and writes a queueing network. When the design changes, the analysis is generated again.</li>
+      <li class="person"><strong>The model-driven engineering (MDE) expert decides</strong>What the design model says, and whether the generated
+        network still means the same plant.</li>
+    </ul>
+    <p class="figure"><b>{{RULES}} rules</b><span>map the plant to the queueing network, as defined in a 2016 paper</span></p>
+  </div>
+  <ol class="flow" aria-label="The chain, from design to result">
+    <li><b>System design model</b><span>The plant as the engineer designed it, in AutomationML</span></li>
+    <li class="t">AML2PMIF, a model-to-model transformation</li>
+    <li><b>Performance analysis model</b><span>The same plant as a queueing network, in PMIF</span></li>
+    <li class="t">JMT, an open-source simulator</li>
+    <li><b>Result</b><span>The share of time each station is busy</span></li>
+    <li class="p"><b>The engineer</b><span>Takes the result as feedback and changes the design model</span></li>
+  </ol>
+</section>
+
+<section id="chain" class="chain" aria-labelledby="chain-title">
+  <div class="wrap">
+    <h2 id="chain-title">Follow the crane from the design to the answer</h2>
+    <p class="lead">Two digital models describe the same plant, and a transformation derives the second
+    from the first.</p>
+
+    <ol class="line">
+      <li>
+        <h3>System design model</h3>
+        <p><strong>Descriptive.</strong> The plant as the engineer designed it, in AutomationML. The
+        crane is a resource of the plant that also plays the role of a server.</p>
+        <pre tabindex="0" aria-label="The crane in examples/ppu.aml"><code>{{AML_CRANE}}</code></pre>
+      </li>
+      <li class="step"><p><strong>AML2PMIF</strong>, a model-to-model transformation, finds the server
+        role and creates a queue.</p></li>
+      <li>
+        <h3>Performance analysis model</h3>
+        <p><strong>Predictive.</strong> How the plant will perform, as a queueing network in PMIF. Each
+        white plastic tank needs the crane for {{PWT_CRANE_TIME}} seconds.</p>
+        <pre tabindex="0" aria-label="The crane in examples/ppu.pmif.xmi"><code>{{PMIF_CRANE}}</code></pre>
+      </li>
+      <li class="step"><p><strong>JMT</strong>, an open-source simulator, runs the queueing network.</p></li>
+      <li>
+        <h3>Result</h3>
+        <p>The crane is busy {{CRANE_SIMULATED}}% of the time, more than any other station.
+        <a href="performance.html">The performance path</a> explains why.</p>
+      </li>
+      <li class="step back"><p><strong>The engineer</strong> takes the result as feedback, can change the
+        AutomationML model by hand, and runs the chain again. This step is manual on purpose, as a
+        starting point for extensions.</p></li>
+    </ol>
+
+    <h3 class="scene-title">The transformation rules</h3>
+    <figure class="scene wide">
+      <img src="scene-rules.webp" width="1820" height="775" loading="lazy" alt="From the video: the five rules of AML2PMIF on examples from the plant. File2QNM turns the plant model ppu.aml into a queueing network with source and sink; IE2Server turns the stack into a first-come first-served server; IE2OpenWorkload turns the metallic tank into an open workload with Poisson arrivals of 0.02 per second; Process2ServiceRequests turns the MT process into a service request on the crane, 2 visits of 6 s; IL2Arc turns the link from stack to crane into an arc.">
+      <figcaption class="note">Mapping defined in Berardinelli et al. (2016). From the video on the start page.</figcaption>
+    </figure>
+    <details>
+      <summary>Read it as text</summary>
+      <p>The mapping is defined in Berardinelli et al. (2016). Examples from the plant:</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Transformation rules"><table>
+        <thead><tr><th scope="col">System design model (AutomationML)</th><th scope="col">Rule</th><th scope="col">Performance analysis model (PMIF)</th></tr></thead>
+        <tbody>
+          <tr><td>Plant model, the file ppu.aml</td><td><code>File2QNM</code></td><td>Queueing network with Source and Sink</td></tr>
+          <tr><td>Stack, a resource with role Server</td><td><code>IE2Server</code></td><td>Server Stack, first come, first served</td></tr>
+          <tr><td>MT, the metallic tank, a product with an arrival rate</td><td><code>IE2OpenWorkload</code></td><td>Open workload MT, Poisson arrivals</td></tr>
+          <tr><td>MT process, 2 of 6 steps on the crane</td><td><code>Process2ServiceRequests</code></td><td>Service request: MT on Crane, 2 visits of 6 s</td></tr>
+          <tr><td>Link from Stack to Crane</td><td><code>IL2Arc</code></td><td>Arc from Stack to Crane</td></tr>
+        </tbody>
+      </table></div>
+      <p><a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/mapping-aml2pmif.md">Read the complete mapping</a></p>
+    </details>
+    <details>
+      <summary>Is this a digital twin?</summary>
+      <p>Not yet. This is Model Driven Digital Twin Engineering in the design phase: no plant is connected
+      and no live data is used. “Descriptive” and “predictive” are the model roles of Eramo et al. (2022).
+      <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/conceptual-framework.md">Read the conceptual framework</a></p>
+    </details>
+  </div>
+</section>
+
+<section id="wall" class="wall wrap" aria-labelledby="wall-title" style="padding-top:4rem">
+  <h2 id="wall-title">Standards and technologies</h2>
+  <div class="groups">
+    <div>
+      <h3>Standards</h3>
+      <ul>
+        <li><a href="https://www.automationml.org/"><strong><img src="logos/automationml.svg" alt="AutomationML" loading="lazy"></strong><span>IEC 62714. The system design model</span></a></li>
+        <li><div><strong>CAEX 3.0</strong><span>IEC 62424. The file format of AutomationML</span></div></li>
+        <li><div><strong>PMIF</strong><span>Performance Model Interchange Format. The queueing network</span></div></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Modelling and simulation</h3>
+      <ul>
+        <li><a href="https://eclipse.dev/epsilon/"><strong><img src="logos/epsilon.svg" alt="" loading="lazy">Eclipse Epsilon</strong><span>Runs the model transformations</span></a></li>
+        <li><a href="https://eclipse.dev/emf/"><strong>Eclipse EMF</strong><span>Holds the metamodels and the models</span></a></li>
+        <li><a href="https://java-modelling-tools.github.io/"><strong><img src="logos/jmt.png" alt="" loading="lazy">JMT</strong><span>Java Modelling Tools. Simulates the plant</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>GenAI assistance</h3>
+      <ul>
+        <li><a href="https://claude.com/product/claude-code"><strong>Claude Code</strong><span>The agents that wrote the code and the tests</span></a></li>
+        <li><a href="https://github.com/github/spec-kit"><strong><img src="logos/spec-kit.webp" alt="" loading="lazy">GitHub Spec Kit</strong><span>Turns a specification into a plan and tasks</span></a></li>
+        <li><a href="https://gemini.google.com/"><strong>Gemini</strong><span>Drew the plant on this page</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Languages and build</h3>
+      <ul>
+        <li><a href="https://openjdk.org/"><strong>Java 21</strong><span>Hosts the transformation engine</span></a></li>
+        <li><a href="https://www.python.org/"><strong><img src="logos/python.svg" alt="Python" loading="lazy"></strong><span>Connects the steps and runs the tests</span></a></li>
+        <li><a href="https://maven.apache.org/"><strong><img src="logos/maven.svg" alt="Apache Maven" loading="lazy"></strong><span>Builds the Java part</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Names and logos belong to their owners, who do not endorse this project. Eclipse, Eclipse
+  Epsilon and EMF are trademarks of Eclipse Foundation AISBL.</p>
+</section>
+
+<nav class="others wrap" aria-labelledby="others-title">
+  <h2 id="others-title">Other paths through the same plant</h2>
+  <ul>
+    <li><a class="button quiet" href="model-driven.html" aria-current="page">Model-driven engineering</a></li>
+    <li><a class="button quiet" href="performance.html">Performance</a></li>
+    <li><a class="button quiet" href="how-it-was-built.html">How AI agents built it</a></li>
+  </ul>
+</nav>
+</main>
+
+<footer class="wrap">
+  <p>Berardinelli, L., Maetzler, E., Mayerhofer, T., &amp; Wimmer, M. (2016). Integrating performance modeling in industrial automation through AutomationML and PMIF. In <cite>2016 IEEE 14th International Conference on Industrial Informatics (INDIN)</cite> (pp. 383–388). IEEE. <a href="https://doi.org/10.1109/INDIN.2016.7819190">https://doi.org/10.1109/INDIN.2016.7819190</a></p>
+  <p>Eramo, R., Bordeleau, F., Combemale, B., van den Brand, M., Wimmer, M., &amp; Wortmann, A. (2022). Conceptualizing digital twins. <cite>IEEE Software, 39</cite>(2), 39–46. <a href="https://doi.org/10.1109/MS.2021.3130755">https://doi.org/10.1109/MS.2021.3130755</a></p>
+  <p>Luca Berardinelli, Vienna, Austria. <a href="index.html#legal">Contact and legal notice on the start page</a>.</p>
+</footer>
+</body>
+</html>

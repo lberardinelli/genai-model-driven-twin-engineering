@@ -227,7 +227,7 @@
     paused = !paused;
     $("pause").textContent = paused ? "Play" : "Pause";
   });
-  $("copy").addEventListener("click", async () => {
+  $("copy")?.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText($("commands").textContent);
       $("copy").textContent = "Copied";

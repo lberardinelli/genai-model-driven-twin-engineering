@@ -6,7 +6,8 @@ The numbers and the model excerpts of the page are read from the repository, so 
 - the plant of the interactive example and the calculated utilization: examples/ppu.aml;
 - the excerpts of the Crane: examples/ppu.aml and examples/ppu.pmif.xmi;
 - the simulated utilization and response time: the result table of README.md;
-- the number of tasks: specs/001-aml-pmif-jmt-chain/tasks.md.
+- the number of tasks: specs/001-aml-pmif-jmt-chain/tasks.md;
+- the number of transformation rules: transformations/aml2pmif.etl.
 
 Usage: python3 scripts/build_site.py [OUTPUT]
 Standard library only. .github/workflows/pages.yml runs it on every push to main.
@@ -26,8 +27,10 @@ import figures  # noqa: E402  (scripts/figures.py reads the two models)
 
 REPO_ROOT = figures.REPO_ROOT
 SITE = REPO_ROOT / "site"
-PAGES = ("index.html", "how-it-was-built.html")  # what the tool does, how AI agents built it
+# the start page and its three paths: model-driven engineering, performance, how AI agents built it
+PAGES = ("index.html", "model-driven.html", "performance.html", "how-it-was-built.html")
 TASKS = REPO_ROOT / "specs" / "001-aml-pmif-jmt-chain" / "tasks.md"
+RULES = REPO_ROOT / "transformations" / "aml2pmif.etl"
 STATION = "Crane"  # the station the page follows
 WORKLOAD = "PWT"  # the product of the service request in the excerpt
 
@@ -75,7 +78,8 @@ def excerpt(source: str, pattern: str, keep: str, highlight: list[str]) -> str:
     return html
 
 
-def build(output: Path) -> None:
+def fields() -> dict[str, str]:
+    """The value of every double-brace field of the pages."""
     plant = figures.read_plant(figures.PLANT_AML)
     network = figures.read_network(figures.PPU_PMIF)
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
@@ -85,7 +89,7 @@ def build(output: Path) -> None:
     request = next(r for r in network.requests if (r.workload, r.server) == (WORKLOAD, STATION))
     aml = figures.PLANT_AML.read_text(encoding="utf-8")
     pmif = figures.PPU_PMIF.read_text(encoding="utf-8")
-    fields = {
+    return {
         "CRANE_PERCENT": f"{calculated[STATION] * 100:.0f}",
         "CRANE_SIMULATED": f"{measured[STATION] * 100:.0f}",
         "CAPACITY": f"{1 / calculated[STATION]:.2f}",
@@ -96,6 +100,7 @@ def build(output: Path) -> None:
             excerpt(pmif, rf'^ *<nodes [^>]*name="{STATION}"/>', "", [f'"{STATION}"', "pmif:Server"]),
             excerpt(pmif, rf'^ *<serviceRequests name="{WORKLOAD}@{STATION}".*?</serviceRequests>', "",
                     [f'"{WORKLOAD}@{STATION}"', f'serviceTime="{request.service_time}"'])]),
+        "RULES": str(len(re.findall(r"^rule \w+", RULES.read_text(encoding="utf-8"), re.MULTILINE))),
         "TASKS": str(len(re.findall(r"^- \[.\] T\d+", TASKS.read_text(encoding="utf-8"),
                                     re.MULTILINE))),
         "RESULT_ROWS": "".join(
@@ -110,10 +115,14 @@ def build(output: Path) -> None:
                           "steps": [[s.resource, float(s.service_time)] for s in p.steps]}
                          for p in plant.products]}),
     }
+
+
+def build(output: Path) -> None:
+    values = fields()
     shutil.rmtree(output, ignore_errors=True)
     shutil.copytree(SITE, output)
     for name in PAGES:
-        page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda match: fields[match[1]],
+        page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda match: values[match[1]],
                       (SITE / name).read_text(encoding="utf-8"))
         (output / name).write_text(page, encoding="utf-8", newline="\n")
     for video in ("demo.mp4", "how-it-was-built.mp4"):
