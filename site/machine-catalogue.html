@@ -1,0 +1,1107 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Release 1.1: the machine catalogue of the MOMoT plant search. A static page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The machine catalogue</title>
+<meta name="description" content="The machine catalogue used to optimise a small production plant: for each of seven machine kinds a standard and a fast model with speed and cost, how the AutomationML model refers to them, how service time follows from work divided by speed, and how the cost of a plant adds up.">
+<meta name="theme-color" content="#0b1b38">
+<link rel="canonical" href="https://lberardinelli.github.io/genai-model-driven-twin-engineering/machine-catalogue.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/machine-catalogue.html">
+<meta property="og:title" content="The machine catalogue">
+<meta property="og:description" content="What can the search buy? Seven kinds of machine, a standard and a fast model each, with speed and cost.">
+<meta property="og:image" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+  .twoclass { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin: 2rem 0; }
+  .twoclass div { border-top: 5px solid var(--flow); padding-top: 1rem; }
+  .twoclass .fast { border-color: var(--lamp); }
+  .twoclass .big { font: 650 clamp(2rem, 1.4rem + 2.4vw, 3rem)/1 "Saira", "Arial Narrow", sans-serif; color: var(--light); display: block; margin-bottom: .4rem; }
+  .twoclass .fast .big { color: var(--lamp); }
+  .cat { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .95rem; }
+  .cat th, .cat td { padding: .55rem .6rem; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .cat th { font: 650 1rem "Saira", "Arial Narrow", sans-serif; color: var(--mist); }
+  .cat .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cat td.bars { width: 40%; }
+  .cbar { display: block; height: 8px; border-radius: 0 4px 4px 0; margin: 3px 0; }
+  .cbar.std { background: var(--flow); }
+  .cbar.fst { background: var(--lamp); }
+  .key { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; color: var(--mist); font-size: .9rem; }
+  .key i { display: inline-block; width: 1.2rem; height: 8px; border-radius: 0 4px 4px 0; margin-right: .4rem; vertical-align: middle; }
+  pre.xml { background: var(--night); border-radius: 6px; padding: 1rem 1.2rem; overflow-x: auto; font: .85rem/1.5 "B612 Mono", Consolas, monospace; color: var(--mist); margin: 1rem 0; }
+  pre.xml b { color: var(--flow); font-weight: 400; }
+  .presets { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 1.5rem; }
+  .builder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .layout { margin: 0; }
+  .layout svg { display: block; width: 100%; height: auto; background: var(--night); border-radius: 6px; }
+  .layout .m { cursor: pointer; }
+  .layout .m:focus { outline: none; }
+  .layout .m rect { stroke-width: 3; }
+  .layout .m:focus-visible rect, .layout .m:hover rect { stroke: var(--light); }
+  .layout .m.sel rect { stroke: #ffe14d; stroke-width: 6; }
+  .layout text { font: 600 24px "Saira", "Arial Narrow", sans-serif; pointer-events: none; }
+  .layout text.sub { font: 17px "B612", Verdana, sans-serif; }
+  .layout .note { margin-top: .6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+  .sw { display: inline-block; width: 1rem; height: .8rem; border-radius: 2px; border: 2px solid var(--flow); margin-left: .6rem; }
+  .sw.std { background: var(--deck); margin-left: 0; }
+  .sw.fst { background: var(--flow); }
+  .sw.twin { background: var(--deck); border-style: dashed; }
+  .sw.sel { background: var(--deck); border-color: #ffe14d; }
+  .panel { display: grid; gap: 1rem; }
+  .card { background: var(--night); border-radius: 4px; padding: 1rem 1.2rem; }
+  .card h3 { margin-bottom: .4rem; }
+  .card p { margin: .3rem 0; }
+  .card .hint { color: var(--mist); font-size: .9rem; }
+  .card .row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  .card button[aria-pressed="true"] { background: var(--flow); color: var(--night); border-color: var(--flow); }
+  .card fieldset { border: 0; padding: 0; margin: .6rem 0 0; }
+  .card legend { font-weight: 700; margin-bottom: .3rem; }
+  .card label { display: block; font-size: .9rem; margin: .2rem 0; }
+  .total { font: 650 2rem/1.1 "Saira", "Arial Narrow", sans-serif; }
+  .total small { font: 400 .9rem "B612", Verdana, sans-serif; color: var(--mist); }
+  .lines { list-style: none; margin: .4rem 0 0; padding: 0; font-size: .9rem; color: var(--mist); }
+  .lines li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding: .2rem 0; }
+  .lines .up { color: var(--light); }
+  .lines b { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .log { margin: .6rem 0 0; padding-left: 1.6rem; display: grid; gap: .6rem; }
+  .log li { background: var(--night); border-radius: 4px; padding: .6rem .9rem; }
+  .log code { font: .85rem "B612 Mono", Consolas, monospace; color: var(--flow); overflow-wrap: anywhere; }
+  .log span { display: block; color: var(--mist); font-size: .9rem; margin-top: .2rem; }
+  .log .empty { list-style: none; color: var(--mist); background: none; padding: 0; }
+  .tanks { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
+  .tank { font: inherit; background: var(--night); color: var(--light); border: 2px solid var(--flow); border-radius: 4px; padding: .4rem .8rem; cursor: pointer; }
+  .tank[aria-pressed="true"] { border-color: #ffe14d; box-shadow: 0 0 0 2px #ffe14d; }
+  .sl { display: block; margin: .8rem 0 .2rem; font-size: .95rem; }
+  .sl output { float: right; font-variant-numeric: tabular-nums; color: var(--light); }
+  .sl input { display: block; width: 100%; margin-top: .3rem; accent-color: #ffe14d; }
+  .formula { font: 650 clamp(1.2rem, 1rem + .8vw, 1.6rem)/1.25 "Saira", "Arial Narrow", sans-serif; color: var(--lamp); margin: 1rem 0; }
+  @media (min-width: 760px) {
+    .twoclass { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+    .builder { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar wrap">
+  <a class="name" href="index.html">Model Driven Digital Twin Engineering</a>
+  <nav class="views" aria-label="Pages">
+    <a href="index.html">Start</a>
+    <a href="model-driven.html">Model-driven engineering</a>
+    <a href="performance.html">Performance</a>
+    <a href="how-it-was-built.html">How AI agents built it</a>
+    <a class="r2link" href="release-1.1.html">Release 1.1: MOMoT</a>
+  </nav>
+  <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="main">
+<section class="hero wrap" aria-labelledby="title">
+  <div class="intro">
+    <p class="note"><a href="model-driven-performance-optimisation.html">← Model-driven performance optimisation</a></p>
+    <h1 id="title">The machine catalogue</h1>
+    <p class="question">What can the search buy?</p>
+    <p>Each machine of the plant can be one of two models: a standard one or a fast one. The catalogue
+    lists them, with a speed and a cost. The search picks from it, and nothing else.</p>
+  </div>
+  <div class="answer">
+    <h2>7 kinds of machine, 2 models each</h2>
+    <p>The fast model works 1.5 times faster and costs 1.6 times the standard one. So speed is never
+    free: the search has to decide where it pays.</p>
+  </div>
+
+  <div class="twoclass">
+    <div><span class="big">Standard</span>Speed 1. The machines the plant has today.</div>
+    <div class="fast"><span class="big">Fast</span>Speed 1.5, cost 1.6 × the standard model.</div>
+  </div>
+</section>
+
+<section class="chain" aria-labelledby="list-title">
+  <div class="wrap">
+    <h2 id="list-title">The 14 models</h2>
+    <p class="lead">Costs in thousands of euros (kEUR).</p>
+    <p class="key"><span><i class="cbar std"></i>Standard</span><span><i class="cbar fst"></i>Fast</span></p>
+    <table class="cat">
+      <thead><tr><th scope="col">Machine</th><th scope="col" class="num">Standard</th><th scope="col" class="num">Fast</th><th scope="col">Cost compared</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="aside">The crane is the most expensive machine, the three ramps the cheapest. All numbers are
+    indicative values chosen in the specification, not data of a real plant.</p>
+  </div>
+</section>
+
+<section class="built wrap" aria-labelledby="model-title">
+  <h2 id="model-title">How the model uses it</h2>
+  <p class="lead">The catalogue is a library of classes inside the same AutomationML model. Each machine
+  of the plant refers to its class; changing the model of a machine means changing that reference.</p>
+<pre class="xml">&lt;SystemUnitClass Name="<b>Crane_Fast</b>"&gt;
+  &lt;Attribute Name="Kind"&gt;&lt;Value&gt;Crane&lt;/Value&gt;&lt;/Attribute&gt;
+  &lt;Attribute Name="Speed"&gt;&lt;Value&gt;<b>1.5</b>&lt;/Value&gt;&lt;/Attribute&gt;
+  &lt;Attribute Name="Cost" Unit="kEUR"&gt;&lt;Value&gt;<b>80</b>&lt;/Value&gt;&lt;/Attribute&gt;
+&lt;/SystemUnitClass&gt;
+
+&lt;InternalElement Name="Crane" RefBaseSystemUnitPath="MachineCatalogue/<b>Crane_Fast</b>"&gt;</pre>
+  <p>A process step does not say how long it takes. It says how much <strong>work</strong> it needs, in
+  seconds on a standard machine. The time follows from the machine that does it:</p>
+  <p class="formula">service time = work / speed</p>
+  <p>Step 2 of the metal tank needs 6 s of work on the crane: 6 s on the standard crane,
+  6 / 1.5 = 4 s on the fast one. The rules never touch these times; they only change which machine
+  does a step, and which model that machine is.</p>
+  <dl>
+    <div><dt><code>swapModel</code></dt><dd>Moves the reference to the other model of the same kind.</dd></div>
+    <div><dt><code>addTwin</code></dt><dd>Adds a second machine of the same model, so it costs that
+      model's price again.</dd></div>
+  </dl>
+</section>
+
+<section class="chain" aria-labelledby="cost-title">
+  <div class="wrap">
+    <h2 id="cost-title">Build a plant</h2>
+    <p class="lead">Pick a machine in the figure and change it. Each change is one application of a
+    Henshin rule of the search, the same rule MOMoT applies; the log below shows which one and what it
+    changes in the AutomationML model. The cost is the sum of the costs of the machines.</p>
+    <div class="presets">
+      <button class="button quiet" type="button" data-preset="start">Start plant</button>
+      <button class="button quiet" type="button" data-preset="A">Plant A</button>
+      <button class="button quiet" type="button" data-preset="B">Plant B</button>
+    </div>
+    <div class="builder">
+      <figure class="layout">
+        <svg id="plant" viewBox="0 0 1000 560" role="group" aria-label="The plant: click a machine to change it"></svg>
+        <figcaption class="note"><span class="sw std"></span>Standard model
+          <span class="sw fst"></span>Fast model <span class="sw twin"></span>Second machine
+          <span class="sw sel"></span>Selected</figcaption>
+      </figure>
+      <div class="panel">
+        <div id="machine" class="card" aria-live="polite"></div>
+        <div class="card">
+          <h3>Cost</h3>
+          <p class="total"><span id="total">170</span> kEUR <small id="delta"></small></p>
+          <ul id="lines" class="lines"></ul>
+        </div>
+        <div class="card" id="jmt" aria-live="polite"></div>
+      </div>
+    </div>
+    <h3>Rules applied</h3>
+    <ol id="log" class="log"></ol>
+    <p class="aside">The changed model then goes through AML2PMIF unchanged. What each AutomationML element
+    becomes in the queueing network:
+    <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/docs/mapping-aml2pmif.md">the mapping table, with a picture of every rule</a>.</p>
+  </div>
+</section>
+
+<section class="built wrap" aria-labelledby="cfg-title">
+  <h2 id="cfg-title">Configure by hand</h2>
+  <p class="lead">What the engineer does without the search: pick one element and set its values. A
+  machine can leave the catalogue, with its own speed and cost; a step can need more or less work; a
+  tank can arrive more or less often. No Henshin rule does this, so the log calls it a manual edit.
+  The configuration starts from the plant built above.</p>
+  <div class="builder">
+    <figure class="layout">
+      <div class="tanks" role="group" aria-label="Products">
+        <button class="tank" type="button" data-p="MT">Metal tank</button>
+        <button class="tank" type="button" data-p="PWT">White plastic tank</button>
+        <button class="tank" type="button" data-p="PBT">Black plastic tank</button>
+      </div>
+      <svg id="plant2" viewBox="0 0 1000 580" role="group" aria-label="The plant: click the element to configure"></svg>
+      <figcaption class="note">The element being configured is in yellow.</figcaption>
+    </figure>
+    <div class="panel">
+      <div id="sliders" class="card"></div>
+      <div class="card">
+        <h3>Download</h3>
+        <p class="hint">The AutomationML model of this plant, ready for the chain of release 1
+        (AML2PMIF, then JMT), and the configuration it was made from.</p>
+        <div class="row">
+          <button class="button" type="button" id="get-aml">Download the .aml</button>
+          <button class="button quiet" type="button" id="get-json">Download the configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="two">
+    <div>
+      <h2>Where it lives</h2>
+      <p>The catalogue is one AutomationML file of the MOMoT variant. It is copied into the plant model
+      before the search starts, which gives the <code>-with-catalogue</code> model.</p>
+    </div>
+    <div>
+      <h2>About this page</h2>
+      <p>Part of release 1.1: the
+      <a href="model-driven-performance-optimisation.html">model-driven performance optimisation</a> page.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  const kinds = [["Stack", 20], ["Crane", 50], ["Stamp", 40], ["Conveyor", 30],
+                 ["MT ramp", 10], ["PWT ramp", 10], ["PBT ramp", 10]];
+  const max = 80;
+  document.getElementById("rows").innerHTML = kinds.map(([k, s]) => {
+    const f = s * 1.6;
+    return `<tr><th scope="row">${k}</th><td class="num">${s}</td><td class="num">${f}</td>
+      <td class="bars" aria-hidden="true"><span class="cbar std" style="width:${s / max * 100}%" title="${k} standard: ${s} kEUR"></span><span class="cbar fst" style="width:${f / max * 100}%" title="${k} fast: ${f} kEUR"></span></td></tr>`;
+  }).join("");
+}
+</script>
+<!-- The start model of the generator: the lifted high-demand example with its catalogue, as the search writes it (start/ppu-high-demand-with-catalogue.aml). -->
+<script type="application/xml" id="base-model">
+<?xml version="1.0" encoding="UTF-8"?>
+<CAEXFile xmlns="http://www.dke.de/CAEX/300" FileName="ppu-high-demand.aml" SchemaVersion="3.0">
+  <SuperiorStandardVersion>AutomationML 2.10</SuperiorStandardVersion>
+  <SourceDocumentInformation LastWritingDateTime="2026-01-01T00:00:00" OriginID="aml2pmif-examples" OriginName="aml2pmif" OriginVersion="1.0"/>
+  <InstanceHierarchy ID="IH_PPU" Name="PPU_InstanceHierarchy">
+    <InternalElement ID="IE_PPU" Name="PPU">
+      <InternalElement ID="IE_Stack" Name="Stack" RefBaseSystemUnitPath="MachineCatalogue/Stack_Standard">
+        <ExternalInterface ID="Stack.FlowOut" Name="FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="Stack.FlowIn" Name="FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="Stack.Exec" Name="Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement ID="IE_Crane" Name="Crane" RefBaseSystemUnitPath="MachineCatalogue/Crane_Standard">
+        <ExternalInterface ID="Crane.FlowOut" Name="FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="Crane.FlowIn" Name="FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="Crane.Exec" Name="Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement ID="IE_Stamp" Name="Stamp" RefBaseSystemUnitPath="MachineCatalogue/Stamp_Standard">
+        <ExternalInterface ID="Stamp.FlowOut" Name="FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="Stamp.FlowIn" Name="FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="Stamp.Exec" Name="Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement ID="IE_Conveyor" Name="Conveyor" RefBaseSystemUnitPath="MachineCatalogue/Conveyor_Standard">
+        <ExternalInterface ID="Conveyor.FlowOut" Name="FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="Conveyor.FlowIn" Name="FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="Conveyor.Exec" Name="Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement ID="IE_MT_Ramp" Name="MT Ramp" RefBaseSystemUnitPath="MachineCatalogue/MT_Ramp_Standard">
+        <ExternalInterface ID="MT_Ramp.FlowOut" Name="FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="MT_Ramp.FlowIn" Name="FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="MT_Ramp.Exec" Name="Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement ID="IE_PWT_Ramp" Name="PWT Ramp" RefBaseSystemUnitPath="MachineCatalogue/PWT_Ramp_Standard">
+        <ExternalInterface ID="PWT_Ramp.FlowOut" Name="FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="PWT_Ramp.FlowIn" Name="FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="PWT_Ramp.Exec" Name="Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement ID="IE_PBT_Ramp" Name="PBT Ramp" RefBaseSystemUnitPath="MachineCatalogue/PBT_Ramp_Standard">
+        <ExternalInterface ID="PBT_Ramp.FlowOut" Name="FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="PBT_Ramp.FlowIn" Name="FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>
+        <ExternalInterface ID="PBT_Ramp.Exec" Name="Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>
+      </InternalElement>
+      <InternalElement ID="IE_MT" Name="MT">
+        <Attribute Name="ArrivalRate" AttributeDataType="xs:double" Unit="1/s">
+          <Value>0.0460</Value>
+        </Attribute>
+        <ExternalInterface ID="MT.Process" Name="Process" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Workload/OpenWorkload"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Product"/>
+      </InternalElement>
+      <InternalElement ID="IE_PWT" Name="PWT">
+        <Attribute Name="ArrivalRate" AttributeDataType="xs:double" Unit="1/s">
+          <Value>0.0345</Value>
+        </Attribute>
+        <ExternalInterface ID="PWT.Process" Name="Process" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Workload/OpenWorkload"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Product"/>
+      </InternalElement>
+      <InternalElement ID="IE_PBT" Name="PBT">
+        <Attribute Name="ArrivalRate" AttributeDataType="xs:double" Unit="1/s">
+          <Value>0.0345</Value>
+        </Attribute>
+        <ExternalInterface ID="PBT.Process" Name="Process" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Workload/OpenWorkload"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Product"/>
+      </InternalElement>
+      <InternalElement ID="IE_MT_Process" Name="MT_Process">
+        <ExternalInterface ID="MT_Process.Product" Name="Product" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <InternalElement ID="IE_MT_S1" Name="MT_S1">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>4</Value>
+          </Attribute>
+          <ExternalInterface ID="MT_S1.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_MT_S2" Name="MT_S2">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>6</Value>
+          </Attribute>
+          <ExternalInterface ID="MT_S2.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_MT_S3" Name="MT_S3">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>10</Value>
+          </Attribute>
+          <ExternalInterface ID="MT_S3.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_MT_S4" Name="MT_S4">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>6</Value>
+          </Attribute>
+          <ExternalInterface ID="MT_S4.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_MT_S5" Name="MT_S5">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>8</Value>
+          </Attribute>
+          <ExternalInterface ID="MT_S5.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_MT_S6" Name="MT_S6">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>10</Value>
+          </Attribute>
+          <ExternalInterface ID="MT_S6.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Process"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Process"/>
+      </InternalElement>
+      <InternalElement ID="IE_PWT_Process" Name="PWT_Process">
+        <ExternalInterface ID="PWT_Process.Product" Name="Product" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <InternalElement ID="IE_PWT_S1" Name="PWT_S1">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>4</Value>
+          </Attribute>
+          <ExternalInterface ID="PWT_S1.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_PWT_S2" Name="PWT_S2">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>6</Value>
+          </Attribute>
+          <ExternalInterface ID="PWT_S2.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_PWT_S3" Name="PWT_S3">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>8</Value>
+          </Attribute>
+          <ExternalInterface ID="PWT_S3.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_PWT_S4" Name="PWT_S4">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>10</Value>
+          </Attribute>
+          <ExternalInterface ID="PWT_S4.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Process"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Process"/>
+      </InternalElement>
+      <InternalElement ID="IE_PBT_Process" Name="PBT_Process">
+        <ExternalInterface ID="PBT_Process.Product" Name="Product" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+        <InternalElement ID="IE_PBT_S1" Name="PBT_S1">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>4</Value>
+          </Attribute>
+          <ExternalInterface ID="PBT_S1.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_PBT_S2" Name="PBT_S2">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>6</Value>
+          </Attribute>
+          <ExternalInterface ID="PBT_S2.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_PBT_S3" Name="PBT_S3">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>8</Value>
+          </Attribute>
+          <ExternalInterface ID="PBT_S3.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <InternalElement ID="IE_PBT_S4" Name="PBT_S4">
+          <Attribute Name="Work" AttributeDataType="xs:double" Unit="s">
+            <Value>10</Value>
+          </Attribute>
+          <ExternalInterface ID="PBT_S4.Resource" Name="Resource" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>
+          <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/ServiceRequest"/>
+        </InternalElement>
+        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Process"/>
+        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Process"/>
+      </InternalElement>
+      <InternalLink Name="Stack->Crane" RefPartnerSideA="Stack.FlowOut" RefPartnerSideB="Crane.FlowIn"/>
+      <InternalLink Name="Crane->Stamp" RefPartnerSideA="Crane.FlowOut" RefPartnerSideB="Stamp.FlowIn"/>
+      <InternalLink Name="Stamp->Crane" RefPartnerSideA="Stamp.FlowOut" RefPartnerSideB="Crane.FlowIn"/>
+      <InternalLink Name="Crane->Conveyor" RefPartnerSideA="Crane.FlowOut" RefPartnerSideB="Conveyor.FlowIn"/>
+      <InternalLink Name="Conveyor->MT Ramp" RefPartnerSideA="Conveyor.FlowOut" RefPartnerSideB="MT_Ramp.FlowIn"/>
+      <InternalLink Name="Conveyor->PWT Ramp" RefPartnerSideA="Conveyor.FlowOut" RefPartnerSideB="PWT_Ramp.FlowIn"/>
+      <InternalLink Name="Conveyor->PBT Ramp" RefPartnerSideA="Conveyor.FlowOut" RefPartnerSideB="PBT_Ramp.FlowIn"/>
+      <InternalLink Name="MT-MT_Process" RefPartnerSideA="MT.Process" RefPartnerSideB="MT_Process.Product"/>
+      <InternalLink Name="PWT-PWT_Process" RefPartnerSideA="PWT.Process" RefPartnerSideB="PWT_Process.Product"/>
+      <InternalLink Name="PBT-PBT_Process" RefPartnerSideA="PBT.Process" RefPartnerSideB="PBT_Process.Product"/>
+      <InternalLink Name="MT_S1-Stack" RefPartnerSideA="MT_S1.Resource" RefPartnerSideB="Stack.Exec"/>
+      <InternalLink Name="MT_S2-Crane" RefPartnerSideA="MT_S2.Resource" RefPartnerSideB="Crane.Exec"/>
+      <InternalLink Name="MT_S3-Stamp" RefPartnerSideA="MT_S3.Resource" RefPartnerSideB="Stamp.Exec"/>
+      <InternalLink Name="MT_S4-Crane" RefPartnerSideA="MT_S4.Resource" RefPartnerSideB="Crane.Exec"/>
+      <InternalLink Name="MT_S5-Conveyor" RefPartnerSideA="MT_S5.Resource" RefPartnerSideB="Conveyor.Exec"/>
+      <InternalLink Name="MT_S6-MT Ramp" RefPartnerSideA="MT_S6.Resource" RefPartnerSideB="MT_Ramp.Exec"/>
+      <InternalLink Name="PWT_S1-Stack" RefPartnerSideA="PWT_S1.Resource" RefPartnerSideB="Stack.Exec"/>
+      <InternalLink Name="PWT_S2-Crane" RefPartnerSideA="PWT_S2.Resource" RefPartnerSideB="Crane.Exec"/>
+      <InternalLink Name="PWT_S3-Conveyor" RefPartnerSideA="PWT_S3.Resource" RefPartnerSideB="Conveyor.Exec"/>
+      <InternalLink Name="PWT_S4-PWT Ramp" RefPartnerSideA="PWT_S4.Resource" RefPartnerSideB="PWT_Ramp.Exec"/>
+      <InternalLink Name="PBT_S1-Stack" RefPartnerSideA="PBT_S1.Resource" RefPartnerSideB="Stack.Exec"/>
+      <InternalLink Name="PBT_S2-Crane" RefPartnerSideA="PBT_S2.Resource" RefPartnerSideB="Crane.Exec"/>
+      <InternalLink Name="PBT_S3-Conveyor" RefPartnerSideA="PBT_S3.Resource" RefPartnerSideB="Conveyor.Exec"/>
+      <InternalLink Name="PBT_S4-PBT Ramp" RefPartnerSideA="PBT_S4.Resource" RefPartnerSideB="PBT_Ramp.Exec"/>
+    </InternalElement>
+  </InstanceHierarchy>
+  <InterfaceClassLib Name="PPRInterfaceClassLib">
+    <InterfaceClass Name="PPRConnector"/>
+  </InterfaceClassLib>
+  <InterfaceClassLib Name="PMIFInterfaceClassLib">
+    <InterfaceClass Name="QueuingNetworkModel"/>
+    <InterfaceClass Name="Workload">
+      <InterfaceClass Name="OpenWorkload" RefBaseClassPath="PMIFInterfaceClassLib/Workload"/>
+      <InterfaceClass Name="ClosedWorkload" RefBaseClassPath="PMIFInterfaceClassLib/Workload"/>
+    </InterfaceClass>
+    <InterfaceClass Name="Node">
+      <InterfaceClass Name="Server" RefBaseClassPath="PMIFInterfaceClassLib/Node"/>
+      <InterfaceClass Name="NonServerNode" RefBaseClassPath="PMIFInterfaceClassLib/Node">
+        <InterfaceClass Name="SourceNode" RefBaseClassPath="PMIFInterfaceClassLib/Node/NonServerNode"/>
+        <InterfaceClass Name="SinkNode" RefBaseClassPath="PMIFInterfaceClassLib/Node/NonServerNode"/>
+      </InterfaceClass>
+    </InterfaceClass>
+    <InterfaceClass Name="Arc"/>
+    <InterfaceClass Name="ServiceRequest"/>
+  </InterfaceClassLib>
+  <RoleClassLib Name="PPRRoleClassLib">
+    <RoleClass Name="Resource"/>
+    <RoleClass Name="Product"/>
+    <RoleClass Name="Process"/>
+  </RoleClassLib>
+  <RoleClassLib Name="PMIFRoleClassLib">
+    <RoleClass Name="QueuingNetworkModel"/>
+    <RoleClass Name="Workload">
+      <RoleClass Name="OpenWorkload" RefBaseClassPath="PMIFRoleClassLib/Workload"/>
+      <RoleClass Name="ClosedWorkload" RefBaseClassPath="PMIFRoleClassLib/Workload"/>
+    </RoleClass>
+    <RoleClass Name="Node">
+      <RoleClass Name="Server" RefBaseClassPath="PMIFRoleClassLib/Node"/>
+      <RoleClass Name="NonServerNode" RefBaseClassPath="PMIFRoleClassLib/Node">
+        <RoleClass Name="SourceNode" RefBaseClassPath="PMIFRoleClassLib/Node/NonServerNode"/>
+        <RoleClass Name="SinkNode" RefBaseClassPath="PMIFRoleClassLib/Node/NonServerNode"/>
+      </RoleClass>
+    </RoleClass>
+    <RoleClass Name="Arc"/>
+    <RoleClass Name="ServiceRequest"/>
+    <RoleClass Name="Process"/>
+  </RoleClassLib>
+  <SystemUnitClassLib Name="MachineCatalogue">
+    <SystemUnitClass Name="Stack_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>Stack</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>20</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Stack_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>Stack</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1.5</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>32</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Crane_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>Crane</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>50</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Crane_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>Crane</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1.5</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>80</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Stamp_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>Stamp</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>40</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Stamp_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>Stamp</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1.5</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>64</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Conveyor_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>Conveyor</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>30</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="Conveyor_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>Conveyor</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1.5</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>48</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="MT_Ramp_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>MT Ramp</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>10</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="MT_Ramp_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>MT Ramp</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1.5</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>16</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="PWT_Ramp_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>PWT Ramp</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>10</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="PWT_Ramp_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>PWT Ramp</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1.5</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>16</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="PBT_Ramp_Standard">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>PBT Ramp</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>10</Value>
+      </Attribute>
+    </SystemUnitClass>
+    <SystemUnitClass Name="PBT_Ramp_Fast">
+      <Attribute Name="Kind" AttributeDataType="xs:string">
+        <Value>PBT Ramp</Value>
+      </Attribute>
+      <Attribute Name="Speed" AttributeDataType="xs:double">
+        <Value>1.5</Value>
+      </Attribute>
+      <Attribute Name="Cost" AttributeDataType="xs:double" Unit="kEUR">
+        <Value>16</Value>
+      </Attribute>
+    </SystemUnitClass>
+  </SystemUnitClassLib>
+</CAEXFile>
+</script>
+<script>
+{
+  // The plant of the high-demand example, its catalogue and the rules of plant.henshin, applied by
+  // hand; a manual configurator; and a generator of the AutomationML model of the plant shown.
+  const KINDS = ["Stack", "Crane", "Stamp", "Conveyor", "MT Ramp", "PWT Ramp", "PBT Ramp"];
+  const PRICE = { Stack: 20, Crane: 50, Stamp: 40, Conveyor: 30, "MT Ramp": 10, "PWT Ramp": 10, "PBT Ramp": 10 };
+  const SPEED = { Standard: 1, Fast: 1.5 };
+  const FAST_COST = 1.6;
+  const FLOWS = [["Stack", "Crane"], ["Crane", "Stamp"], ["Stamp", "Crane"], ["Crane", "Conveyor"],
+                 ["Conveyor", "MT Ramp"], ["Conveyor", "PWT Ramp"], ["Conveyor", "PBT Ramp"]];
+  const STEPS = [["MT_S1", "Stack", 4], ["MT_S2", "Crane", 6], ["MT_S3", "Stamp", 10], ["MT_S4", "Crane", 6],
+                 ["MT_S5", "Conveyor", 8], ["MT_S6", "MT Ramp", 10],
+                 ["PWT_S1", "Stack", 4], ["PWT_S2", "Crane", 6], ["PWT_S3", "Conveyor", 8], ["PWT_S4", "PWT Ramp", 10],
+                 ["PBT_S1", "Stack", 4], ["PBT_S2", "Crane", 6], ["PBT_S3", "Conveyor", 8], ["PBT_S4", "PBT Ramp", 10]];
+  const WORK = Object.fromEntries(STEPS.map(([s, , w]) => [s, w]));
+  const RATE = { MT: 0.046, PWT: 0.0345, PBT: 0.0345 }; // 1/s, 2.3 times the planned demand
+  const TANK = { MT: "metal tank", PWT: "white plastic tank", PBT: "black plastic tank" };
+  // Station centres on a wide and on a narrow screen, as in the plant of the Performance page.
+  const LAYOUTS = {
+    wide: { box: "0 0 1000 580",
+      at: { Stack: [85, 320], Crane: [310, 320], Stamp: [530, 180], Conveyor: [600, 500],
+            "MT Ramp": [905, 180], "PWT Ramp": [905, 350], "PBT Ramp": [905, 520] },
+      twin: { Stack: [85, 480], Crane: [310, 480], Stamp: [530, 50], Conveyor: [640, 340],
+              "MT Ramp": [905, 50], "PWT Ramp": [740, 260], "PBT Ramp": [760, 520] } },
+    narrow: { box: "0 0 600 860",
+      at: { Stack: [100, 60], Crane: [100, 260], Stamp: [480, 160], Conveyor: [330, 500],
+            "MT Ramp": [95, 800], "PWT Ramp": [300, 800], "PBT Ramp": [505, 800] },
+      twin: { Stack: [330, 60], Crane: [300, 340], Stamp: [480, 340], Conveyor: [500, 640],
+              "MT Ramp": [95, 650], "PWT Ramp": [160, 650], "PBT Ramp": [505, 650] } }
+  };
+  const narrow = matchMedia("(max-width: 600px)");
+  const BW = 150, BH = 66;
+  // Plants already analysed by JMT (the run of the search, high demand, seed 42).
+  const KNOWN = [
+    { name: "the start plant", sig: "Stack:S|Crane:S|Stamp:S|Conveyor:S|MT Ramp:S|PWT Ramp:S|PBT Ramp:S|-",
+      capacity: 1.035, sojourn: 378.4, busiest: "Crane", maxU: 0.966 },
+    { name: "Plant A", sig: "Stack:S|Crane:F|Stamp:S|Conveyor:F|MT Ramp:S|PWT Ramp:S|PBT Ramp:S|-",
+      capacity: 1.553, sojourn: 60.9 },
+    { name: "Plant B", sig: "Stack:S|Crane:F|Stamp:S|Conveyor:F|MT Ramp:S|PWT Ramp:S|PBT Ramp:F|Crane:S:PBT_S2",
+      capacity: 1.630, sojourn: 54.4 }
+  ];
+  const id = (m) => m.replace(/ /g, "_");
+  const cls = (kind, model) => `${id(kind)}_${model}`;
+  const short = (k) => (k.endsWith("Ramp") ? k : k.toLowerCase());
+  const num = (v) => String(+(+v).toFixed(6));
+  const stepLabel = (st) => { const [p, i] = st.split("_S"); return `${TANK[p]}, step ${i}`; };
+  const $ = (x) => document.getElementById(x);
+
+  let plant, log, selected, cfgSel;
+  function reset() {
+    plant = { models: Object.fromEntries(KINDS.map((k) => [k, "Standard"])), twin: null,
+              on: Object.fromEntries(STEPS.map(([s, k]) => [s, k])), custom: {}, work: {}, rates: {} };
+    log = []; selected = "Crane"; cfgSel = { m: "Crane" };
+  }
+  const twinName = () => plant.twin && `${plant.twin.kind} 2`;
+  const isTwin = (m) => Boolean(plant.twin) && m === twinName();
+  const modelOf = (m) => (isTwin(m) ? plant.twin.model : plant.models[m]);
+  const kindOf = (m) => (isTwin(m) ? plant.twin.kind : m);
+  const machines = () => (plant.twin ? [...KINDS, twinName()] : KINDS);
+  const classOf = (m) => (plant.custom[m] ? `${id(m)}_Custom` : cls(kindOf(m), modelOf(m)));
+  const speedOf = (m) => (plant.custom[m] ? plant.custom[m].speed : SPEED[modelOf(m)]);
+  const costOf = (m) => (plant.custom[m] ? plant.custom[m].cost
+                                         : PRICE[kindOf(m)] * (modelOf(m) === "Fast" ? FAST_COST : 1));
+  const labelOf = (m) => (plant.custom[m] ? "Custom" : modelOf(m));
+  const workOf = (st) => plant.work[st] ?? WORK[st];
+  const rateOf = (p) => plant.rates[p] ?? RATE[p];
+
+  // ---- the rules of plant.henshin
+  function swapModel(m) {
+    const kind = kindOf(m), from = classOf(m), to = modelOf(m) === "Standard" ? "Fast" : "Standard";
+    if (isTwin(m)) plant.twin.model = to; else plant.models[m] = to;
+    delete plant.custom[m];
+    note("swapModel", `resource=${m}, from=${from}, to=${cls(kind, to)}`,
+      `RefBaseSystemUnitPath of ${m} becomes MachineCatalogue/${cls(kind, to)}. The steps are not touched; ` +
+      `with speed ${SPEED[to]} each of them takes work / ${SPEED[to]}.`);
+  }
+  function addTwin(m) {
+    plant.twin = { kind: m, model: plant.models[m] };
+    if (plant.custom[m]) plant.custom[twinName()] = { ...plant.custom[m] };
+    note("addTwinOfInput", `resource=${m}, twin=${m} 2`,
+      `A new InternalElement "${m} 2" of class ${classOf(m)}, with its own FlowIn, FlowOut and ` +
+      `Exec interfaces and a copy of every InternalLink of ${m}: same neighbours, its own queue. No step yet.`);
+    selected = twinName();
+  }
+  function reassign(step, to) {
+    const from = plant.on[step], same = classOf(from) === classOf(to);
+    plant.on[step] = to;
+    note(same ? "reassignStepSameClass" : "reassignStepOtherClass", `step=${step}, from=${from}, to=${to}`,
+      `The InternalLink of ${step} now ends at ${id(to)}.Exec instead of ${id(from)}.Exec. ` +
+      (same ? "Both machines are the same model." : "The two machines are different models of the same kind.") +
+      " The routing follows by itself: AML2PMIF derives it from the order of the steps.");
+  }
+  function removeTwin() {
+    const t = twinName(), back = plant.twin.kind;
+    for (const s in plant.on) if (plant.on[s] === t) plant.on[s] = back;
+    delete plant.custom[t];
+    plant.twin = null;
+    note("removeTwin", `twin=${t}, stepsTo=${back}`,
+      `${t} and its links are deleted; its steps go back to ${back}. Machines of the input model are never removed.`);
+    selected = back;
+    if (cfgSel.m === t) cfgSel = { m: back };
+  }
+  function note(rule, args, effect, key) {
+    const last = log[log.length - 1];
+    if (key && last && last.key === key) log.pop(); // one line per run of edits of the same value
+    log.push({ rule, args, effect, key });
+  }
+
+  const PRESETS = {
+    start: () => {},
+    A: () => { swapModel("Crane"); swapModel("Conveyor"); },
+    B: () => { swapModel("Conveyor"); swapModel("PBT Ramp"); addTwin("Crane");
+               reassign("PBT_S2", "Crane 2"); swapModel("Crane"); }
+  };
+
+  // ---- drawing (the same figure in the builder and in the configurator)
+  let AT, TWIN_AT;
+  const where = (m) => (isTwin(m) ? TWIN_AT[plant.twin.kind] : AT[m]);
+  function arrow([x1, y1], [x2, y2], dashed, svgId) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    const cut = Math.min(Math.abs((BW / 2 + 4) / (ux || 1e-9)), Math.abs((BH / 2 + 2) / (uy || 1e-9)));
+    const a = cut + 4, b = cut + 10;
+    const ox = -uy * 8, oy = ux * 8; // keep the two crane-stamp arrows apart
+    return `<line x1="${x1 + ux * a + ox}" y1="${y1 + uy * a + oy}" x2="${x2 - ux * b + ox}" y2="${y2 - uy * b + oy}"
+      stroke="var(--steel)" stroke-width="2.5" marker-end="url(#head-${svgId})"${dashed ? ' stroke-dasharray="7 6"' : ""}/>`;
+  }
+  function draw(svgId, sel) {
+    const L = LAYOUTS[narrow.matches ? "narrow" : "wide"];
+    AT = L.at; TWIN_AT = L.twin;
+    const svg = $(svgId);
+    svg.setAttribute("viewBox", L.box);
+    let s = `<defs><marker id="head-${svgId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="var(--steel)"/></marker></defs>`;
+    for (const [a, b] of FLOWS) s += arrow(AT[a], AT[b], false, svgId);
+    if (plant.twin) {
+      const k = plant.twin.kind, t = twinName();
+      for (const [a, b] of FLOWS) {
+        if (a === k) s += arrow(where(t), AT[b], true, svgId);
+        if (b === k) s += arrow(AT[a], where(t), true, svgId);
+      }
+    }
+    for (const m of machines()) {
+      const [x, y] = where(m), fast = modelOf(m) === "Fast" && !plant.custom[m];
+      const n = STEPS.filter(([st]) => plant.on[st] === m).length;
+      s += `<g class="m${m === sel ? " sel" : ""}" data-m="${m}" tabindex="0" role="button"
+          aria-pressed="${m === sel}" aria-label="${m}, ${labelOf(m)} model, ${n} steps">
+        <rect x="${x - BW / 2}" y="${y - BH / 2}" width="${BW}" height="${BH}" rx="6" fill="${fast ? "var(--flow)" : "var(--deck)"}"
+          stroke="var(--flow)"${isTwin(m) ? ' stroke-dasharray="8 5"' : ""}/>
+        <text x="${x}" y="${y - 4}" text-anchor="middle" fill="${fast ? "var(--night)" : "var(--light)"}">${m}</text>
+        <text class="sub" x="${x}" y="${y + 20}" text-anchor="middle" fill="${fast ? "var(--night)" : "var(--mist)"}">${labelOf(m)} · ${n} step${n === 1 ? "" : "s"}</text>
+      </g>`;
+    }
+    svg.innerHTML = s;
+  }
+
+  // ---- builder panel, cost, JMT, log
+  function panel() {
+    const m = selected, kind = kindOf(m), model = modelOf(m), twin = isTwin(m);
+    const other = model === "Standard" ? "Fast" : "Standard";
+    const delta = PRICE[kind] * (other === "Fast" ? FAST_COST : 1) - costOf(m);
+    const sign = delta >= 0 ? "+" : "−";
+    let h = `<h3>${m}</h3><p class="hint">Class ${classOf(m)}: speed ${num(speedOf(m))}, cost ${num(costOf(m))} kEUR.</p>
+      <div class="row"><button class="button quiet" type="button" data-act="swap">Make it ${other.toLowerCase()} (${sign}${num(Math.abs(delta))})</button>`;
+    if (twin) h += `<button class="button quiet" type="button" data-act="remove">Remove ${m}</button>`;
+    else if (!plant.twin) h += `<button class="button quiet" type="button" data-act="twin">Add a second ${short(m)} (+${num(costOf(m))})</button>`;
+    h += `</div>`;
+    const pair = plant.twin && (m === plant.twin.kind || twin) ? [plant.twin.kind, twinName()] : null;
+    if (pair) {
+      h += `<fieldset><legend>Which machine does each step</legend>`;
+      for (const [st, k] of STEPS.filter(([, k]) => k === plant.twin.kind)) {
+        h += `<label>${stepLabel(st)} (${num(workOf(st))} s of work):
+          <select data-step="${st}">${pair.map((x) => `<option${plant.on[st] === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>`;
+      }
+      h += `</fieldset>`;
+    } else if (plant.twin) {
+      h += `<p class="hint">On this page a plant has one second machine at most: remove ${twinName()} to add another.</p>`;
+    }
+    $("machine").innerHTML = h;
+  }
+  function cost() {
+    let total = 0, h = "";
+    for (const m of machines()) {
+      const c = costOf(m);
+      total += c;
+      const up = modelOf(m) === "Fast" || isTwin(m) || plant.custom[m];
+      h += `<li class="${up ? "up" : ""}"><span>${m} · ${labelOf(m).toLowerCase()}</span><b>${num(c)}</b></li>`;
+    }
+    $("lines").innerHTML = h;
+    $("total").textContent = num(total);
+    const d = +(total - 170).toFixed(6);
+    $("delta").textContent = d === 0 ? "the start plant" : `start plant ${d > 0 ? "+" : "−"} ${num(Math.abs(d))}`;
+  }
+  const manual = () => Object.keys(plant.custom).length + Object.keys(plant.work).length + Object.keys(plant.rates).length > 0;
+  function signature() {
+    const t = plant.twin ? `${plant.twin.kind}:${plant.twin.model[0]}:` +
+      STEPS.filter(([s]) => plant.on[s] === twinName()).map(([s]) => s).join(",") : "-";
+    return KINDS.map((k) => `${k}:${plant.models[k][0]}`).join("|") + "|" + t;
+  }
+  function jmt() {
+    const k = !manual() && KNOWN.find((p) => p.sig === signature());
+    $("jmt").innerHTML = k
+      ? `<h3>JMT says</h3><p>This is ${k.name}: capacity ${k.capacity.toFixed(3)}, ${k.capacity >= 1 / 0.85 ? "within" : "over"}
+         the 85% limit${k.busiest ? ` (the ${short(k.busiest)} is ${Math.round(k.maxU * 100)}% busy)` : ""}; a tank spends ${k.sojourn} s in the plant.</p>`
+      : `<h3>JMT says</h3><p class="hint">Not analysed by JMT yet. Capacity comes only from JMT, never from this page:
+         ${manual() ? "download the .aml below and run it through the chain." : "the search did not report this plant: download the .aml below and run it through the chain."}</p>`;
+  }
+  function showLog() {
+    $("log").innerHTML = log.length
+      ? log.map((e) => `<li><code>${e.rule}${e.rule === "manual edit" ? ": " + e.args : `(${e.args})`}</code><span>${e.effect}</span></li>`).join("")
+      : `<li class="empty">No rule yet: this is the plant of the input model.</li>`;
+  }
+
+  // ---- manual configurator
+  function slider(key, label, min, max, step, value, unit) {
+    return `<label class="sl">${label} <output data-out="${key}">${num(value)}${unit}</output>
+      <input type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+  }
+  function sliders() {
+    let h;
+    if (cfgSel.p) {
+      const p = cfgSel.p;
+      h = `<h3>${TANK[p][0].toUpperCase() + TANK[p].slice(1)}</h3>
+        <p class="hint">Product ${p}. At the high demand of the example it arrives ${num(RATE[p])} times a second.</p>` +
+        slider(`rate:${p}`, "Arrival rate (1/s)", 0.005, 0.1, 0.0005, rateOf(p), "") +
+        `<p class="hint" data-out="perhour:${p}">${Math.round(rateOf(p) * 3600)} tanks an hour.</p>`;
+      if (plant.rates[p] !== undefined) h += `<div class="row"><button class="button quiet" type="button" data-act="unrate">Back to ${num(RATE[p])}</button></div>`;
+    } else {
+      const m = cfgSel.m;
+      h = `<h3>${m}</h3><p class="hint" data-out="class">Class ${classOf(m)}${plant.custom[m] ? ", outside the catalogue" : ", from the catalogue"}.</p>` +
+        slider(`speed:${m}`, "Speed", 0.5, 3, 0.05, speedOf(m), "") +
+        slider(`cost:${m}`, "Cost (kEUR)", 5, 200, 1, costOf(m), "");
+      const steps = STEPS.filter(([st]) => plant.on[st] === m);
+      if (steps.length) h += `<p class="hint">Work of each step, and the time it takes here (work / speed):</p>`;
+      for (const [st] of steps) h += slider(`work:${st}`, `${stepLabel(st)}, ${st}`, 1, 30, 0.5, workOf(st), " s") +
+        `<p class="hint" data-out="time:${st}">${num(workOf(st) / speedOf(m))} s on this machine.</p>`;
+      if (!steps.length) h += `<p class="hint">No step runs here yet: move one in the builder above.</p>`;
+      if (plant.custom[m]) h += `<div class="row"><button class="button quiet" type="button" data-act="uncustom">Back to ${cls(kindOf(m), modelOf(m))}</button></div>`;
+    }
+    $("sliders").innerHTML = h;
+  }
+  function setValue(key, v) {
+    const [what, name] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+    if (what === "speed" || what === "cost") {
+      const c = plant.custom[name] || { speed: SPEED[modelOf(name)], cost: PRICE[kindOf(name)] * (modelOf(name) === "Fast" ? FAST_COST : 1) };
+      c[what] = v;
+      const cat = { speed: SPEED[modelOf(name)], cost: PRICE[kindOf(name)] * (modelOf(name) === "Fast" ? FAST_COST : 1) };
+      if (c.speed === cat.speed && Math.abs(c.cost - cat.cost) < 1e-9) delete plant.custom[name]; else plant.custom[name] = c;
+    } else if (what === "work") {
+      if (v === WORK[name]) delete plant.work[name]; else plant.work[name] = v;
+    } else if (what === "rate") {
+      if (v === RATE[name]) delete plant.rates[name]; else plant.rates[name] = v;
+    }
+  }
+  function logEdit(key) {
+    const [what, name] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+    if (what === "speed" || what === "cost") {
+      const c = plant.custom[name];
+      if (c) note("manual edit", `${name}: speed ${num(c.speed)}, cost ${num(c.cost)} kEUR`,
+        `Not a Henshin rule: a new SystemUnitClass ${id(name)}_Custom with these values in MachineCatalogue, ` +
+        `and RefBaseSystemUnitPath of ${name} points to it.`, `m:${name}`);
+      else note("manual edit", `${name}: back to ${classOf(name)}`,
+        `The values are those of the catalogue again: RefBaseSystemUnitPath of ${name} is MachineCatalogue/${classOf(name)}.`, `m:${name}`);
+    } else if (what === "work") {
+      note("manual edit", `${name}: work ${num(workOf(name))} s`,
+        `Not a Henshin rule: the Work attribute of step ${name} becomes ${num(workOf(name))}.`, key);
+    } else {
+      note("manual edit", `${name}: arrival rate ${num(rateOf(name))} 1/s`,
+        `Not a Henshin rule: the ArrivalRate attribute of product ${name} becomes ${num(rateOf(name))}.`, key);
+    }
+  }
+  function outputs() {
+    for (const o of $("sliders").querySelectorAll("output[data-out]")) {
+      const key = o.dataset.out, [what, name] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+      const v = what === "speed" ? speedOf(name) : what === "cost" ? costOf(name) : what === "work" ? workOf(name) : rateOf(name);
+      o.textContent = num(v) + (what === "work" ? " s" : "");
+    }
+    if (cfgSel.m) {
+      $("sliders").querySelector('[data-out="class"]').textContent =
+        `Class ${classOf(cfgSel.m)}${plant.custom[cfgSel.m] ? ", outside the catalogue" : ", from the catalogue"}.`;
+      for (const p of $("sliders").querySelectorAll('[data-out^="time:"]')) {
+        const st = p.dataset.out.slice(5);
+        p.textContent = `${num(workOf(st) / speedOf(cfgSel.m))} s on this machine.`;
+      }
+    } else {
+      $("sliders").querySelector('[data-out^="perhour:"]').textContent = `${Math.round(rateOf(cfgSel.p) * 3600)} tanks an hour.`;
+    }
+  }
+  function tanks() {
+    for (const b of document.querySelectorAll(".tank")) b.setAttribute("aria-pressed", String(cfgSel.p === b.dataset.p));
+  }
+
+  // ---- the configuration and the AutomationML model it gives
+  function configuration() {
+    const steps = Object.fromEntries(STEPS.filter(([s, k]) => plant.on[s] !== k).map(([s]) => [s, plant.on[s]]));
+    return { format: "ppu-plant-configuration/1", base: "ppu-high-demand-with-catalogue.aml",
+             models: { ...plant.models }, twin: plant.twin ? { of: plant.twin.kind, model: plant.twin.model } : null,
+             custom: JSON.parse(JSON.stringify(plant.custom)), steps, work: { ...plant.work }, rates: { ...plant.rates } };
+  }
+  const NS = "http://www.dke.de/CAEX/300";
+  function fragment(doc, xml) {
+    const f = new DOMParser().parseFromString(`<w xmlns="${NS}">${xml}</w>`, "application/xml");
+    return [...f.documentElement.childNodes].map((n) => doc.importNode(n, true));
+  }
+  function attributeBlock(name, type, value, unit, indent) {
+    const pad = " ".repeat(indent);
+    return `${pad}<Attribute Name="${name}" AttributeDataType="${type}"${unit ? ` Unit="${unit}"` : ""}>\n` +
+           `${pad}  <Value>${value}</Value>\n${pad}</Attribute>`;
+  }
+  function generate(cfg) {
+    const doc = new DOMParser().parseFromString($("base-model").textContent.trim(), "application/xml");
+    const ppu = [...doc.getElementsByTagNameNS(NS, "InternalElement")].find((e) => e.getAttribute("ID") === "IE_PPU");
+    const ie = (name) => [...doc.getElementsByTagNameNS(NS, "InternalElement")].find((e) => e.getAttribute("Name") === name);
+    const value = (el, attr) => [...el.children].find((c) => c.localName === "Attribute" && c.getAttribute("Name") === attr)
+      .getElementsByTagNameNS(NS, "Value")[0];
+    const twin = cfg.twin && `${cfg.twin.of} 2`;
+    const custom = cfg.custom || {};
+    const classOfCfg = (m) => (custom[m] ? `${id(m)}_Custom`
+                                         : cls(m === twin ? cfg.twin.of : m, m === twin ? cfg.twin.model : cfg.models[m]));
+    for (const m of KINDS) ie(m).setAttribute("RefBaseSystemUnitPath", `MachineCatalogue/${classOfCfg(m)}`);
+    const links = [...ppu.children].filter((c) => c.localName === "InternalLink");
+    if (twin) {
+      const t = id(twin);
+      const xml = `<InternalElement ID="IE_${t}" Name="${twin}" RefBaseSystemUnitPath="MachineCatalogue/${classOfCfg(twin)}">\n` +
+        attributeBlock("AddedBySearch", "xs:string", `IE_${id(cfg.twin.of)}`, null, 8) + "\n" +
+        `        <ExternalInterface ID="${t}.FlowIn" Name="FlowIn" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>\n` +
+        `        <ExternalInterface ID="${t}.FlowOut" Name="FlowOut" RefBaseClassPath="PMIFInterfaceClassLib/Arc"/>\n` +
+        `        <ExternalInterface ID="${t}.Exec" Name="Exec" RefBaseClassPath="PPRInterfaceClassLib/PPRConnector"/>\n` +
+        `        <SupportedRoleClass RefRoleClassPath="PMIFRoleClassLib/Node/Server"/>\n` +
+        `        <RoleRequirements RefBaseRoleClassPath="PPRRoleClassLib/Resource"/>\n      </InternalElement>`;
+      const first = links[0];
+      for (const n of fragment(doc, xml)) ppu.insertBefore(n, first);
+      ppu.insertBefore(doc.createTextNode("\n      "), first);
+      const end = ppu.lastChild; // the whitespace before </InternalElement>
+      for (const [a, b] of FLOWS) {
+        if (a !== cfg.twin.of && b !== cfg.twin.of) continue;
+        const [x, y] = a === cfg.twin.of ? [twin, b] : [a, twin];
+        ppu.insertBefore(doc.createTextNode("\n      "), end);
+        for (const n of fragment(doc, `<InternalLink Name="${x}->${y}" RefPartnerSideA="${id(x)}.FlowOut" RefPartnerSideB="${id(y)}.FlowIn"/>`)) ppu.insertBefore(n, end);
+      }
+    }
+    for (const [st, m] of Object.entries(cfg.steps || {})) {
+      const l = links.find((e) => e.getAttribute("RefPartnerSideA") === `${st}.Resource`);
+      l.setAttribute("Name", `${st}-${m}`);
+      l.setAttribute("RefPartnerSideB", `${id(m)}.Exec`);
+    }
+    for (const [st, w] of Object.entries(cfg.work || {})) value(ie(st), "Work").textContent = num(w);
+    for (const [p, r] of Object.entries(cfg.rates || {})) value(ie(p), "ArrivalRate").textContent = num(r);
+    const lib = [...doc.getElementsByTagNameNS(NS, "SystemUnitClassLib")].find((e) => e.getAttribute("Name") === "MachineCatalogue");
+    for (const m of Object.keys(custom)) {
+      const kind = m === twin ? cfg.twin.of : m;
+      const xml = `<SystemUnitClass Name="${id(m)}_Custom">\n` +
+        attributeBlock("Kind", "xs:string", kind, null, 6) + "\n" +
+        attributeBlock("Speed", "xs:double", num(custom[m].speed), null, 6) + "\n" +
+        attributeBlock("Cost", "xs:double", num(custom[m].cost), "kEUR", 6) + "\n    </SystemUnitClass>";
+      const end = lib.lastChild;
+      lib.insertBefore(doc.createTextNode("\n    "), end);
+      for (const n of fragment(doc, xml)) lib.insertBefore(n, end);
+    }
+    const xml = new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/, "");
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + xml + "\n";
+  }
+  function download(name, text, type) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function render() {
+    draw("plant", selected); draw("plant2", cfgSel.m); panel(); cost(); jmt(); showLog(); sliders(); tanks();
+  }
+  function live() { draw("plant", selected); draw("plant2", cfgSel.m); panel(); cost(); jmt(); outputs(); }
+
+  function pick(svgId, set) {
+    $(svgId).addEventListener("click", (e) => { const g = e.target.closest(".m"); if (g) { set(g.dataset.m); render(); } });
+    $(svgId).addEventListener("keydown", (e) => {
+      const g = e.target.closest(".m");
+      if (g && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault(); set(g.dataset.m); render(); $(svgId).querySelector(`[data-m="${g.dataset.m}"]`).focus();
+      }
+    });
+  }
+  pick("plant", (m) => { selected = m; });
+  pick("plant2", (m) => { cfgSel = { m }; });
+  for (const b of document.querySelectorAll(".tank")) b.addEventListener("click", () => { cfgSel = { p: b.dataset.p }; render(); });
+  $("machine").addEventListener("click", (e) => {
+    const act = e.target.dataset.act;
+    if (act === "swap") swapModel(selected);
+    else if (act === "twin") addTwin(selected);
+    else if (act === "remove") removeTwin();
+    else return;
+    render();
+    ($("machine").querySelector(`[data-act="${act}"]`) || $("plant").querySelector(".sel")).focus();
+  });
+  $("machine").addEventListener("change", (e) => {
+    const st = e.target.dataset.step;
+    if (st && e.target.value !== plant.on[st]) {
+      reassign(st, e.target.value); render();
+      $("machine").querySelector(`select[data-step="${st}"]`).focus();
+    }
+  });
+  $("sliders").addEventListener("input", (e) => { if (e.target.dataset.key) { setValue(e.target.dataset.key, +e.target.value); live(); } });
+  $("sliders").addEventListener("change", (e) => {
+    const key = e.target.dataset.key;
+    if (!key) return;
+    logEdit(key); render();
+    // the panel was rebuilt: give the focus back to the same slider, so the arrow keys keep working
+    const again = $("sliders").querySelector(`input[data-key="${key}"]`);
+    if (again) again.focus();
+  });
+  $("sliders").addEventListener("click", (e) => {
+    const act = e.target.dataset.act;
+    if (act === "uncustom") { delete plant.custom[cfgSel.m]; logEdit(`speed:${cfgSel.m}`); }
+    else if (act === "unrate") { delete plant.rates[cfgSel.p]; logEdit(`rate:${cfgSel.p}`); }
+    else return;
+    render();
+    $("sliders").querySelector("input").focus();
+  });
+  $("get-aml").addEventListener("click", () => download("ppu-high-demand-configured.aml", generate(configuration()), "application/xml"));
+  $("get-json").addEventListener("click", () => download("ppu-high-demand-configuration.json", JSON.stringify(configuration(), null, 2) + "\n", "application/json"));
+  for (const b of document.querySelectorAll("[data-preset]")) b.addEventListener("click", () => { reset(); PRESETS[b.dataset.preset](); render(); });
+  narrow.addEventListener("change", () => { draw("plant", selected); draw("plant2", cfgSel.m); });
+  window.plantPage = { generate, configuration }; // for the checks of the page
+  reset(); render();
+}
+</script>
+</body>
+</html>

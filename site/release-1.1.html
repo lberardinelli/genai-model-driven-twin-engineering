@@ -1,0 +1,156 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Release 1.1: what changes from release 1. MOMoT closes the feedback loop the engineer closed by hand. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release 1.1: the feedback loop, automated</title>
+<meta name="description" content="Release 1.1 of Model Driven Digital Twin Engineering: MOMoT closes the feedback loop that the engineer closed by hand in release 1.">
+<meta name="theme-color" content="#0b1b38">
+<link rel="canonical" href="https://lberardinelli.github.io/genai-model-driven-twin-engineering/release-1.1.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/release-1.1.html">
+<meta property="og:title" content="Release 1.1: the feedback loop, automated">
+<meta property="og:description" content="MOMoT changes the plant model, the chain of release 1 scores every candidate, and the search finds the two plants worth buying.">
+<meta property="og:image" content="https://lberardinelli.github.io/genai-model-driven-twin-engineering/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 2rem; }
+  .cmp > div { background: var(--night); border-radius: 6px; padding: 1.4rem 1.5rem; border-top: 5px solid var(--steel); }
+  .cmp > .r2 { border-top-color: var(--lamp); }
+  .cmp h3 { margin-bottom: .2rem; }
+  .cmp .tag { color: var(--mist); margin: 0 0 1rem; }
+  .cmp ol { margin: 0; padding-left: 1.3rem; }
+  .cmp li { margin: .45rem 0; }
+  .cmp .who { color: var(--lamp); font-weight: 700; }
+  .cmp .r1 .who { color: var(--flow); }
+  .plants { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .plants > li { background: var(--deck); border-left: 5px solid var(--flow); border-radius: 4px; padding: 1.2rem 1.4rem; }
+  .plants .fig { font: 650 2rem/1.1 "Saira", "Arial Narrow", sans-serif; display: flex; flex-wrap: wrap; gap: .3rem 2rem; margin: .5rem 0 .8rem; color: var(--light); }
+  .plants .fig small { display: block; font: 400 .85rem "B612", Verdana, sans-serif; color: var(--mist); }
+  .plants ul { margin: 0; padding-left: 1.2rem; color: var(--mist); }
+  .news { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; list-style: none; margin: 1.5rem 0 0; padding: 0; }
+  .news li { border-top: 3px solid var(--flow); padding-top: .8rem; color: var(--mist); }
+  .news li.same { border-color: var(--steel); }
+  .news strong { display: block; color: var(--light); font: 650 1.2rem/1.2 "Saira", "Arial Narrow", sans-serif; margin-bottom: .3rem; }
+  .loopfig { margin: 2rem 0 0; background: #fff; border-radius: 6px; padding: clamp(.5rem, 2vw, 1.2rem); }
+  .loopfig img { display: block; width: 100%; height: auto; }
+  .rels { padding-left: 1.2rem; } .rels li { margin: .5rem 0; }
+  @media (min-width: 760px) {
+    .cmp, .plants { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .news { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar wrap">
+  <a class="name" href="index.html">Model Driven Digital Twin Engineering</a>
+  <nav class="views" aria-label="Pages">
+    <a href="index.html">Start</a>
+    <a href="model-driven.html">Model-driven engineering</a>
+    <a href="performance.html">Performance</a>
+    <a href="how-it-was-built.html">How AI agents built it</a>
+    <a class="r2link" href="release-1.1.html" aria-current="page">Release 1.1: MOMoT</a>
+  </nav>
+  <a class="button quiet" href="https://github.com/lberardinelli/genai-model-driven-twin-engineering">Code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="main">
+<section class="hero wrap" aria-labelledby="title">
+  <div class="intro">
+    <h1 id="title">Release 1.1: the feedback loop, automated</h1>
+    <p class="question">Demand grows 2.3 times. Which machines do you buy, and where do you add a second one?</p>
+    <p>In release 1 the engineer reads the result and changes the plant model by hand. In release 1.1
+    MOMoT, a search framework for models, makes the changes, and the analysis chain of release 1
+    scores every candidate plant.</p>
+  </div>
+  <div class="answer">
+    <h2>Two plants are worth buying</h2>
+    <p>Fast crane and conveyor for 218 kEUR, or 274 kEUR with a second crane. Every other plant the
+    search found costs more for the same capacity, or gives less for the same cost.</p>
+    <a class="button" href="#plants-title">See the two plants</a>
+  </div>
+</section>
+
+<section class="chain" aria-labelledby="diff-title">
+  <div class="wrap">
+    <h2 id="diff-title">What changes from release 1</h2>
+    <p class="lead">The chain is the same. Who closes the loop is not.</p>
+    <div class="cmp">
+      <div class="r1">
+        <h3>Release 1: early performance analysis</h3>
+        <p class="tag">One plant, one answer, a person decides the next step.</p>
+        <ol>
+          <li>The AutomationML model of the plant.</li>
+          <li>AML2PMIF turns it into a queueing network.</li>
+          <li>JMT finds the station that limits the plant.</li>
+          <li><span class="who">The engineer</span> changes the model by hand, and runs the chain again.</li>
+        </ol>
+      </div>
+      <div class="r2">
+        <h3>Release 1.1: performance optimisation</h3>
+        <p class="tag">Hundreds of plants, the best trade-offs, a person chooses among them.</p>
+        <ol>
+          <li>The same AutomationML model, and a catalogue of machine models with speed and cost.</li>
+          <li><span class="who">MOMoT</span> changes the model with four transformation rules: swap a machine model, add a second machine, move a step to it, remove it.</li>
+          <li>The same AML2PMIF and JMT score each candidate on capacity and cost.</li>
+          <li>The search keeps the best trade-offs; <span class="who">the engineer</span> picks one.</li>
+        </ol>
+      </div>
+    </div>
+    <figure class="loopfig">
+      <img src="momot-loop.webp" width="1740" height="988" alt="The loop of release 1.1. The plant model in AutomationML, with a catalogue of machine models, is where the search starts. A candidate plant goes through AML2PMIF and JMT, the chain of release 1, which gives its scores: capacity, cost and the 85% limit. MOMoT reads the scores, applies four transformation rules to make a changed plant, and the engineer chooses the plant to keep. The plant model is both the problem and the solution.">
+    </figure>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="plants-title" style="padding-block:clamp(3rem,8vw,5rem)">
+  <h2 id="plants-title">What the search found</h2>
+  <p class="lead">Capacity is how many times the high demand the plant can take before its busiest station saturates. Every station must stay at most 85% busy.</p>
+  <ul class="plants">
+    <li>
+      <h3>Plant A</h3>
+      <p class="fig"><span>218 kEUR<small>cost</small></span><span>1.55<small>capacity</small></span></p>
+      <ul><li>Crane becomes the fast model</li><li>Conveyor becomes the fast model</li></ul>
+    </li>
+    <li>
+      <h3>Plant B</h3>
+      <p class="fig"><span>274 kEUR<small>cost</small></span><span>1.63<small>capacity</small></span></p>
+      <ul><li>A second crane, and step 2 of the black plastic tank moves to it</li><li>Crane, conveyor and PBT ramp become the fast models</li></ul>
+    </li>
+  </ul>
+  <p class="aside">For the details: <a href="model-driven-performance-optimisation.html">how the search works</a>, and <a href="machine-catalogue.html">the machine catalogue, with a plant builder</a>. The <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/momot/docs/ppu-use-case.md">use case</a> describes the rules, the objectives and the run in full, and the <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/momot/README.md">momot folder</a> says how to run the search yourself.</p>
+</section>
+
+<section class="chain" aria-labelledby="new-title">
+  <div class="wrap">
+    <h2 id="new-title">New in release 1.1, and what stays</h2>
+    <ul class="news">
+      <li><strong>MOMoT search</strong>NSGA-II over the plant model, run headless in its own Docker image.</li>
+      <li><strong>Four Henshin rules</strong>Graph transformation rules on the AutomationML model; a plant counts only if its layout stays coherent.</li>
+      <li><strong>Machine catalogue</strong>Each step carries its work, each machine model a speed and a cost: service time = work / speed.</li>
+      <li class="same"><strong>AML2PMIF, unchanged</strong>The transformation of release 1 scores every candidate.</li>
+      <li class="same"><strong>JMT, its analytic solver</strong>Every candidate plant is scored by JMT, without simulation.</li>
+      <li class="same"><strong>Built the same way</strong>Specified with Spec Kit, built by AI agents, every task verified by running it.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="rel-title" style="padding-block:clamp(3rem,8vw,5rem)">
+  <h2 id="rel-title">Releases</h2>
+  <ul class="rels">
+    <li><b>Release 1.1.0</b>: model-driven performance optimisation with MOMoT. <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/releases/tag/v1.1.0">Release notes</a></li>
+    <li><b>Release 1.0.0</b>, 16 December 2026: early performance analysis. <a href="index.html">Its pages</a>, <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/releases/tag/v1.0.0">release notes</a>, <a href="https://doi.org/10.5281/zenodo.25284731">DOI of this version</a></li>
+    <li>Both are cited with <a href="https://doi.org/10.5281/zenodo.25284730">doi.org/10.5281/zenodo.25284730</a>.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

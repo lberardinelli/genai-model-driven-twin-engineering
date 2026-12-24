@@ -25,7 +25,7 @@ import org.w3c.dom.Element;
 /**
  * Model-to-text transformation from the PMIF model of {@link PmifTransformer#transform} to a JMVA
  * model, the input of JMT's analytic solver {@code jmt.commandline.Jmt mva} (research.md R-16,
- * Principle IX). JDK XML only; the PMIF model is read reflectively (features by name), as the rest of
+ * M9). JDK XML only; the PMIF model is read reflectively (features by name), as the rest of
  * this package does.
  *
  * <p>Mapping, names and order as in the PMIF model:

@@ -29,7 +29,7 @@ import org.eclipse.emf.henshin.model.resource.HenshinResourceSet;
  * Access to CAEX 3.0 models, the PMIF metamodel and the Henshin rules, all on one set of
  * {@link EPackage} instances (research.md R-4).
  *
- * <p>It wraps the public {@link Metamodels} of the public runner, reused in place (Principle III):
+ * <p>It wraps the public {@link Metamodels} of the public runner, reused in place (M3):
  * one instance loads {@code inputs/CAEX30.ecore} and {@code metamodels/pmif.ecore} of the
  * repository root once, with the public in-memory completions, and reads and writes {@code .aml}
  * files with ExtendedMetaData. The repository root is the system property {@code momot.repo.root}

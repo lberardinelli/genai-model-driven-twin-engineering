@@ -1,6 +1,6 @@
-# Inputs of the MOMoT variant
+# Inputs of momot/
 
-Third-party files this variant is built from, never committed. The inputs of the public chain
+Third-party files `momot/` is built from, never committed. The inputs of the public chain
 (`../inputs/`: CAEX 3.0 metamodel, JMT 1.5.0, Maven 3.9.12) are reused in place.
 
 | Path | What | Source | Licence |

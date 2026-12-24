@@ -29,9 +29,9 @@
     <epsilon.version>2.9.0</epsilon.version>
     <junit.version>5.14.5</junit.version>
     <surefire.version>3.7.0</surefire.version>
-    <!-- The public chain, read in place (Principle III). -->
+    <!-- The public chain, read in place (M3). -->
     <momot.repo.root>${project.basedir}/..</momot.repo.root>
-    <!-- Every temporary file stays under build/tmp (Principle VII). -->
+    <!-- Every temporary file stays under build/tmp (M7). -->
     <momot.tmpdir>${project.basedir}/build/tmp</momot.tmpdir>
   </properties>
 
@@ -86,7 +86,7 @@
 
     <!-- Runtime libraries of MOEA Framework 5.1 that the MOMoT folder lacks (commons-text) or holds
          too old (commons-io 2.4), at the versions of MOEA's pom; before the MOMoT jars
-         (constitution 1.1.0, research R-1). scripts/check.sh leaves the folder's copies of the same
+         (constitution M2, research R-1). scripts/check.sh leaves the folder's copies of the same
          libraries out (R-1 rule 3). -->
     <dependency>
       <groupId>org.apache.commons</groupId>

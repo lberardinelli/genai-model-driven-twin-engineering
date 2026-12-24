@@ -34,7 +34,7 @@ import org.momot.plant.rules.PlantRules;
 
 /**
  * T020, T034: the evaluation of a candidate plant (data-model.md "State of a candidate", research.md
- * R-10, R-11, R-16), with JMT mva (Principle IX), on the model with catalogue lifted from the public
+ * R-10, R-11, R-16), with JMT mva (M9), on the model with catalogue lifted from the public
  * {@code ppu-high-demand.aml}; variants are built in memory with the rules of {@code plant.henshin}.
  */
 class EvaluatorTest {
@@ -152,7 +152,7 @@ class EvaluatorTest {
     }
 
     /**
-     * Principle IX: every measure is JMT's. JMT mva run here on the PMIF of the translated model gives
+     * M9: every measure is JMT's. JMT mva run here on the PMIF of the translated model gives
      * the reported utilizations (summed over classes) and sojourn times (residence times summed over
      * stations), and the mean sojourn is weighted by the arrival rates.
      */
