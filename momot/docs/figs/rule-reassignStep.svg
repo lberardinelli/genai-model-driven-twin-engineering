@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1136" height="442" viewBox="0 0 1136 442" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#141B30">
+<title>Henshin rule reassignStepSameClass of plant.henshin</title>
+<defs><marker id="a-preserve" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#55555F" stroke-width="1.5"/></marker><marker id="a-create" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1B7F3B" stroke-width="1.5"/></marker><marker id="a-delete" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#B3261E" stroke-width="1.5"/></marker><marker id="a-forbid" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1F4E9E" stroke-width="1.5"/></marker></defs>
+<rect width="1136" height="442" fill="white"/>
+<line x1="130.0" y1="85.0" x2="130.0" y2="170.0" stroke="#55555F" stroke-width="1.0" marker-end="url(#a-preserve)"/>
+<line x1="406.2" y1="252.0" x2="333.8" y2="340.0" stroke="#55555F" stroke-width="1.0" marker-end="url(#a-preserve)"/>
+<line x1="503.1" y1="252.0" x2="638.5" y2="340.0" stroke="#55555F" stroke-width="1.0" marker-end="url(#a-preserve)"/>
+<line x1="933.8" y1="252.0" x2="1006.2" y2="340.0" stroke="#55555F" stroke-width="1.0" marker-end="url(#a-preserve)"/>
+<line x1="836.9" y1="252.0" x2="701.5" y2="340.0" stroke="#55555F" stroke-width="1.0" marker-end="url(#a-preserve)"/>
+<rect x="10.8" y="20.0" width="238.4" height="65.0" fill="white" stroke="#55555F" stroke-width="0.8"/>
+<rect x="10.8" y="20.0" width="238.4" height="41.0" fill="#D9DDE6" stroke="#55555F" stroke-width="0.8"/>
+<text x="130.0" y="36.2" text-anchor="middle" font-size="12" font-style="italic" fill="#141B30">«preserve»</text>
+<text x="130.0" y="53.2" text-anchor="middle" text-decoration="underline" fill="#141B30">s : InternalElement</text>
+<text x="17.8" y="78.1" fill="#141B30">supportedRoleClass: SRC_STEP</text>
+<rect x="53.7" y="170.0" width="152.6" height="65.0" fill="white" stroke="#55555F" stroke-width="0.8"/>
+<rect x="53.7" y="170.0" width="152.6" height="41.0" fill="#D9DDE6" stroke="#55555F" stroke-width="0.8"/>
+<text x="130.0" y="186.2" text-anchor="middle" font-size="12" font-style="italic" fill="#141B30">«preserve»</text>
+<text x="130.0" y="203.2" text-anchor="middle" text-decoration="underline" fill="#141B30"> : InterfaceClass</text>
+<text x="60.7" y="228.1" fill="#141B30">iD = sRes</text>
+<rect x="465.2" y="20.0" width="269.6" height="82.0" fill="white" stroke="#55555F" stroke-width="0.8"/>
+<rect x="465.2" y="20.0" width="269.6" height="41.0" fill="#D9DDE6" stroke="#55555F" stroke-width="0.8"/>
+<text x="600.0" y="36.2" text-anchor="middle" font-size="12" font-style="italic" fill="#141B30">«preserve»</text>
+<text x="600.0" y="53.2" text-anchor="middle" text-decoration="underline" fill="#141B30">l : InternalLink</text>
+<text x="472.2" y="78.1" fill="#141B30">refPartnerSideA = sRes</text>
+<text x="472.2" y="95.1" fill="#141B30">refPartnerSideB = rExec → r2Exec</text>
+<rect x="313.0" y="170.0" width="254.0" height="82.0" fill="white" stroke="#55555F" stroke-width="0.8"/>
+<rect x="313.0" y="170.0" width="254.0" height="41.0" fill="#D9DDE6" stroke="#55555F" stroke-width="0.8"/>
+<text x="440.0" y="186.2" text-anchor="middle" font-size="12" font-style="italic" fill="#141B30">«preserve»</text>
+<text x="440.0" y="203.2" text-anchor="middle" text-decoration="underline" fill="#141B30">r : InternalElement</text>
+<text x="320.0" y="228.1" fill="#141B30">roleRequirements: RR_RESOURCE</text>
+<text x="320.0" y="245.1" fill="#141B30">supportedRoleClass: SRC_SERVER</text>
+<rect x="223.7" y="340.0" width="152.6" height="82.0" fill="white" stroke="#55555F" stroke-width="0.8"/>
+<rect x="223.7" y="340.0" width="152.6" height="41.0" fill="#D9DDE6" stroke="#55555F" stroke-width="0.8"/>
+<text x="300.0" y="356.2" text-anchor="middle" font-size="12" font-style="italic" fill="#141B30">«preserve»</text>
+<text x="300.0" y="373.2" text-anchor="middle" text-decoration="underline" fill="#141B30"> : InterfaceClass</text>
+<text x="230.7" y="398.1" fill="#141B30">name = EXEC</text>
+<text x="230.7" y="415.1" fill="#141B30">iD = rExec</text>
+<rect x="585.9" y="340.0" width="168.2" height="41.0" fill="white" stroke="#55555F" stroke-width="0.8"/>
+<rect x="585.9" y="340.0" width="168.2" height="41.0" fill="#D9DDE6" stroke="#55555F" stroke-width="0.8"/>
+<text x="670.0" y="356.2" text-anchor="middle" font-size="12" font-style="italic" fill="#141B30">«preserve»</text>
+<text x="670.0" y="373.2" text-anchor="middle" text-decoration="underline" fill="#141B30">c : SystemUnitClass</text>
+<rect x="773.0" y="170.0" width="254.0" height="82.0" fill="white" stroke="#55555F" stroke-width="0.8"/>
+<rect x="773.0" y="170.0" width="254.0" height="41.0" fill="#D9DDE6" stroke="#55555F" stroke-width="0.8"/>
+<text x="900.0" y="186.2" text-anchor="middle" font-size="12" font-style="italic" fill="#141B30">«preserve»</text>
+<text x="900.0" y="203.2" text-anchor="middle" text-decoration="underline" fill="#141B30">r2 : InternalElement</text>
+<text x="780.0" y="228.1" fill="#141B30">roleRequirements: RR_RESOURCE</text>
+<text x="780.0" y="245.1" fill="#141B30">supportedRoleClass: SRC_SERVER</text>
+<rect x="963.7" y="340.0" width="152.6" height="82.0" fill="white" stroke="#55555F" stroke-width="0.8"/>
+<rect x="963.7" y="340.0" width="152.6" height="41.0" fill="#D9DDE6" stroke="#55555F" stroke-width="0.8"/>
+<text x="1040.0" y="356.2" text-anchor="middle" font-size="12" font-style="italic" fill="#141B30">«preserve»</text>
+<text x="1040.0" y="373.2" text-anchor="middle" text-decoration="underline" fill="#141B30"> : InterfaceClass</text>
+<text x="970.7" y="398.1" fill="#141B30">name = EXEC</text>
+<text x="970.7" y="415.1" fill="#141B30">iD = r2Exec</text>
+<text x="135.0" y="146.3" text-anchor="start" font-size="12" font-style="italic" fill="#55555F" stroke="white" stroke-width="3" paint-order="stroke">externalInterface</text>
+<text x="354.7" y="315.6" text-anchor="start" font-size="12" font-style="italic" fill="#55555F" stroke="white" stroke-width="3" paint-order="stroke">externalInterface</text>
+<text x="570.8" y="291.0" text-anchor="middle" font-size="12" font-style="italic" fill="#55555F" stroke="white" stroke-width="3" paint-order="stroke">baseSystemUnit</text>
+<text x="995.3" y="315.6" text-anchor="start" font-size="12" font-style="italic" fill="#55555F" stroke="white" stroke-width="3" paint-order="stroke">externalInterface</text>
+<text x="769.2" y="291.0" text-anchor="middle" font-size="12" font-style="italic" fill="#55555F" stroke="white" stroke-width="3" paint-order="stroke">baseSystemUnit</text>
+</svg>

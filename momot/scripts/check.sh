@@ -203,6 +203,9 @@ class_path="Class-Path: ${entries[*]}"
 rm -f build/momot-classpath.jar
 jar --create --file build/momot-classpath.jar --manifest build/momot-classpath.mf
 
+# 4e. The figures of the rules (docs/figs/rule-*.svg) must match src/main/henshin/plant.henshin.
+python3 scripts/rule_figures.py --check
+
 # 5-6. The tests: surefire (*Test) and failsafe (*IT), without the long ones unless FULL=1;
 #      exit with Maven's status.
 test_args=()
