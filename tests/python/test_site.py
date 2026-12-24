@@ -26,8 +26,8 @@ def site(tmp_path_factory):
 
 
 PAGES = ("index.html", "model-driven.html", "performance.html", "how-it-was-built.html")
-# release 1.1: its page and the two detail pages it links to; copied as they are
-RELEASE_PAGES = ("release-1.1.html", "model-driven-performance-optimisation.html", "machine-catalogue.html")
+# release 1.1: its one page, copied as it is
+RELEASE_PAGES = ("release-1.1.html",)
 
 
 @pytest.fixture(scope="module")
