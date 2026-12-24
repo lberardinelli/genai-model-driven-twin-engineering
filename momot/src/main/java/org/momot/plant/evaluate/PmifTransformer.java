@@ -21,7 +21,7 @@ import org.momot.plant.model.CaexModels;
 
 /**
  * Runs the public {@code transformations/aml2pmif.etl}, read in place from the repository root
- * (Principle III), on a CAEX model in memory (research.md R-8, FR-022).
+ * (M3), on a CAEX model in memory (research.md R-8, FR-022).
  *
  * <p>The script is parsed from its file, so that its {@code import "aml2pmif-checks.eol"} resolves
  * next to it. Each {@link #transform(Resource)} runs it with a fresh {@link EtlContext} on two

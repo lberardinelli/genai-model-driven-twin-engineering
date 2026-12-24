@@ -12,7 +12,7 @@ import org.momot.plant.model.CaexModels;
 
 /**
  * The cost of a plant (FR-023, A-10), read from the catalogue of its model with catalogue. Not a
- * performance measure: those come from JMT ({@link JmtMva}, Principle IX).
+ * performance measure: those come from JMT ({@link JmtMva}, M9).
  */
 public final class CatalogueCost {
 

@@ -26,7 +26,7 @@ import org.w3c.dom.Document;
 
 /**
  * T033: {@link JmtMva} runs {@code jmt.commandline.Jmt mva} of the JMT jar under {@code inputs/} and
- * reads its result (research.md R-16, Principle IX): the two-class example of R-16, the same model
+ * reads its result (research.md R-16, M9): the two-class example of R-16, the same model
  * saturated, a malformed model, and the JMVA model {@link JmvaWriter} writes for the public
  * {@code ppu-high-demand.aml}.
  */

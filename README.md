@@ -30,6 +30,16 @@ double the crane speed and see which station limits the plant, in your browser.
 
 The whole use case in a [short video](docs/media/demo.mp4) (93 s, silent, with text in English).
 
+## Releases
+
+| Release | What it adds | Try it |
+|---|---|---|
+| [v1.1.0](https://github.com/lberardinelli/genai-model-driven-twin-engineering/releases/tag/v1.1.0) | **The feedback loop, automated.** MOMoT changes the plant model with four Henshin rules (faster machine models, a second machine, steps moved to it), the chain of v1.0.0 scores every candidate plant with JMT's analytic solver, and the search returns the plants with the best trade-off between capacity and cost. The engineer still chooses. | [`momot/`](momot/README.md), [use case](momot/docs/ppu-use-case.md) |
+| [v1.0.0](https://github.com/lberardinelli/genai-model-driven-twin-engineering/releases/tag/v1.0.0), 16 December 2026 | **Early performance analysis.** AML2PMIF and JMT find the station that limits the plant; the engineer changes the model by hand. | [Quick start](#quick-start) |
+
+v1.1.0 adds `momot/` and leaves the chain of v1.0.0 as it was: its commands, models and results do not
+change. Both releases are cited with the same DOI.
+
 ## Where it comes from
 
 The chain is a from-zero implementation of the one described in
@@ -154,6 +164,10 @@ scripts/run.sh examples/ppu.aml out/ppu      # the chain on the PPU
 - [Specification](specs/001-aml-pmif-jmt-chain/): spec, plan, research, data model, contracts and
   the 33 tasks.
 - [Inputs](inputs/README.md): the third-party files, their sources and licences.
+- [MOMoT plant search](momot/README.md) (v1.1.0): how to run it, and its
+  [use case](momot/docs/ppu-use-case.md): problem, rules, objectives, search configuration and results.
+- [Specification of the search](specs/002-momot-plant-search/): spec, plan, research, data model,
+  contracts and tasks.
 
 ## How this repository was built
 
@@ -221,6 +235,9 @@ Third-party notices:
   extracted from the jar at build time.
 - `CAEX30.ecore` (amlModeling/caex-workbench): fetched, not distributed.
 - Epsilon (Eclipse), EPL-2.0, and Apache Maven, Apache-2.0: fetched by the build.
+- MOMoT2 ([jku-win-se/MOMoT2](https://github.com/jku-win-se/MOMoT2)), EPL-2.0, with Henshin 1.8.1 and
+  MOEA Framework 5.1: built locally by `momot/scripts/fetch-momot2.sh` from a pinned commit, not
+  distributed.
 - Logos on the project page, in [`site/logos/`](site/logos/): trademarks of their owners, unmodified
   copies from the official sites of AutomationML, Epsilon, JMT, Python, Apache Maven and GitHub Spec
   Kit. The licence of this repository does not cover them.

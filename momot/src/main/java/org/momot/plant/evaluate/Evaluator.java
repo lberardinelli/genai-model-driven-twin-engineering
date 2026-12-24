@@ -23,7 +23,7 @@ import org.momot.plant.translate.Translator;
  *     --JmvaWriter + JmtMva (JMT mva)--> JMT's measures --Constraints--> Scores
  * </pre>
  *
- * <p>Every performance measure comes from JMT's analytic solver (Principle IX); the
+ * <p>Every performance measure comes from JMT's analytic solver (M9); the
  * scores only combine JMT's results:
  *
  * <pre>

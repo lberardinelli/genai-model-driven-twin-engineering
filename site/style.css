@@ -182,3 +182,7 @@ footer li { margin-bottom: .6rem; overflow-wrap: anywhere; }
   html { scroll-behavior: auto; }
   #pause { display: none; }
 }
+
+/* release 1.1 entry in the bar */
+.views a.r2link { color: var(--lamp); }
+.views { flex-wrap: wrap; row-gap: 0; }

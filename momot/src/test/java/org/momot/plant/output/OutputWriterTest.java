@@ -209,7 +209,7 @@ class OutputWriterTest {
 
     /**
      * FR-027: one row per model sorted by cost, with cost, capacity, sojourn time, the most loaded
-     * station and its utilization; no JMT confirmation columns (constitution 1.3.0).
+     * station and its utilization; no JMT confirmation columns (constitution M9).
      */
     @Test
     void summaryHasOneRowPerModelByCost() throws Exception {

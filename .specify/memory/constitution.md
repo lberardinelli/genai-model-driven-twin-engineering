@@ -1,5 +1,14 @@
 <!--
-Sync Impact Report
+Sync Impact Report (1.1.0)
+- Version change: 1.0.0 → 1.1.0 (MINOR: one section added)
+- Modified principles: none; Principles I-VII keep governing the chain
+- Added sections: "Extension: momot/, the MOMoT plant search", principles M1-M9 and its
+  acceptance criterion, for feature specs/002-momot-plant-search
+- Removed sections: none
+- Templates: not modified (they read the constitution at runtime)
+- Follow-up TODOs: none
+
+Sync Impact Report (1.0.0)
 - Version change: (unratified template) → 1.0.0
 - Modified principles: none (initial adoption); template placeholders replaced by:
   I. Faithful to the Paper
@@ -114,6 +123,87 @@ Rationale: a common language and a permissive licence ease review and reuse.
 - Any deviation from a principle MUST be justified in the plan's Complexity Tracking table, or
   the work is rejected.
 
+## Extension: momot/, the MOMoT plant search
+
+`momot/` is a Spec Kit project of its own, feature `specs/002-momot-plant-search`. In it the
+search-based model transformation framework MOMoT changes the plant model in place of the engineer
+who changes it by hand after reading the performance report, and the chain scores every candidate.
+Principles I-VII govern the chain; for `momot/` the principles M1-M9 below apply instead.
+
+### M1. Faithful to the Spec
+
+- Every transformation rule, constraint and objective MUST name the requirement of
+  `specs/002-momot-plant-search/spec.md` it implements.
+- Where the spec is silent, the choice MUST be recorded as an assumption in the spec, with its
+  reason; it MUST NOT be left implicit in the code.
+
+### M2. Fixed, Pinned Stack
+
+- Java 21, built with Maven.
+- MOMoT2 (`github.com/jku-win-se/MOMoT2`), branch `standalone`, commit
+  `a5a5302bcf9ff9412d2a9d16d45ae2c36ff89d0a`, used only through its jars in
+  `momot/inputs/momot-a5a5302bcf9ff9412d2a9d16d45ae2c36ff89d0a/plugins/`, which include Henshin
+  1.8.1, MOEA Framework 5.1 and EMF. `momot/scripts/fetch-momot2.sh` builds them from that commit;
+  the MOMoT2 repository is never modified.
+- Epsilon (EOL/ETL) 2.9.0 from Maven Central, the version of the chain's runner.
+- From Maven Central, at the versions of MOEA Framework 5.1's pom, the two runtime libraries the
+  MOMoT2 jars lack or hold too old: `org.apache.commons:commons-text` 1.13.0 and
+  `commons-io:commons-io` 2.18.0, placed on the classpath before the MOMoT2 jars.
+- JUnit 5 for tests.
+- No other language, tool or dependency MAY be added without an amendment of this constitution.
+
+### M3. The Chain Reused, Never Changed or Copied
+
+- `transformations/aml2pmif.etl`, `inputs/CAEX30.ecore`, the PMIF metamodel in `metamodels/` and
+  `scripts/run.sh` MUST be read in place from the repository root.
+- They MUST NOT be copied into `momot/` nor modified, and the chain never depends on `momot/`.
+
+### M4. Controlled Third-Party Inputs
+
+- Third-party inputs come only from `momot/inputs/`, each listed in `momot/inputs/README.md`, or
+  from `inputs/`; they are never committed.
+
+### M5. Test-First and Verifiable (NON-NEGOTIABLE)
+
+- Every user story MUST have an automated test written, and seen to fail, before its
+  implementation.
+- `momot/scripts/check.sh` MUST pass after every task. It runs every test except the full searches
+  listed in `momot/scripts/long-tests.txt`; `FULL=1 momot/scripts/check.sh` runs them too and MUST
+  pass before the feature is accepted.
+
+### M6. Simple
+
+- One command runs the search on a plant model:
+  `momot/scripts/optimize.sh <plant.aml> <out> --profile <name> [--seed N]`.
+- Small, single-purpose files; only the profile capacity vs cost is implemented.
+
+### M7. Reproducible in a Sandbox
+
+- Commands write only inside `momot/`.
+- Maven runs as `inputs/apache-maven-3.9.12/bin/mvn` with `-Dmaven.repo.local=.m2/repository`,
+  through `momot/scripts/check.sh` or with the arguments it builds.
+- Network access is limited to Maven Central; building the MOMoT2 jars needs `github.com` and
+  Docker Hub, and is done once, outside the sandbox.
+
+### M8. English and Apache-2.0
+
+- Code, comments and documentation are in English; code is licensed under Apache-2.0.
+
+### M9. Performance Analysis Only with JMT
+
+- Utilizations, throughputs, response and sojourn times MUST be computed by JMT 1.5.0
+  (`inputs/JMT-singlejar-1.5.0.jar`): analytic solution (`jmt.commandline.Jmt mva`), or simulation
+  (`jmt.commandline.Jmt sim`) only for models `mva` cannot solve.
+- Project code MAY only transform models into JMT inputs, read JMT results, and do arithmetic on
+  them (e.g. capacity = 1 / max U, the utilization threshold) or on non-performance data (cost).
+- Any other analysis code requires an amendment of this constitution stating what JMT lacks.
+
+### Acceptance Criterion of momot/
+
+On `examples/what-if/ppu-high-demand.aml` with the profile capacity vs cost, every plant of the
+Pareto front respects the constraints of the spec, with the utilizations computed by JMT's analytic
+solver (M9), and `FULL=1 momot/scripts/check.sh` passes.
+
 ## Governance
 
 - This constitution supersedes all other practices in the project.
@@ -124,4 +214,4 @@ Rationale: a common language and a permissive licence ease review and reuse.
 - Compliance is reviewed at every plan (Constitution Check) and at every task completion
   (`scripts/check.sh` green).
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
+**Version**: 1.1.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-24

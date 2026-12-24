@@ -63,7 +63,7 @@ import org.momot.plant.search.SearchSettings;
  *       dominated by another on (capacity, cost) (US1 scenario 4, SC-003);
  *   <li>utilizations recomputed from each optimized model with the public {@code aml2pmif.etl}
  *       ({@link PmifTransformer}), the JMVA writer and a new JMT run ({@link JmtMva}): equal to the
- *       reported ones to 1e-9 (US1 scenario 5; Principle IX: no own formula);
+ *       reported ones to 1e-9 (US1 scenario 5; M9: no own formula);
  *   <li>{@code ServiceTime = Work / Speed} on every step of every optimized model (SC-007);
  *   <li>at least one sequence other than a single {@code swapModel} of the Crane (US1 scenario 7,
  *       SC-005); no {@code addTwin} whose twin a later {@code removeTwin} removes (FR-028);
@@ -221,7 +221,7 @@ class AcceptanceIT {
     }
 
     /**
-     * US1 scenario 5 (Principle IX): the utilizations recomputed from each optimized model with the
+     * US1 scenario 5 (M9): the utilizations recomputed from each optimized model with the
      * public transformation and a new JMT run equal the reported ones to 1e-9.
      */
     @Test

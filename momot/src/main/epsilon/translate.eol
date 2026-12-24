@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The translator of the MOMoT variant (spec.md US3, FR-010…FR-013, research.md R-7,
+// The translator of momot/ (spec.md US3, FR-010…FR-013, research.md R-7,
 // data-model.md §2). Model CAEX: an unbound model with catalogue (inputs/CAEX30.ecore), edited in place.
 //
 // For every step s of the instance hierarchies:

@@ -58,8 +58,7 @@ import org.momot.plant.translate.Translator;
  * log is written and no search starts), or no feasible plant was found (start and summary written,
  * {@code optimize: no feasible plant found; best candidate: max U <u> at '<station>'}), or the output
  * cannot be written. Usage errors (exit 2) are the CLI's ({@code cli.Main}). The front is not
- * simulated: JMT's analytic solution, used by every evaluation, is final (constitution 1.3.0,
- * Principle IX).
+ * simulated: JMT's analytic solution, used by every evaluation, is final (M9).
  *
  * <p>Not thread-safe: one run at a time per instance (each run has its own models).
  */

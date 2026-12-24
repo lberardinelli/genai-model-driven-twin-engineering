@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Runs the tests of the MOMoT variant; must exit 0 after every task (constitution, Principle V).
+# Runs the tests of momot/; must exit 0 after every task (constitution M5).
 # The long tests of scripts/long-tests.txt (full searches) run only with FULL=1.
 # Steps 1-6 of research.md R-14: inputs, Maven proxy settings, MOMoT classpath jar (R-1, R-2),
 # then `mvn verify`.
@@ -10,7 +10,7 @@ set -euo pipefail
 LC_ALL=C
 export -n LC_ALL
 
-# 1. Work in momot; every temporary file stays under build/tmp (Principle VII).
+# 1. Work in momot; every temporary file stays under build/tmp (M7).
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_DIR"
 export TMPDIR="$PWD/build/tmp"

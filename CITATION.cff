@@ -8,15 +8,18 @@ authors:
     orcid: "https://orcid.org/0000-0003-2416-2867"
 repository-code: "https://github.com/lberardinelli/genai-model-driven-twin-engineering"
 license: Apache-2.0
-version: 1.0.0
+version: 1.1.0
 doi: "10.5281/zenodo.25284730" # all versions
-date-released: "2026-12-16"
+date-released: "2026-12-24"
 abstract: >-
   An incremental use case that combines model-driven engineering, digital twins and generative
   AI. First release, early performance analysis in the design phase: the AML2PMIF
   model-to-model transformation derives a performance analysis model (a queueing network in
   PMIF) from the system design model of a production plant (AutomationML), and JMT simulates
-  it. A from-zero implementation of a 2016 research result, specified with GitHub Spec Kit and
+  it. Release 1.1 automates the feedback loop: MOMoT changes the plant model with Henshin rules and
+  the chain scores every candidate plant with JMT's analytic solver, so that the search returns
+  the plants with the best trade-off between capacity and cost. Release 1 is a from-zero
+  implementation of a 2016 research result; both releases are specified with GitHub Spec Kit and
   implemented by Claude Code sessions under the direction and continuous review of its author, as
   an example of applied generative AI.
 keywords:
@@ -28,6 +31,7 @@ keywords:
   - model-driven engineering
   - digital twin engineering
   - model transformation
+  - search-based model transformation
   - applied AI engineering
   - generative AI
   - AI agents

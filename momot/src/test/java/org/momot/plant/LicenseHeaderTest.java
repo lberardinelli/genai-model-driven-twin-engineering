@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Principle VIII: every source, script, model and build file of the variant carries the Apache-2.0
+ * M8: every source, script, model and build file of momot/ carries the Apache-2.0
  * SPDX header near its top (after a shebang or an XML declaration at most).
  */
 class LicenseHeaderTest {

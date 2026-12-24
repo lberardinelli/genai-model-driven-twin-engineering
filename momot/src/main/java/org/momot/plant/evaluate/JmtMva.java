@@ -26,7 +26,7 @@ import org.w3c.dom.NodeList;
 
 /**
  * Runs JMT's analytic solver, {@code jmt.commandline.Jmt mva} of JMT 1.5.0, on a JMVA model and reads
- * its result (research.md R-16, Principle IX).
+ * its result (research.md R-16, M9).
  *
  * <p>Each run works in a fresh folder under the work folder given to the constructor (there is no
  * default: nothing is written under the current directory; {@code Optimize} uses

@@ -26,11 +26,18 @@ def site(tmp_path_factory):
 
 
 PAGES = ("index.html", "model-driven.html", "performance.html", "how-it-was-built.html")
+# release 1.1: its page and the two detail pages it links to; copied as they are
+RELEASE_PAGES = ("release-1.1.html", "model-driven-performance-optimisation.html", "machine-catalogue.html")
 
 
 @pytest.fixture(scope="module")
 def pages(site):
     return {name: (site / name).read_text(encoding="utf-8") for name in PAGES}
+
+
+@pytest.fixture(scope="module")
+def release_pages(site):
+    return {name: (site / name).read_text(encoding="utf-8") for name in RELEASE_PAGES}
 
 
 def test_every_field_is_filled(pages):
@@ -91,3 +98,30 @@ def test_slides_can_be_downloaded(pages):
 def test_links_to_repository_files_exist(pages):
     for target in re.findall(rf'"{re.escape(REPOSITORY_FILE)}([^"#]+)', "".join(pages.values())):
         assert (paths.REPO_ROOT / target).is_file(), target
+
+
+def test_every_page_links_to_release_1_1(pages, release_pages):
+    for name, html in {**pages, **release_pages}.items():
+        assert 'class="r2link" href="release-1.1.html"' in html, name
+        for other in PAGES:
+            assert f'href="{other}"' in html, (name, other)
+
+
+def test_release_pages_load_only_local_files_and_link_to_existing_ones(site, release_pages):
+    for name, html in release_pages.items():
+        loaded = re.findall(r'(?:src|poster)="([^"]+)"', html)
+        loaded += re.findall(r'<link rel="(?:icon|preload|stylesheet)" href="([^"]+)"', html)
+        for target in loaded:
+            assert "//" not in target and (site / target).is_file(), (name, target)
+        for target in re.findall(r'href="([\w.-]+\.html)"', html):
+            assert (site / target).is_file(), (name, target)
+        for target in re.findall(rf'"{re.escape(REPOSITORY_FILE)}([^"#]+)', html):
+            assert (paths.REPO_ROOT / target).is_file(), (name, target)
+
+
+def test_release_pages_hold_only_release_1_1(release_pages):
+    """No preview leftovers, and nothing of the search work that is not part of the release."""
+    for name, html in release_pages.items():
+        for word in ("noindex", "Private preview", "Release 2", "release-2", "v2.0.0", "exact front",
+                     "10,368", "first tab"):
+            assert word not in html, (name, word)
