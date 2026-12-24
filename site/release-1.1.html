@@ -34,7 +34,7 @@
   .plants > li { background: var(--deck); border-left: 5px solid var(--flow); border-radius: 4px; padding: 1.2rem 1.4rem; }
   .plants .fig { font: 650 2rem/1.1 "Saira", "Arial Narrow", sans-serif; display: flex; flex-wrap: wrap; gap: .3rem 2rem; margin: .5rem 0 .8rem; color: var(--light); }
   .plants .fig small { display: block; font: 400 .85rem "B612", Verdana, sans-serif; color: var(--mist); }
-  .plants ul { margin: 0; padding-left: 1.2rem; color: var(--mist); }
+  .plants .buy { margin: 0; color: var(--mist); }
   .news { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; list-style: none; margin: 1.5rem 0 0; padding: 0; }
   .news li { border-top: 3px solid var(--flow); padding-top: .8rem; color: var(--mist); }
   .news li.same { border-color: var(--steel); }
@@ -113,19 +113,20 @@
 
 <section class="wrap" aria-labelledby="plants-title" style="padding-block:clamp(3rem,8vw,5rem)">
   <h2 id="plants-title">What the search found</h2>
-  <p class="lead">Capacity is how many times the high demand the plant can take before its busiest station saturates. Every station must stay at most 85% busy.</p>
+  <p class="lead">At 2.3 times the planned demand, the standard plant (170 kEUR) is over the limit: its crane is 97% busy, and every station must stay at most 85% busy. The search found two plants with the best trade-off between capacity and cost, both within the limit.</p>
   <ul class="plants">
     <li>
       <h3>Plant A</h3>
-      <p class="fig"><span>218 kEUR<small>cost</small></span><span>1.55<small>capacity</small></span></p>
-      <ul><li>Crane becomes the fast model</li><li>Conveyor becomes the fast model</li></ul>
+      <p class="fig"><span>218 kEUR<small>cost, 48 more than the standard plant</small></span><span>1.55<small>capacity</small></span></p>
+      <p class="buy">Buy a faster crane and a faster conveyor.</p>
     </li>
     <li>
       <h3>Plant B</h3>
-      <p class="fig"><span>274 kEUR<small>cost</small></span><span>1.63<small>capacity</small></span></p>
-      <ul><li>A second crane, and step 2 of the black plastic tank moves to it</li><li>Crane, conveyor and PBT ramp become the fast models</li></ul>
+      <p class="fig"><span>274 kEUR<small>cost, 104 more than the standard plant</small></span><span>1.63<small>capacity</small></span></p>
+      <p class="buy">Buy a faster crane, conveyor and black-tank ramp, and add a second crane for the black plastic tanks.</p>
     </li>
   </ul>
+  <p class="aside"><b>Capacity</b>: how many times the high demand the plant can take before its busiest machine is full. <b>Cost</b>: the catalogue price of all the machines of the plant, at design time.</p>
   <p class="aside">For the details: the <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/momot/docs/ppu-use-case.md">use case</a> describes the rules, the objectives, the search and the run in full, and the <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/momot/README.md">momot folder</a> says how to run the search yourself.</p>
 </section>
 
