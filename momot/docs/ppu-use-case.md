@@ -1,5 +1,11 @@
 # Use case: searching better plants for the Pick and Place Unit with MOMoT
 
+> **AI-generated document.** Written by Claude Code (Anthropic) under the direction of Luca
+> Berardinelli, who has not reviewed it line by line. It is project documentation, not a
+> peer-reviewed paper. The automated tests of the tool pass, and the bibliographic data of the
+> references were checked against Crossref; the prose and the statements about the cited papers
+> were not independently verified. Corrections are welcome as GitHub issues.
+
 This document describes the running example of release 1.1 the way Fleck et al. [7, 8] and Bill et
 al. [10] describe the running examples of MOMoT: the problem, the models, the transformation rules,
 the objectives and constraints, the search configuration, and the results of one run. Section 2 gives the background on

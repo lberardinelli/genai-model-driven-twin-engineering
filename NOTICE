@@ -1,9 +1,9 @@
 Model Driven Digital Twin Engineering, assisted by GenAI
 Copyright 2026 Luca Berardinelli
 
-The specification, the code and the tests were written by Claude Code sessions under the
-direction and the continuous review of Luca Berardinelli (README.md, "How this repository
-was built").
+The specification, the code, the tests and the documentation were written by Claude Code
+sessions under the direction of Luca Berardinelli, who has not reviewed them line by line
+(README.md, "How this repository was built").
 
 Based on: L. Berardinelli, E. Maetzler, T. Mayerhofer, M. Wimmer, "Integrating Performance
 Modeling in Industrial Automation through AutomationML and PMIF", IEEE INDIN 2016,

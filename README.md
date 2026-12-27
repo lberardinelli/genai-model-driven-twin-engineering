@@ -62,10 +62,11 @@ working, tested software with AI agents, under human direction and with every st
 - **Human (Luca Berardinelli):** the paper and its domain knowledge; the method (GitHub Spec Kit
   for the specification; the loop, a private script, for the implementation, one fresh
   sandboxed session per task); the decisions that bound the agents: stack, inputs, sandbox,
-  acceptance oracle, constitution amendments; supervision between runs and a continuous,
-  AI-assisted review, both recorded in the history.
-- **AI (Claude Code sessions):** the specification, the plan, the tasks, the code and the tests,
-  written from the paper within those decisions.
+  acceptance oracle, constitution amendments; supervision between runs, recorded in the
+  history.
+- **AI (Claude Code sessions):** the specification, the plan, the tasks, the code, the tests, the
+  documentation and the texts of the project page, written from the paper within those decisions;
+  the review of each change.
 
 The git history records every step (see
 [How this repository was built](#how-this-repository-was-built)).
@@ -216,10 +217,9 @@ After the last task, the reviewer's own changes, made with Claude Code outside S
 | `f2a9bbe` | Page: second view, "How AI agents built it", with a 52 s video. |
 | `3cdddf6` | Zenodo DOI in the README, `CITATION.cff` and the project page. |
 
-**Under continuous review.** The repository is under continuous, AI-assisted review by Luca
-Berardinelli: he inspects the specification, the code, the tests and the history together with
-Claude Code sessions, and every change that comes out of the review is a commit of its own. The
-review is not finished. The checks that passed so far are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 251
+**What has been checked, and by whom.** Luca Berardinelli directs the work and decides what
+changes, without a line-by-line review of the code and the documentation. The reviews of the
+changes were made by Claude Code sessions, and every later correction is a commit of its own. The checks that passed so far are mechanical: every test of `scripts/check.sh` (the runner's JUnit tests and 251
 Python tests, the acceptance test among them), run again outside the sandbox after the last task.
 
 ## Licences
