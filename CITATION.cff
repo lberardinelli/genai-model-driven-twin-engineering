@@ -20,8 +20,8 @@ abstract: >-
   the chain scores every candidate plant with JMT's analytic solver, so that the search returns
   the plants with the best trade-off between capacity and cost. Release 1 is a from-zero
   implementation of a 2016 research result; both releases are specified with GitHub Spec Kit and
-  implemented by Claude Code sessions under the direction and continuous review of its author, as
-  an example of applied generative AI.
+  implemented and documented by Claude Code sessions under the direction of its author, as an
+  example of applied generative AI.
 keywords:
   - AutomationML
   - CAEX
