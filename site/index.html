@@ -63,10 +63,11 @@
 
 <section class="wrap" aria-labelledby="r11-title" style="padding-block:1.5rem 3rem">
   <div style="background:var(--deck);border-left:5px solid var(--lamp);border-radius:6px;padding:1.4rem 1.6rem;display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between">
-    <div style="max-width:62ch">
+    <div style="max-width:52ch;flex:1 1 22rem">
       <h2 id="r11-title" style="margin:0 0 .4rem">New: release 1.1 automates the feedback loop</h2>
-      <p style="margin:0;color:var(--mist)">This page is release 1: the engineer reads the result and changes the plant by hand. In release 1.1, MOMoT changes the plant model and finds the two plants worth buying.</p>
+      <p style="margin:0;color:var(--mist)">This page is release 1: the performance analyst reads the result and the MDE engineer changes the plant by hand. In release 1.1, MOMoT does both, as the two roles configure it, and finds the two plants worth buying.</p>
     </div>
+    <a href="release-1.1.html" style="flex:0 1 22rem;display:block"><img src="feedback-loop-momot.webp" width="1200" height="675" style="display:block;width:100%;height:auto;border-radius:4px" alt="Release 1.1: MOMoT closes the loop between the result and the AutomationML design model. It changes the design model with Henshin rules and a machine catalogue, set by the MDE engineer, and evaluates the results on capacity, cost and the 85% limit, set by the performance analyst."></a>
     <a class="button" href="release-1.1.html">See what changes</a>
   </div>
 </section>
@@ -151,14 +152,33 @@ cd genai-model-driven-twin-engineering
 scripts/fetch_inputs.sh
 scripts/check.sh
 scripts/run.sh examples/ppu.aml out/ppu</code></pre>
-      <button id="copy" class="button quiet" type="button">Copy commands</button>
+      <button class="button quiet copy" type="button" data-copy="commands">Copy commands</button>
     </div>
     <div>
       <h2>Watch the whole use case</h2>
-      <video data-autoplay muted loop playsinline controls preload="none" poster="poster.png" width="1920" height="1080" aria-label="Silent video with text in English: the use case from the design model to the result">
+      <video data-autoplay muted loop playsinline controls preload="none" data-play-label="Play the 93-second video" poster="poster.png" width="1920" height="1080" aria-label="Silent video with text in English: the use case from the design model to the result">
         <source src="demo.mp4" type="video/mp4">
       </video>
       <p class="note">93 seconds, no sound.</p>
+    </div>
+  </div>
+</section>
+<section class="run release" aria-labelledby="run11-title">
+  <div class="wrap">
+    <div>
+      <h2 id="run11-title">Release 1.1.0: Performance optimisation</h2>
+      <ul class="facts">
+        <li><b>Adds</b> <code>momot/</code>: MOMoT searches the plant model; the chain of release 1.0.0 is unchanged.</li>
+        <li><b>Citable</b>: <a href="https://doi.org/10.5281/zenodo.25615760">doi.org/10.5281/zenodo.25615760</a>, released 24 December 2026.</li>
+        <li><b>Runs on</b> the setup of release 1.0.0, plus Docker once to build the MOMoT2 jars, and about 5 GB of memory.</li>
+      </ul>
+      <pre tabindex="0" id="commands11" aria-label="Commands of release 1.1.0"><code>cd momot
+scripts/fetch-momot2.sh
+scripts/check.sh
+scripts/optimize.sh ../examples/what-if/ppu-high-demand.aml out/ppu-high-demand \
+    --profile capacity-cost --seed 42</code></pre>
+      <button class="button quiet copy" type="button" data-copy="commands11">Copy commands</button>
+      <p class="note"><a href="release-1.1.html">What changes in release 1.1</a>, and <a href="https://github.com/lberardinelli/genai-model-driven-twin-engineering/blob/main/momot/README.md">what you need and the expected result</a>.</p>
     </div>
   </div>
 </section>
@@ -187,12 +207,13 @@ scripts/run.sh examples/ppu.aml out/ppu</code></pre>
 </footer>
 <script>
 {
-  const copy = document.getElementById("copy");
-  copy.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(document.getElementById("commands").textContent); copy.textContent = "Copied"; }
-    catch { copy.textContent = "Select the text to copy it"; }
-    setTimeout(() => { copy.textContent = "Copy commands"; }, 2000);
-  });
+  for (const copy of document.querySelectorAll("button.copy")) {
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(document.getElementById(copy.dataset.copy).textContent); copy.textContent = "Copied"; }
+      catch { copy.textContent = "Select the text to copy it"; }
+      setTimeout(() => { copy.textContent = "Copy commands"; }, 2000);
+    });
+  }
 }
 </script>
 <script src="autoplay.js"></script>
