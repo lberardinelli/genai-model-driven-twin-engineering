@@ -186,3 +186,11 @@ footer li { margin-bottom: .6rem; overflow-wrap: anywhere; }
 /* release 1.1 entry in the bar */
 .views a.r2link { color: var(--lamp); }
 .views { flex-wrap: wrap; row-gap: 0; }
+
+/* the invitation to play a video when the system asks for reduced motion (autoplay.js) */
+.playbox { position: relative; }
+.playbox .playcall { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; max-width: 90%;
+  padding: .8rem 1.3rem; border: 0; border-radius: 6px; background: var(--lamp); color: #0b1b38;
+  font: 700 1.15rem/1.2 "Saira", "Arial Narrow", sans-serif; cursor: pointer; box-shadow: 0 4px 18px rgb(0 0 0 / .45); }
+.playbox .playcall:hover { background: var(--lamp-hover); }
+.playbox .playcall:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }

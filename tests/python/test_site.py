@@ -145,7 +145,7 @@ def test_every_video_plays_by_itself_muted_in_a_loop(site, pages, release_pages)
         tags = re.findall(r"<video[^>]*>", html)
         videos += len(tags)
         for tag in tags:
-            for attribute in ("data-autoplay", "muted", "loop", "playsinline", "controls"):
+            for attribute in ("data-autoplay", "data-play-label", "muted", "loop", "playsinline", "controls"):
                 assert f" {attribute}" in tag, (name, attribute)
         if tags:
             assert '<script src="autoplay.js"></script>' in html, name
