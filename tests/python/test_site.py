@@ -125,3 +125,14 @@ def test_release_pages_hold_only_release_1_1(release_pages):
         for word in ("noindex", "Private preview", "Release 2", "release-2", "v2.0.0", "exact front",
                      "10,368", "first tab"):
             assert word not in html, (name, word)
+
+
+def test_release_page_shows_the_loop_and_both_roles(release_pages):
+    """The animated loop is on the page, and each release names the two roles that close or configure it."""
+    html = release_pages["release-1.1.html"]
+    assert 'src="feedback-loop.mp4"' in html and 'poster="feedback-loop-poster.webp"' in html
+    assert "prefers-reduced-motion" in html
+    r1 = html[html.index('<div class="r1">'):html.index('<div class="r2">')]
+    r2 = html[html.index('<div class="r2">'):html.index("</div>", html.index('<div class="r2">'))]
+    for column in (r1, r2):
+        assert "The performance analyst" in column and "The MDE engineer" in column

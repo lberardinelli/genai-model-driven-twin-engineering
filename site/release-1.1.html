@@ -39,8 +39,11 @@
   .news li { border-top: 3px solid var(--flow); padding-top: .8rem; color: var(--mist); }
   .news li.same { border-color: var(--steel); }
   .news strong { display: block; color: var(--light); font: 650 1.2rem/1.2 "Saira", "Arial Narrow", sans-serif; margin-bottom: .3rem; }
-  .loopfig { margin: 2rem 0 0; background: #fff; border-radius: 6px; padding: clamp(.5rem, 2vw, 1.2rem); }
-  .loopfig img { display: block; width: 100%; height: auto; }
+  .loopvid { margin: 2rem 0 0; }
+  .loopvid video { display: block; width: 100%; height: auto; border-radius: 6px; background: #0e1b38; }
+  .cmp .r1 .who.mde, .cmp .r2 .who.mde { color: var(--flow); }
+  .cmp .r1 .who.pa, .cmp .r2 .who.pa { color: var(--lamp); }
+  .cmp .r2 .who.tool { color: var(--light); }
   .rels { padding-left: 1.2rem; } .rels li { margin: .5rem 0; }
   @media (min-width: 760px) {
     .cmp, .plants { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -67,7 +70,7 @@
   <div class="intro">
     <h1 id="title">Release 1.1: the feedback loop, automated</h1>
     <p class="question">Demand grows 2.3 times. Which machines do you buy, and where do you add a second one?</p>
-    <p>In release 1 the engineer reads the result and changes the plant model by hand. In release 1.1
+    <p>In release 1 the performance analyst reads the result and the MDE engineer changes the plant model by hand. In release 1.1
     MOMoT, a search framework for models, makes the changes directly on the system design model in
     AutomationML. For every changed plant, AML2PMIF generates a new queueing network and JMT analyses it.</p>
   </div>
@@ -83,6 +86,12 @@
   <div class="wrap">
     <h2 id="diff-title">What changes from release 1</h2>
     <p class="lead">The chain is the same. Who closes the loop is not.</p>
+    <figure class="loopvid">
+      <video id="loopvid" muted loop playsinline controls preload="metadata" poster="feedback-loop-poster.webp" width="1200" height="676" aria-label="Animation, 18 seconds, no sound. Release 1: JMT simulates the queueing network generated from the AutomationML design model; the performance analyst evaluates the result and asks for a change, and the MDE engineer changes the design model by hand, one plant at a time. Then MOMoT takes over both activities: the MDE engineer sets the transformation rules in Henshin and the machine catalogue, the performance analyst sets the objective functions, capacity and cost, and the 85% limit. MOMoT changes the design model and evaluates 500 candidate plants, scored by AML2PMIF and the analytic solver of JMT. Last, the problem and its solutions are models of the same language: the start plant, 170 kEUR and over the limit, and two solutions, plant A at 218 kEUR taking 1.55 times the 2.3 times demand and plant B at 274 kEUR taking 1.63 times. A person chooses.">
+        <source src="feedback-loop.mp4" type="video/mp4">
+      </video>
+      <figcaption class="note">18 seconds, no sound: release 1, MOMoT taking over, release 1.1, the problem and its solutions.</figcaption>
+    </figure>
     <div class="cmp">
       <div class="r1">
         <h3>Release 1: early performance analysis</h3>
@@ -90,8 +99,9 @@
         <ol>
           <li>The AutomationML model of the plant.</li>
           <li>AML2PMIF turns it into a queueing network.</li>
-          <li>JMT finds the station that limits the plant.</li>
-          <li><span class="who">The engineer</span> changes the model by hand, and runs the chain again.</li>
+          <li>JMT simulates it and gives the result per station.</li>
+          <li><span class="who pa">The performance analyst</span> evaluates the result and asks for a change.</li>
+          <li><span class="who mde">The MDE engineer</span> changes the model by hand, and the chain runs again.</li>
         </ol>
         <p class="aside"><a href="performance.html#loop-title">See the figure of the manual loop of release 1</a></p>
       </div>
@@ -100,15 +110,13 @@
         <p class="tag">Hundreds of plants, the best trade-offs, a person chooses among them.</p>
         <ol>
           <li>The same AutomationML model, and a catalogue of machine models with speed and cost.</li>
-          <li><span class="who">MOMoT</span> changes the model with four transformation rules: swap a machine model, add a second machine, move a step to it, remove it.</li>
-          <li>The same AML2PMIF and JMT score each candidate on capacity and cost.</li>
-          <li>The search keeps the best trade-offs; <span class="who">the engineer</span> picks one.</li>
+          <li><span class="who mde">The MDE engineer</span> sets the four transformation rules in Henshin (swap a machine model, add a second machine, move a step to it, remove it) and the machine catalogue.</li>
+          <li><span class="who pa">The performance analyst</span> sets the objective functions, capacity and cost, and the 85% limit.</li>
+          <li><span class="who tool">MOMoT</span> applies the rules, and the same AML2PMIF and JMT score each candidate.</li>
+          <li>The search keeps the best trade-offs; a person picks one.</li>
         </ol>
       </div>
     </div>
-    <figure class="loopfig">
-      <img src="momot-loop.webp" width="1740" height="988" alt="The loop of release 1.1. The plant model in AutomationML, with a catalogue of machine models, is where the search starts. A candidate plant goes through AML2PMIF and JMT, the chain of release 1, which gives its scores: capacity, cost and the 85% limit. MOMoT reads the scores, applies four transformation rules to make a changed plant, and the engineer chooses the plant to keep. The plant model is both the problem and the solution.">
-    </figure>
   </div>
 </section>
 
@@ -154,5 +162,12 @@
   </ul>
 </section>
 </main>
+<script>
+{
+  // the loop plays by itself, unless the system asks for reduced motion: then the poster stays
+  const v = document.getElementById("loopvid");
+  if (v && !matchMedia("(prefers-reduced-motion: reduce)").matches) { v.autoplay = true; v.play().catch(() => {}); }
+}
+</script>
 </body>
 </html>
