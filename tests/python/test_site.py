@@ -131,8 +131,22 @@ def test_release_page_shows_the_loop_and_both_roles(release_pages):
     """The animated loop is on the page, and each release names the two roles that close or configure it."""
     html = release_pages["release-1.1.html"]
     assert 'src="feedback-loop.mp4"' in html and 'poster="feedback-loop-poster.webp"' in html
-    assert "prefers-reduced-motion" in html
     r1 = html[html.index('<div class="r1">'):html.index('<div class="r2">')]
     r2 = html[html.index('<div class="r2">'):html.index("</div>", html.index('<div class="r2">'))]
     for column in (r1, r2):
         assert "The performance analyst" in column and "The MDE engineer" in column
+
+
+def test_every_video_plays_by_itself_muted_in_a_loop(site, pages, release_pages):
+    """Muted, inline and in a loop, started by autoplay.js only on screen and never with reduced motion."""
+    assert "prefers-reduced-motion" in (site / "autoplay.js").read_text(encoding="utf-8")
+    videos = 0
+    for name, html in {**pages, **release_pages}.items():
+        tags = re.findall(r"<video[^>]*>", html)
+        videos += len(tags)
+        for tag in tags:
+            for attribute in ("data-autoplay", "muted", "loop", "playsinline", "controls"):
+                assert f" {attribute}" in tag, (name, attribute)
+        if tags:
+            assert '<script src="autoplay.js"></script>' in html, name
+    assert videos == 3

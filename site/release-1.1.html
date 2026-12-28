@@ -87,7 +87,7 @@
     <h2 id="diff-title">What changes from release 1</h2>
     <p class="lead">The chain is the same. Who closes the loop is not.</p>
     <figure class="loopvid">
-      <video id="loopvid" muted loop playsinline controls preload="metadata" poster="feedback-loop-poster.webp" width="1200" height="676" aria-label="Animation, 18 seconds, no sound. Release 1: JMT simulates the queueing network generated from the AutomationML design model; the performance analyst evaluates the result and asks for a change, and the MDE engineer changes the design model by hand, one plant at a time. Then MOMoT takes over both activities: the MDE engineer sets the transformation rules in Henshin and the machine catalogue, the performance analyst sets the objective functions, capacity and cost, and the 85% limit. MOMoT changes the design model and evaluates 500 candidate plants, scored by AML2PMIF and the analytic solver of JMT. Last, the problem and its solutions are models of the same language: the start plant, 170 kEUR and over the limit, and two solutions, plant A at 218 kEUR taking 1.55 times the 2.3 times demand and plant B at 274 kEUR taking 1.63 times. A person chooses.">
+      <video data-autoplay muted loop playsinline controls preload="metadata" poster="feedback-loop-poster.webp" width="1200" height="676" aria-label="Animation, 18 seconds, no sound. Release 1: JMT simulates the queueing network generated from the AutomationML design model; the performance analyst evaluates the result and asks for a change, and the MDE engineer changes the design model by hand, one plant at a time. Then MOMoT takes over both activities: the MDE engineer sets the transformation rules in Henshin and the machine catalogue, the performance analyst sets the objective functions, capacity and cost, and the 85% limit. MOMoT changes the design model and evaluates 500 candidate plants, scored by AML2PMIF and the analytic solver of JMT. Last, the problem and its solutions are models of the same language: the start plant, 170 kEUR and over the limit, and two solutions, plant A at 218 kEUR taking 1.55 times the 2.3 times demand and plant B at 274 kEUR taking 1.63 times. A person chooses.">
         <source src="feedback-loop.mp4" type="video/mp4">
       </video>
       <figcaption class="note">18 seconds, no sound: release 1, MOMoT taking over, release 1.1, the problem and its solutions.</figcaption>
@@ -162,12 +162,6 @@
   </ul>
 </section>
 </main>
-<script>
-{
-  // the loop plays by itself, unless the system asks for reduced motion: then the poster stays
-  const v = document.getElementById("loopvid");
-  if (v && !matchMedia("(prefers-reduced-motion: reduce)").matches) { v.autoplay = true; v.play().catch(() => {}); }
-}
-</script>
+<script src="autoplay.js"></script>
 </body>
 </html>
